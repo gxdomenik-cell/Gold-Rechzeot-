@@ -30,6 +30,9 @@ describe('Zutaten', () => {
     const benutzt = new Set(rezepte.flatMap((r) => r.zutaten.map((z) => z.id)));
     expect(ZUTATEN.filter((z) => !z.grundvorrat && !benutzt.has(z.id)).map((z) => z.id)).toEqual([]);
   });
+  it('nennen keinen Käse vegetarisch, der immer mit tierischem Lab entsteht', () => {
+    for (const z of ZUTATEN) if (z.herkunft === 'vegetarisch') expect([z.name, ...z.synonyme].join(' ')).not.toMatch(/parmesan|parmigiano|grana|pecorino|gorgonzola/i);
+  });
   it('mit heiklen Namen tragen die richtigen Allergene', () => {
     const regeln: [RegExp, (typeof ALLERGENE)[number]][] = [
       [/milch$|butter$|sahne|schmand|joghurt|käse|feta/i, 'milch'], [/spaghetti|penne|couscous|spätzle|schupfnudel|weizen|sojasauce/i, 'gluten'],
@@ -47,10 +50,10 @@ describe('Zutaten', () => {
 });
 
 describe('Rezepte', () => {
-  it('sind 20 mit eindeutigen IDs und Titeln', () => {
-    expect(PAKET_01).toHaveLength(20);
-    expect(new Set(PAKET_01.map((r) => r.id)).size).toBe(20);
-    expect(new Set(PAKET_01.map((r) => r.titel)).size).toBe(20);
+  it('sind mindestens 20 mit eindeutigen IDs und Titeln', () => {
+    expect(PAKET_01.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(PAKET_01.map((r) => r.id)).size).toBe(PAKET_01.length);
+    expect(new Set(PAKET_01.map((r) => r.titel)).size).toBe(PAKET_01.length);
   });
   it.each(rezepte.map((r) => [r.id, r] as const))('%s ist vollständig', (_, r) => {
     for (const z of r.zutaten) {

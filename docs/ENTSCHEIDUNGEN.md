@@ -24,3 +24,6 @@
 | 24.12.2026 | Eine neue Version lädt erst nach Tippen auf „Neu laden“. | Die Liste soll beim Einkaufen nicht plötzlich neu starten. |
 | 24.12.2026 | Tomatenrot für Schrift und Knöpfe ist `#C23823` statt `#D9432F`. Das Original bleibt im Logo. | Der Bauplan verlangt gute Kontraste (WCAG 2.2 AA). |
 | 24.12.2026 | TypeScript 6 statt der neuesten Version. | Das Prüfwerkzeug für den Code unterstützt die neueste noch nicht. |
+| 24.12.2026 | Hartkäse heißt im Katalog „Vegetarischer Hartkäse“, Parmesan und Grana Padano sind keine Synonyme mehr. | Beide entstehen mit tierischem Lab und passen nicht zu einem vegetarischen Gericht. |
+| 24.12.2026 | Sind Artikel schon abgehakt, fragt die App vor dem Neuplanen nach. Danach gibt es „Rückgängig“. | Sonst kauft man doppelt ein, ohne es zu merken. |
+| 24.12.2026 | Wer den ersten Wochentag ändert, behält Haken und eigene Artikel. | Sie ziehen in die Woche um, die die meisten Tage der alten enthält. |

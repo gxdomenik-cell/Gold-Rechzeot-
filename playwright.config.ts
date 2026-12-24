@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: [['list']],
+  maxFailures: 12,
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {

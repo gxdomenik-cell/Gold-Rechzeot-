@@ -1,5 +1,6 @@
 import { KATALOG } from '../data/katalog';
-import { heute, plusTage } from '../domain/datum';
+import { heute, plusTage, wochenstart, wochentag } from '../domain/datum';
+import { passt } from '../domain/filter';
 import { planeWoche, verschiebe } from '../domain/planer';
 import type { Mahlzeit, Profil, Tag } from '../domain/typen';
 import { db, leererStand, type Wochenstand } from './db';
@@ -20,28 +21,58 @@ async function ersetzeWoche(start: Tag, mahlzeiten: Mahlzeit[]) {
 }
 
 export async function speichereProfil(profil: Profil) {
-  await db.transaction('rw', db.profil, db.wochen, async () => {
+  await db.transaction('rw', db.profil, db.wochen, db.artikel, async () => {
+    const vorher = await db.profil.get('ich');
     await db.profil.put({ ...profil, id: 'ich' });
-    // Alte Lösungsvorschläge gelten nach einer Änderung nicht mehr.
-    await db.wochen.toCollection().modify({ loesungen: [] });
+    // Alte Vorschläge und Meldungen gelten nach einer Änderung nicht mehr.
+    await db.wochen.toCollection().modify({ loesungen: [], leereTage: [], entfernt: [] });
+    if (vorher && vorher.ersterTag !== profil.ersterTag) {
+      // Haken und eigene Artikel ziehen in die neue Woche um, die die meisten Tage der alten enthält.
+      const neu = (start: Tag) => wochenstart(plusTage(start, 3), profil.ersterTag);
+      const wochen = await db.wochen.toArray();
+      await db.wochen.clear();
+      await db.wochen.bulkPut(wochen.map((w) => ({ ...w, start: neu(w.start) })));
+      await db.artikel.toCollection().modify((a) => { a.start = neu(a.start); });
+    }
   });
   // Bittet den Browser, die Daten nicht von selbst zu löschen. Darf scheitern.
   void navigator.storage?.persist?.().catch(() => false);
 }
 
+/** Zustand einer Woche vor dem Neuplanen, zum Rückgängigmachen. */
+export interface Sicherung { mahlzeiten: Mahlzeit[]; stand: Wochenstand | undefined }
+
+export async function stelleWiederHer(start: Tag, s: Sicherung) {
+  await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {
+    await ersetzeWoche(start, s.mahlzeiten);
+    // Haken bleiben, und der Zähler läuft weiter. Sonst käme beim nächsten Versuch wieder derselbe Plan.
+    const { loesungen, leereTage, entfernt } = s.stand ?? leererStand(start);
+    await aendereStand(start, () => ({ loesungen, leereTage, entfernt }));
+  });
+}
+
 /**
  * Plant alles neu, was nicht festgehalten oder schon vorbei ist.
- * `nurUnpassende` ersetzt nur Gerichte, die gegen das Profil verstoßen. Der Planer sortiert sie selbst aus.
+ * `nurUnpassende` ersetzt nur Gerichte, die gegen das Profil verstoßen. Freie Tage bleiben frei.
  */
-export async function plane(start: Tag, optionen: { loslassen?: boolean; tage?: number; nurUnpassende?: boolean } = {}) {
-  await db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, async () => {
-    const profil = await db.profil.get('ich');
+export async function plane(start: Tag, optionen: { loslassen?: boolean; tage?: number; nurUnpassende?: boolean } = {}): Promise<Sicherung> {
+  return db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, async () => {
+    let profil: Profil | undefined = await db.profil.get('ich');
     if (!profil) throw new Error('Ohne Einrichtung kann nicht geplant werden.');
-    const stand = (await db.wochen.get(start)) ?? leererStand(start);
+    const gespeichert = await db.wochen.get(start);
+    const stand = gespeichert ?? leererStand(start);
     const abTag = heute() > start ? heute() : start;
     const bisher = await mahlzeitenDerWoche(start);
     const behalten = bisher.filter((m) => m.tag < abTag || optionen.nurUnpassende || (m.fest && !optionen.loslassen));
 
+    if (optionen.nurUnpassende) {
+      const p = profil;
+      const unpassend = bisher.filter((m) => {
+        const rezept = KATALOG.rezepte.get(m.rezeptId);
+        return m.tag >= abTag && !(rezept && passt(rezept, p, KATALOG));
+      });
+      profil = { ...p, kochtage: unpassend.map((m) => wochentag(m.tag)) };
+    }
     const zuletzt = new Map<string, number>();
     for (let w = 4; w >= 1; w--) for (const m of await mahlzeitenDerWoche(plusTage(start, -7 * w))) zuletzt.set(m.rezeptId, w);
 
@@ -50,16 +81,22 @@ export async function plane(start: Tag, optionen: { loslassen?: boolean; tage?: 
     let e = plan(profil);
     if (optionen.tage !== undefined) {
       // Weniger Tage kochen: hinten weglassen, bis die gewünschte Zahl übrig ist.
-      const zuviel = e.mahlzeiten.filter((m) => !behalten.some((b) => b.tag === m.tag)).slice(optionen.tage - behalten.length).map((m) => m.tag);
-      const wochentage = new Set(zuviel.map((t) => new Date(`${t}T12:00:00Z`).getUTCDay()));
+      const zuviel = e.mahlzeiten.filter((m) => !behalten.some((b) => b.tag === m.tag)).slice(Math.max(0, optionen.tage - behalten.length)).map((m) => m.tag);
+      const wochentage = new Set(zuviel.map(wochentag));
       e = plan({ ...profil, kochtage: profil.kochtage.filter((t) => !wochentage.has(t)) });
     }
     await ersetzeWoche(start, e.mahlzeiten);
     await db.wochen.put({ ...stand, versuch, loesungen: e.loesungen, leereTage: e.leereTage, entfernt: e.entfernt });
+    return { mahlzeiten: bisher, stand: gespeichert };
   });
 }
 
-export const setzeFest = (tag: Tag, fest: boolean) => db.mahlzeiten.update(tag, { fest });
+export async function setzeFest(start: Tag, tag: Tag, fest: boolean) {
+  await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {
+    await db.mahlzeiten.update(tag, { fest });
+    await aendereStand(start, () => ({ loesungen: [] }));
+  });
+}
 
 export async function setzePortionen(start: Tag, tag: Tag, portionen: number) {
   await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {

@@ -50,6 +50,12 @@ export function kochhinweise(r: Rezept, k: Katalog): string[] {
   if (hat('lachsfilet_tk')) h.push('Fisch ganz durchgaren, innen mindestens 70\u00a0°C für zwei Minuten. Tiefgekühlten Fisch bis zum Kochen gefroren lassen.');
   if (hat('eier')) h.push('Eier gekühlt lagern und so lange garen, bis Eiweiß und Eigelb fest sind. Das ist wichtig für Kinder, Schwangere und Ältere.');
   if (g.has('reis')) h.push('Übrigen Reis nicht warm stehen lassen, sondern flach ausgebreitet schnell abkühlen und in den Kühlschrank stellen.');
+  const form = ernaehrungsform(r, k);
+  if (form === 'vegetarisch' && g.has('kaese')) h.push('Für streng vegetarisches Essen Käse mit mikrobiellem Lab wählen. Das steht auf der Packung.');
+  if (form === 'vegan') {
+    const heikel = r.zutaten.flatMap(({ id }) => k.zutaten.get(id) ?? []).filter((z) => z.allergeneUnklar?.some((a) => a === 'milch' || a === 'eier')).map((z) => z.name);
+    if (heikel.length > 0) h.push(`Vegan nur mit einer veganen Sorte: ${heikel.join(', ')}. Manche Hersteller verwenden Milch oder Ei.`);
+  }
   return h;
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { APP } from '../config/app';
 import { KATALOG } from '../data/katalog';
 import { WOCHENTAGE } from '../domain/datum';
@@ -6,6 +6,7 @@ import { passt } from '../domain/filter';
 import { euro } from '../domain/format';
 import { ABLEHNBAR, ALLERGEN, ERNAEHRUNG, GERAET, MARKT, PRIORITAET } from '../domain/texte';
 import { ALLERGENE, ERNAEHRUNGEN, GERAETE, MAERKTE, PRIORITAETEN, type Gruppe, type Profil } from '../domain/typen';
+import { gehe, useWeg } from '../store/haken';
 import { Hinweis, Knopf, Wahl, Zaehler } from '../ui/bausteine';
 import { Logo } from '../ui/Logo';
 import { Symbol } from '../ui/Symbol';
@@ -79,7 +80,11 @@ function Essen({ profil, setze }: Teil) {
   const treffer = useMemo(() => {
     const s = suche.trim().toLocaleLowerCase('de');
     if (s.length < 2) return [];
-    return [...KATALOG.zutaten.values()].filter((z) => [z.name, ...z.synonyme].some((n) => n.toLocaleLowerCase('de').includes(s))).slice(0, 8);
+    const hat = (n: string) => n.toLocaleLowerCase('de').includes(s);
+    return [
+      ...ABLEHNBAR.filter(([, name]) => hat(name)).map(([g, name]) => ({ id: `gruppe:${g}`, name: `Alles mit ${name}` })),
+      ...[...KATALOG.zutaten.values()].filter((z) => [z.name, ...z.synonyme].some(hat)),
+    ].slice(0, 8);
   }, [suche]);
   const einzelne = profil.abgelehnt.filter((id) => !id.startsWith('gruppe:'));
   const lehneAb = (id: string) => setze({ abgelehnt: umschalten(profil.abgelehnt, id) });
@@ -158,13 +163,38 @@ export function Passend({ profil }: { profil: Profil }) {
   );
 }
 
+/** Angefangene Einrichtung. Übersteht Neuladen und die Zurück-Taste, aber nicht das Schließen des Fensters. */
+const ENTWURF = `${APP.datenbank}-entwurf`;
+function ladeEntwurf(): Profil {
+  try {
+    return { ...VORGABE, ...(JSON.parse(sessionStorage.getItem(ENTWURF) ?? '{}') as Partial<Profil>) };
+  } catch {
+    return VORGABE;
+  }
+}
+function merkeEntwurf(p: Profil) {
+  try {
+    sessionStorage.setItem(ENTWURF, JSON.stringify(p));
+  } catch { /* Ohne Zwischenspeicher geht es auch. */ }
+}
+
+export function vergissEntwurf() {
+  try {
+    sessionStorage.removeItem(ENTWURF);
+  } catch { /* Dann gibt es auch keinen. */ }
+}
+
+// iPhone: Safari und die installierte App speichern getrennt.
+const imSafariTab = 'standalone' in navigator && !(navigator as { standalone?: boolean }).standalone;
+
 export function Einrichtung({ onFertig, laeuft }: { onFertig: (p: Profil) => void; laeuft: boolean }) {
-  const [nr, setNr] = useState(-1);
-  const [profil, setProfil] = useState(VORGABE);
-  const geheZu = (n: number) => {
-    setNr(n);
-    scrollTo(0, 0);
-  };
+  const [bereich, schritt] = useWeg();
+  // Jeder Schritt hat eine eigene Adresse, damit die Zurück-Taste einen Schritt zurückgeht.
+  const nr = bereich === 'einrichtung' ? Math.min(SCHRITTE.length, Math.max(1, Math.round(Number(schritt)) || 1)) - 1 : -1;
+  const [profil, setProfil] = useState(ladeEntwurf);
+  const geheZu = (n: number) => gehe(n < 0 ? '' : `einrichtung/${n + 1}`);
+  useEffect(() => { scrollTo(0, 0); }, [nr]);
+  useEffect(() => { merkeEntwurf(profil); }, [profil]);
   if (nr < 0) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-between px-5 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))]">
@@ -173,6 +203,13 @@ export function Einrichtung({ onFertig, laeuft }: { onFertig: (p: Profil) => voi
           <h1 className="mt-8 text-[2.5rem] font-extrabold leading-[1.05]">Was gibt es diese Woche zu essen?</h1>
           <p className="mt-4 text-lg">{APP.name} plant deine Abendessen, bleibt in deinem Budget und schreibt die Einkaufsliste.</p>
           <p className="mt-3 text-grau">Kostenlos, ohne Konto und ohne Werbung. Deine Angaben bleiben auf diesem Gerät.</p>
+          {imSafariTab && (
+            <div className="mt-6">
+              <Hinweis titel="Zuerst auf den Home-Bildschirm legen">
+                <p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Öffne die App von dort. Was du hier in Safari eingibst, fehlt sonst in der App.</p>
+              </Hinweis>
+            </div>
+          )}
         </div>
         <Knopf className="mt-10 w-full text-lg" onClick={() => geheZu(0)}>Los geht’s</Knopf>
       </main>

@@ -122,10 +122,10 @@ export const PAKET_01: Rezept[] = [
   {
     id: 'chili-bohnen-mais',
     titel: 'Chili mit Bohnen, Mais und Reis',
-    kurz: 'Der große Topf für zwei Tage.',
+    kurz: 'Würzig, sättigend und ganz ohne Fleisch.',
     portionen: 2, zeit: { aktiv: 15, gesamt: 40 }, geraete: ['herd'], hauptzutat: 'kidneybohnen',
     zutaten: [
-      z('kidneybohnen', 250, 'abgetropft'), z('mais', 145, 'abgetropft'), z('tomaten_gehackt', 400), z('rote_linsen', 60),
+      z('kidneybohnen', 250, 'abgetropft'), z('mais', 140, 'abgetropft'), z('tomaten_gehackt', 400), z('rote_linsen', 60),
       z('paprika', 1, 'gewürfelt'), z('zwiebel', 1, 'gewürfelt'), z('knoblauch', 2, 'fein gehackt'), z('tomatenmark', 30, EL(2)),
       z('basmatireis', 120), z('kreuzkuemmel', 3, TL(1)), z('paprikapulver', 4, TL(2)), z('chiliflocken', 1, PRISE(2)),
       z('rapsoel', 15, EL(1)), salz,
@@ -358,14 +358,14 @@ export const PAKET_01: Rezept[] = [
     portionen: 2, zeit: { aktiv: 30, gesamt: 45 }, geraete: ['herd'], hauptzutat: 'hackfleisch',
     zutaten: [
       z('hackfleisch', 250), z('kartoffeln', 600, 'in Stücken'), z('tomaten_gehackt', 400), z('karotte', 100, 'fein geraspelt'),
-      z('zwiebel', 1, 'fein gewürfelt'), z('eier', 1), z('milch', 100), z('butter', 20, EL(1)), z('senf', 10, TL(2)),
+      z('zwiebel', 1, 'fein gewürfelt'), z('milch', 100), z('butter', 20, EL(1)), z('senf', 10, TL(2)),
       z('oregano', 1, TL(1)), z('rapsoel', 15, EL(1)), salz, pfeffer,
     ],
     schritte: [
       s('Kartoffeln schälen, in Stücke schneiden und in Salzwasser weich kochen.', 20),
-      s('Hackfleisch mit Karotte, Ei, Senf, der Hälfte der Zwiebel, Salz und Pfeffer verkneten. Kleine Bällchen formen und die Hände danach gründlich waschen.'),
+      s('Hackfleisch mit der Hälfte der Karotte, der Hälfte der Zwiebel, Senf, Salz und Pfeffer gut verkneten, bis die Masse zusammenhält. Kleine Bällchen formen und die Hände danach gründlich waschen.'),
       s('Bällchen im Öl rundum braun anbraten.', 7),
-      s('Übrige Zwiebel, Tomaten und Oregano zugeben. Zugedeckt köcheln, bis die Bällchen innen durchgegart und nicht mehr rosa sind, mindestens 70 °C in der Mitte.', 14),
+      s('Übrige Zwiebel und Karotte, Tomaten und Oregano zugeben. Zugedeckt köcheln, bis die Bällchen innen durchgegart und nicht mehr rosa sind, mindestens 70 °C in der Mitte.', 14),
       s('Kartoffeln abgießen, mit heißer Milch und Butter zerstampfen und mit Salz abschmecken. Mit den Bällchen servieren.'),
     ],
     tags: ['wohlfuehl', 'mealprep'], haltbarTage: 2, einfrierbar: true,

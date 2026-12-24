@@ -8,7 +8,7 @@ import type { Profil, Rezept } from '../domain/typen';
 import { Hinweis, Knopf, SymbolKnopf, Zaehler } from '../ui/bausteine';
 import { GerichtBild } from '../ui/GerichtBild';
 import { Symbol } from '../ui/Symbol';
-import { grundText } from './Woche';
+import { grundText } from '../ui/Konflikte';
 
 const FILTER = {
   passend: 'Passt zu mir', schnell: 'Bis 25 Minuten', vegetarisch: 'Vegetarisch', vegan: 'Vegan',

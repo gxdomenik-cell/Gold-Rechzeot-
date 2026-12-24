@@ -25,8 +25,8 @@ const kuechenRund = (n: number) => (n >= 100 ? Math.round(n / 5) * 5 : n >= 10 ?
 export function menge(n: number, einheit: Einheit, genau = false): string {
   if (einheit === 'stk') return bruch(n);
   const r = genau ? Math.round(n) : kuechenRund(n);
-  if (r >= 1000) return `${ZAHL.format(r / 1000)} ${einheit === 'g' ? 'kg' : 'l'}`;
-  return `${ZAHL.format(r)} ${einheit}`;
+  if (r >= 1000) return `${ZAHL.format(r / 1000)}\u00a0${einheit === 'g' ? 'kg' : 'l'}`;
+  return `${ZAHL.format(r)}\u00a0${einheit}`;
 }
 
 /** Menge einer Zutat im Rezept, umgerechnet mit `faktor`. */
@@ -45,10 +45,10 @@ export function rezeptmenge(rz: RezeptZutat, zutat: Zutat, faktor: number): { me
 export const schrittText = (text: string, faktor: number) =>
   text.replace(/\{(\d+) (ml|g)\}/g, (_, n: string, e: 'ml' | 'g') => menge(Number(n) * faktor, e));
 
-export function packungstext(p: Position): string {
+export function packungstext(p: Pick<Position, 'zutat' | 'packungen'>): string {
   const { einheit, abtropf } = p.zutat;
   return p.packungen.map(({ anzahl, art, menge: m }) => {
-    if (art === 'lose' || art === 'Stück') return `${anzahl * m} Stück`;
+    if (einheit === 'stk' && (art === 'lose' || art === 'Stück')) return `${anzahl * m} Stück`;
     if (einheit === 'stk' || art.includes('etwa')) return `${anzahl} × ${art}`;
     return `${anzahl} × ${art}, ${menge(m, einheit, true)}${abtropf ? ' abgetropft' : ''}`;
   }).join(' + ');

@@ -1,9 +1,13 @@
 import { expect, test } from '@playwright/test';
+import richtpreise from '../data/richtpreise.json' with { type: 'json' };
+import { APP } from '../src/config/app';
 import { gehe, oeffne, richteEin, titel } from './hilfe';
+
+const STAND = richtpreise.stand.split('-').reverse().join('.');
 
 test('Einrichten, planen, ändern, neu laden', async ({ page }) => {
   const fehler = await oeffne(page);
-  await expect(page).toHaveTitle('Löffelplan');
+  await expect(page).toHaveTitle(APP.name);
   await richteEin(page);
 
   // Dienstag bis Freitag geplant, Montag ist vorbei.
@@ -94,10 +98,10 @@ test('Einkaufen ohne Internet', async ({ page, context }) => {
 
   // Jeder Preis zeigt Herkunft und Datum.
   await page.getByRole('button', { name: /Preis und Verwendung/ }).first().click();
-  await expect(page.getByRole('dialog')).toContainText(/geschätzt.*Stand 24\.12\.2026/s);
+  await expect(page.getByRole('dialog')).toContainText(new RegExp(`geschätzt.*Stand ${STAND}`, 's'));
   await page.getByRole('button', { name: 'Schließen' }).click();
   await gehe(page, 'Rezepte');
-  await expect(page.getByText('20 Gerichte')).toBeVisible();
+  await expect(page.getByText(/^\d+ Gerichte$/)).toBeVisible();
 });
 
 test('Neue Allergie: Plan warnt und ersetzt', async ({ page }) => {
@@ -110,7 +114,10 @@ test('Neue Allergie: Plan warnt und ersetzt', async ({ page }) => {
   await page.getByRole('button', { name: /^Gluten/ }).click();
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.getByText('Gespeichert.')).toBeVisible();
-  await page.getByRole('link', { name: 'Zum Wochenplan' }).click();
+  // Auch wer direkt einkaufen geht, wird gewarnt.
+  await gehe(page, 'Einkauf');
+  await expect(page.getByRole('alert')).toContainText(/nicht mehr zu deinen Angaben/);
+  await page.getByRole('link', { name: 'Im Wochenplan ersetzen' }).click();
   await expect(page.getByRole('alert')).toContainText(/nicht mehr zu deinen Angaben/);
   await page.getByRole('button', { name: 'Unpassende ersetzen' }).click();
   await expect(page.getByText(/nicht mehr zu deinen Angaben/)).toHaveCount(0);
@@ -138,7 +145,7 @@ test('Alle Daten löschen führt zurück zur Einrichtung', async ({ page }) => {
   await gehe(page, 'Profil');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Daten als Datei herunterladen' }).click();
-  expect((await download).suggestedFilename()).toBe('loeffelplan-daten.json');
+  expect((await download).suggestedFilename()).toBe(`${APP.datenbank}-daten.json`);
   await page.getByRole('button', { name: 'Alle Daten löschen' }).click();
   await page.getByRole('button', { name: 'Alles löschen' }).click();
   await expect(page.getByRole('button', { name: 'Los geht’s' })).toBeVisible();

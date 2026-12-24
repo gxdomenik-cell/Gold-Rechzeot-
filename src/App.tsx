@@ -3,16 +3,18 @@ import { Component, useEffect, useState, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { APP } from './config/app';
 import { KATALOG } from './data/katalog';
-import { plusTage } from './domain/datum';
-import type { Profil } from './domain/typen';
+import { plusTage, wochenstart } from './domain/datum';
+import type { Profil, Tag } from './domain/typen';
 import { plane, speichereProfil } from './store/aktionen';
 import { db } from './store/db';
 import { startwoche, useAktion, useHeute, useWeg } from './store/haken';
+import { useGescheitert, verstanden } from './store/melden';
 import { Hinweis, Knopf } from './ui/bausteine';
+import { Logo } from './ui/Logo';
 import { Symbol, type Symbolname } from './ui/Symbol';
 import { Einkauf } from './views/Einkauf';
-import { Einrichtung } from './views/Einrichtung';
-import { ProfilBearbeiten, ProfilSeite } from './views/Profil';
+import { Einrichtung, vergissEntwurf } from './views/Einrichtung';
+import { istSchritt, ProfilBearbeiten, ProfilSeite } from './views/Profil';
 import { Rezeptliste, Rezeptseite } from './views/Rezepte';
 import { Woche } from './views/Woche';
 
@@ -25,7 +27,7 @@ const Navigation = ({ aktiv }: { aktiv: string }) => (
     <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
       {REITER.map(([weg, name, symbol]) => (
         <li key={weg}>
-          <a href={`#/${weg}`} aria-current={aktiv === weg ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.875rem] font-semibold ${aktiv === weg ? 'text-tomate' : 'text-grau'}`}>
+          <a href={`#/${weg}`} onClick={() => setTimeout(() => scrollTo(0, 0))} aria-current={aktiv === weg ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.875rem] font-semibold ${aktiv === weg ? 'text-tomate' : 'text-grau'}`}>
             <Symbol name={symbol} />{name}
           </a>
         </li>
@@ -50,51 +52,78 @@ function NeueVersion() {
   );
 }
 
+const Stoerung = () => (
+  <main className="mx-auto max-w-xl px-5 py-16">
+    <Hinweis art="fehler" role="alert" titel={`${APP.name} kann gerade nicht weiterarbeiten.`}>
+      <p>Lade die App neu. Hilft das nicht, erlaubt dein Browser vielleicht kein Speichern, zum Beispiel im privaten Modus.</p>
+      <Knopf onClick={() => { location.hash = '/'; location.reload(); }}>Neu laden</Knopf>
+    </Hinweis>
+  </main>
+);
+
 class Auffangen extends Component<{ children: ReactNode }, { fehler: boolean }> {
   override state = { fehler: false };
   static getDerivedStateFromError = () => ({ fehler: true });
   override render() {
-    if (!this.state.fehler) return this.props.children;
-    return (
-      <main className="mx-auto max-w-xl px-5 py-16">
-        <Hinweis art="fehler" role="alert" titel={`${APP.name} kann gerade nicht weiterarbeiten.`}>
-          <p>Lade die App neu. Hilft das nicht, erlaubt dein Browser vielleicht kein Speichern, zum Beispiel im privaten Modus.</p>
-          <Knopf onClick={() => location.reload()}>Neu laden</Knopf>
-        </Hinweis>
-      </main>
-    );
+    return this.state.fehler ? <Stoerung /> : this.props.children;
   }
+}
+
+function Speicherfehler() {
+  if (!useGescheitert()) return null;
+  return (
+    <div className="fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-auto max-w-xl shadow-lg">
+      <Hinweis art="fehler" role="alert" titel="Das wurde nicht gespeichert.">
+        <p>Vielleicht ist der Speicher deines Handys voll. Versuch es noch einmal.</p>
+        <Knopf art="zweit" onClick={verstanden}>Verstanden</Knopf>
+      </Hinweis>
+    </div>
+  );
 }
 
 function Inhalt({ profil }: { profil: Profil }) {
   const heute = useHeute();
   const weg = useWeg();
-  const [versatz, setVersatz] = useState(0);
+  // Gemerkt wird ein Datum aus der Wochenmitte, kein Abstand. Sonst spränge die Ansicht um Mitternacht eine Woche weiter.
+  const [gewaehlt, setGewaehlt] = useState<Tag | null>(null);
   const [bereich = 'woche', id, zusatz] = weg;
   const pfad = weg.join('/');
   useEffect(() => { if (id) scrollTo(0, 0); }, [pfad, id]);
 
-  const wahl = {
-    start: plusTage(startwoche(profil, heute), 7 * versatz), heute, ersterTag: profil.ersterTag,
-    blaettere: (n: number) => setVersatz((v) => v + n),
-  };
+  const start = gewaehlt ? wochenstart(gewaehlt, profil.ersterTag) : startwoche(profil, heute);
+  const wahl = { start, heute, ersterTag: profil.ersterTag, blaettere: (n: number) => setGewaehlt(plusTage(start, 7 * n + 3)) };
   const rezept = bereich === 'rezepte' && id ? KATALOG.rezepte.get(id) : undefined;
   const portionen = Math.min(12, Math.max(1, Math.round(Number(zusatz)) || profil.personen));
 
   let seite: ReactNode;
   if (rezept) seite = <Rezeptseite key={pfad} rezept={rezept} profil={profil} portionenStart={portionen} />;
   else if (bereich === 'rezepte') seite = <Rezeptliste profil={profil} />;
-  else if (bereich === 'einkauf') seite = <Einkauf wahl={wahl} />;
-  else if (bereich === 'profil') seite = id && id !== 'gespeichert' ? <ProfilBearbeiten key={id} profil={profil} id={id} /> : <ProfilSeite profil={profil} gespeichert={id === 'gespeichert'} />;
+  else if (bereich === 'einkauf') seite = <Einkauf profil={profil} wahl={wahl} />;
+  else if (bereich === 'profil') seite = id && istSchritt(id) ? <ProfilBearbeiten key={id} profil={profil} id={id} /> : <ProfilSeite profil={profil} gespeichert={id === 'gespeichert'} />;
   else seite = <Woche profil={profil} wahl={wahl} />;
-  return <>{seite}<Navigation aktiv={REITER.some(([w]) => w === bereich) ? bereich : 'woche'} /></>;
+  return <>{seite}<Speicherfehler /><Navigation aktiv={REITER.some(([w]) => w === bereich) ? bereich : 'woche'} /></>;
 }
 
 function Start() {
   const profil = useLiveQuery(async () => (await db.profil.get('ich')) ?? null);
+  const [kaputt, setKaputt] = useState(false);
+  useEffect(() => {
+    // Ohne diesen Aufruf bliebe die App bei gesperrtem Speicher einfach leer.
+    db.open().catch((e: unknown) => {
+      console.error(e);
+      setKaputt(true);
+    });
+  }, []);
   const heute = useHeute();
   const { tu, fehler, laeuft } = useAktion();
-  if (profil === undefined) return <div role="status" className="sr-only">Lädt …</div>;
+  if (kaputt) return <Stoerung />;
+  if (profil === undefined) {
+    return (
+      <div role="status" className="spaet grid min-h-dvh place-content-center justify-items-center gap-4 text-grau">
+        <Logo className="h-20 w-auto" />Lädt …
+      </div>
+    );
+  }
   if (profil) return <Inhalt profil={profil} />;
   return (
     <>
@@ -103,10 +132,11 @@ function Start() {
         laeuft={laeuft}
         onFertig={(neu) => void tu(async () => {
           // Erst planen, dann zeigen: So erscheint die Woche gleich gefüllt.
-          await db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, async () => {
+          await db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, db.artikel, async () => {
             await speichereProfil(neu);
             await plane(startwoche(neu, heute));
           });
+          vergissEntwurf();
           location.hash = '/woche';
           scrollTo(0, 0);
         })}

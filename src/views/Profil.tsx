@@ -18,6 +18,8 @@ const UEBERSICHT: Record<(typeof SCHRITTE)[number]['id'], (p: Profil) => string>
   kueche: (p) => [...p.geraete.map((g) => GERAET[g]), ...p.prioritaeten.map((x) => PRIORITAET[x].titel.toLocaleLowerCase('de'))].join(', ') || 'nichts gewählt',
 };
 
+export const istSchritt = (id: string | undefined) => SCHRITTE.some((s) => s.id === id);
+
 export function ProfilBearbeiten({ profil, id }: { profil: Profil; id: string }) {
   const [entwurf, setEntwurf] = useState(profil);
   const { tu, fehler, laeuft } = useAktion();
@@ -80,7 +82,7 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
       </ul>
 
       <h2 className="mt-8 px-1 text-xl font-bold">Deine Daten</h2>
-      <p className="mt-1 px-1 text-grau">Alles liegt nur auf diesem Gerät. Löschst du die Browserdaten, ist es weg.</p>
+      <p className="mt-1 px-1 text-grau">Alles liegt nur auf diesem Gerät. Löschst du die Browserdaten, ist es weg. Auf dem iPhone kann Safari Daten nach etwa einer Woche ohne Nutzung selbst löschen. Nutze die App dort vom Home-Bildschirm.</p>
       {fehler && <p role="alert" className="mt-2 px-1 font-semibold text-tomate">Das hat nicht geklappt. Versuch es noch einmal.</p>}
       <div className="mt-3 grid gap-2">
         <Knopf art="zweit" disabled={laeuft} onClick={() => void tu(herunterladen)}>Daten als Datei herunterladen</Knopf>

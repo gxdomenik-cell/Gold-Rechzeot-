@@ -2,14 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { KATALOG, PREISSTAND } from '../data/katalog';
 import { datumVoll, tagLang } from '../domain/datum';
-import { einkaufsliste, type Position } from '../domain/einkauf';
+import { einkaufsliste, position, type Position } from '../domain/einkauf';
 import { euro, menge, packungstext, QUELLE, resttext, stand as standText, summe } from '../domain/format';
 import { ABTEILUNG } from '../domain/texte';
+import type { Profil } from '../domain/typen';
 import { hakeAb, hakeArtikelAb, loescheArtikel, mahlzeitenDerWoche, neuerArtikel, setzeFehlt } from '../store/aktionen';
 import { db, leererStand } from '../store/db';
 import { useOnline } from '../store/haken';
+import { speichere } from '../store/melden';
 import { Blatt, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
 import { Bon } from '../ui/Bon';
+import { konflikte, Konflikthinweis } from '../ui/Konflikte';
 import { Symbol } from '../ui/Symbol';
 import { Wochenkopf, type Wochenwahl } from '../ui/Wochenkopf';
 import { Geruest } from './Woche';
@@ -28,15 +31,19 @@ const Gruppe = ({ titel, rechts, children }: { titel: string; rechts?: string; c
 );
 const REIHE = 'flex items-stretch border-t border-linie first:border-t-0';
 
-function Posten({ p, erledigt, onHaken, onInfo }: { p: Position; erledigt: boolean; onHaken: () => void; onInfo: () => void }) {
+function Posten({ p, imKorb, onHaken, onInfo }: { p: Position; imKorb: number; onHaken: () => void; onInfo: () => void }) {
   const rest = resttext(p);
+  const erledigt = imKorb >= p.gekauft;
+  // Nach dem Abhaken kam mehr Bedarf dazu: nur das Fehlende nennen.
+  const nachkauf = !erledigt && imKorb > 0 ? packungstext(position(p.zutat, p.bedarf - imKorb, [], KATALOG)) : null;
   return (
     <li className={REIHE}>
       <button type="button" role="checkbox" aria-checked={erledigt} onClick={onHaken} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left active:bg-linie/40">
         <Kasten an={erledigt} />
         <span className={`min-w-0 ${erledigt ? 'text-grau' : ''}`}>
           <span className={`block text-lg leading-snug font-semibold ${erledigt ? 'line-through' : ''}`}>{p.zutat.name}</span>
-          <span className="block text-[0.9375rem] leading-snug text-grau">{packungstext(p)}{rest && <> <span className="whitespace-nowrap">({rest} übrig)</span></>}</span>
+          {nachkauf && <span className="block text-[0.9375rem] leading-snug font-semibold">Noch {nachkauf}, der Rest ist im Korb</span>}
+          <span className="block text-[0.9375rem] leading-snug text-grau">{nachkauf && 'Insgesamt '}{packungstext(p)}{rest && <> <span className="whitespace-nowrap">({rest} übrig)</span></>}</span>
         </span>
       </button>
       <button type="button" onClick={onInfo} aria-label={`${p.ohnePreis ? 'offen ohne Preis' : `${euro(p.cent)} ${p.preis ? QUELLE[p.preis.quelle] : ''}`}: Preis und Verwendung von ${p.zutat.name}`} className="min-h-14 min-w-20 pr-3 pl-2 text-right active:bg-linie/40">
@@ -66,7 +73,7 @@ function Details({ p }: { p: Position }) {
   );
 }
 
-export function Einkauf({ wahl }: { wahl: Wochenwahl }) {
+export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   const { start } = wahl;
   const daten = useLiveQuery(async () => ({
     mahlzeiten: await mahlzeitenDerWoche(start),
@@ -82,7 +89,8 @@ export function Einkauf({ wahl }: { wahl: Wochenwahl }) {
   const fehlt = new Set(stand.fehlt);
   const liste = einkaufsliste(mahlzeiten, KATALOG, fehlt);
   const alle = liste.gruppen.flatMap((g) => g.positionen);
-  const istErledigt = (p: Position) => (stand.erledigt[p.zutat.id] ?? -1) >= p.gekauft;
+  const imKorb = (p: Position) => stand.erledigt[p.zutat.id] ?? 0;
+  const istErledigt = (p: Position) => imKorb(p) >= p.gekauft;
   const offen = alle.filter((p) => !istErledigt(p)).length + artikel.filter((a) => !a.erledigt).length;
   const gesamt = alle.length + artikel.length;
   const infoPos = alle.find((p) => p.zutat.id === info);
@@ -90,13 +98,19 @@ export function Einkauf({ wahl }: { wahl: Wochenwahl }) {
   const hinzufuegen = (e: FormEvent) => {
     e.preventDefault();
     const n = name.trim().slice(0, 80);
-    if (n) void neuerArtikel(start, n).then(() => setName(''));
+    if (n) speichere(neuerArtikel(start, n), () => setName(''));
   };
 
   return (
     <main className="mx-auto max-w-xl px-4 pb-52">
       <Wochenkopf {...wahl} titel="Einkauf" />
-      {!online && <Hinweis role="status" titel="Du bist offline."><p>Deine Liste funktioniert trotzdem, Haken werden gespeichert.</p></Hinweis>}
+      <div className="space-y-3">
+        {!online && <Hinweis role="status" titel="Du bist offline."><p>Deine Liste funktioniert trotzdem, Haken werden gespeichert.</p></Hinweis>}
+        <Konflikthinweis liste={konflikte(mahlzeiten, profil, wahl.heute)}>
+          <p>Kauf dafür noch nichts ein.</p>
+          <a href="#/woche" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Im Wochenplan ersetzen</a>
+        </Konflikthinweis>
+      </div>
 
       {mahlzeiten.length === 0 && (
         <div className="mt-2 rounded-2xl bg-blatt p-6 text-center">
@@ -111,8 +125,8 @@ export function Einkauf({ wahl }: { wahl: Wochenwahl }) {
           <Gruppe key={g.abteilung} titel={ABTEILUNG[g.abteilung]} rechts={n === 0 ? 'alles da' : `${n} offen`}>
             {g.positionen.map((p) => (
               <Posten
-                key={p.zutat.id} p={p} erledigt={istErledigt(p)} onInfo={() => setInfo(p.zutat.id)}
-                onHaken={() => void hakeAb(start, p.zutat.id, istErledigt(p) ? null : p.gekauft)}
+                key={p.zutat.id} p={p} imKorb={imKorb(p)} onInfo={() => setInfo(p.zutat.id)}
+                onHaken={() => speichere(hakeAb(start, p.zutat.id, istErledigt(p) ? null : p.gekauft))}
               />
             ))}
           </Gruppe>
@@ -122,11 +136,11 @@ export function Einkauf({ wahl }: { wahl: Wochenwahl }) {
       <Gruppe titel="Eigene Artikel" rechts={artikel.length > 0 ? 'nicht in der Summe' : undefined}>
         {artikel.map((a) => (
           <li key={a.id} className={REIHE}>
-            <button type="button" role="checkbox" aria-checked={a.erledigt} onClick={() => void hakeArtikelAb(a.id, !a.erledigt)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left active:bg-linie/40">
+            <button type="button" role="checkbox" aria-checked={a.erledigt} onClick={() => speichere(hakeArtikelAb(a.id, !a.erledigt))} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left active:bg-linie/40">
               <Kasten an={a.erledigt} />
               <span className={`min-w-0 text-lg font-semibold ${a.erledigt ? 'text-grau line-through' : ''}`}>{a.name}</span>
             </button>
-            <SymbolKnopf symbol="zu" titel={`${a.name} löschen`} onClick={() => void loescheArtikel(a.id)} className="mr-1 self-center text-grau" />
+            <SymbolKnopf symbol="zu" titel={`${a.name} löschen`} onClick={() => speichere(loescheArtikel(a.id))} className="mr-1 self-center text-grau" />
           </li>
         ))}
         <li className={REIHE}>
@@ -148,7 +162,7 @@ export function Einkauf({ wahl }: { wahl: Wochenwahl }) {
                 <li key={p.zutat.id} className="flex items-center justify-between gap-3 border-t border-linie py-1.5 pr-2 pl-4 first:border-t-0">
                   <span className="min-w-0"><span className="font-semibold">{p.zutat.name}</span> <span className="text-[0.9375rem] text-grau">{menge(p.bedarf, p.zutat.einheit)}</span></span>
                   <button
-                    type="button" aria-pressed={an} aria-label={`${an ? 'Auf der Liste' : 'Fehlt'}: ${p.zutat.name}`} onClick={() => void setzeFehlt(start, p.zutat.id, !an)}
+                    type="button" aria-pressed={an} aria-label={`${an ? 'Auf der Liste' : 'Fehlt'}: ${p.zutat.name}`} onClick={() => speichere(setzeFehlt(start, p.zutat.id, !an))}
                     className={`min-h-11 shrink-0 rounded-xl border-2 px-3 text-[0.9375rem] font-semibold ${an ? 'border-senf bg-senf-hell' : 'border-rand/60'}`}
                   >
                     {an ? 'Auf der Liste' : 'Fehlt'}

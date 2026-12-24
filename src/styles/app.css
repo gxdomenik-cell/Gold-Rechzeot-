@@ -102,6 +102,10 @@
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%);
 }
 
+/* Erscheint erst nach kurzer Zeit, damit bei schnellem Start nichts aufblitzt. */
+.spaet { opacity: 0; animation: da 0s 0.4s forwards !important; }
+@keyframes da { to { opacity: 1; } }
+
 @media (prefers-reduced-motion: no-preference) {
   .blatt-auf[open] { animation: hoch 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
   .neu { animation: ein 0.3s ease-out both; }

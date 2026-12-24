@@ -24,7 +24,13 @@ const lausche = (f: () => void) => {
 /** Adresse nach dem #, z. B. `#/rezepte/abc` → ['rezepte', 'abc']. */
 export function useWeg(): string[] {
   const hash = useSyncExternalStore(lausche, () => location.hash);
-  return hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  return hash.replace(/^#\/?/, '').split('/').filter(Boolean).map((teil) => {
+    try {
+      return decodeURIComponent(teil);
+    } catch {
+      return '';
+    }
+  });
 }
 export const gehe = (weg: string) => { location.hash = `/${weg}`; };
 

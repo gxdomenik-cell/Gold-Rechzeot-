@@ -3,30 +3,22 @@ import { useMemo, useState } from 'react';
 import { KATALOG } from '../data/katalog';
 import { tagImMonat, tagKurz, tagLang, tagUndMonat, wochentag, wochentage } from '../domain/datum';
 import { einkaufsliste } from '../domain/einkauf';
-import { ausschluesse, type Ausschluss } from '../domain/filter';
+import { passt } from '../domain/filter';
 import { euro, summe } from '../domain/format';
-import { ALLERGEN, formText, GERAET } from '../domain/texte';
+import { formText } from '../domain/texte';
 import type { Mahlzeit, Profil, Tag } from '../domain/typen';
-import { mahlzeitenDerWoche, plane, setzeFest, setzePortionen, speichereProfil, streiche, verschiebeGericht } from '../store/aktionen';
+import { mahlzeitenDerWoche, plane, setzeFest, setzePortionen, speichereProfil, stelleWiederHer, streiche, verschiebeGericht, type Sicherung } from '../store/aktionen';
 import { db, leererStand } from '../store/db';
 import { gehe, useAktion } from '../store/haken';
+import { speichere } from '../store/melden';
 import { Blatt, Hinweis, Knopf, Wahl, Zaehler, Zeile } from '../ui/bausteine';
 import { Bon } from '../ui/Bon';
 import { GerichtBild } from '../ui/GerichtBild';
+import { konflikte, Konflikthinweis } from '../ui/Konflikte';
 import { Symbol } from '../ui/Symbol';
 import { Wochenkopf, type Wochenwahl } from '../ui/Wochenkopf';
 
-export function grundText(a: Ausschluss): string {
-  switch (a.art) {
-    case 'allergen': return `${a.sicher ? 'enthält' : 'kann je nach Hersteller enthalten:'} ${ALLERGEN[a.allergen]} (${a.zutat.name})`;
-    case 'ernaehrung': return `passt nicht zu deiner Ernährung (${a.zutat.name})`;
-    case 'abgelehnt': return `enthält ${a.zutat.name}, das magst du nicht`;
-    case 'geraet': return `braucht: ${GERAET[a.geraet]}`;
-    case 'unbekannt': return 'hat eine unbekannte Zutat';
-  }
-}
-
-function TagZeile({ tag, heute, gericht, personen, leer, onMenue }: { tag: Tag; heute: Tag; personen: number; gericht?: Mahlzeit; leer: string | null; onMenue: (m: Mahlzeit) => void }) {
+function TagZeile({ tag, heute, gericht, personen, leer, onFest, onMenue }: { tag: Tag; heute: Tag; personen: number; gericht?: Mahlzeit; leer: string; onFest: (m: Mahlzeit) => void; onMenue: (m: Mahlzeit) => void }) {
   const rezept = gericht && KATALOG.rezepte.get(gericht.rezeptId);
   const istHeute = tag === heute;
   const vorbei = tag < heute;
@@ -51,7 +43,7 @@ function TagZeile({ tag, heute, gericht, personen, leer, onMenue }: { tag: Tag; 
           {!vorbei && (
             <div className="-ml-2 flex flex-wrap">
               <button
-                type="button" aria-pressed={gericht.fest} aria-label={`${gericht.fest ? 'Festgehalten' : 'Festhalten'}: ${rezept.titel}`} onClick={() => void setzeFest(tag, !gericht.fest)}
+                type="button" aria-pressed={gericht.fest} aria-label={`${gericht.fest ? 'Festgehalten' : 'Festhalten'}: ${rezept.titel}`} onClick={() => onFest(gericht)}
                 className={`flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[0.9375rem] font-semibold active:bg-linie/50 ${gericht.fest ? 'text-kraut' : 'text-grau'}`}
               >
                 <Symbol name="fest" className={`size-5 ${gericht.fest ? 'fill-senf' : ''}`} />
@@ -83,7 +75,7 @@ function GerichtMenue({ gericht, tage, heute, mahlzeiten, start, onZu }: { geric
           return (
             <Wahl
               key={t} an={false} titel={tagLang(t)} text={dort ? KATALOG.rezepte.get(dort.rezeptId)?.titel : 'noch frei'}
-              onClick={() => void verschiebeGericht(start, gericht.tag, t).then(onZu)}
+              onClick={() => speichere(verschiebeGericht(start, gericht.tag, t), onZu)}
             />
           );
         })}
@@ -93,11 +85,11 @@ function GerichtMenue({ gericht, tage, heute, mahlzeiten, start, onZu }: { geric
   return (
     <>
       <p className="mb-2 font-semibold">Für wie viele Personen?</p>
-      <Zaehler name="Portionen" wert={gericht.portionen} min={1} max={12} anzeige={String(gericht.portionen)} onChange={(n) => void setzePortionen(start, gericht.tag, n)} />
+      <Zaehler name="Portionen" wert={gericht.portionen} min={1} max={12} anzeige={String(gericht.portionen)} onChange={(n) => speichere(setzePortionen(start, gericht.tag, n))} />
       <div className="mt-4">
         <Zeile symbol="tausch" titel="Auf einen anderen Tag legen" onClick={() => setVerschieben(true)} />
         <Zeile symbol="rezepte" titel="Rezept ansehen" onClick={() => gehe(`rezepte/${rezept.id}/${gericht.portionen}`)} />
-        <Zeile symbol="zu" titel="Gericht streichen" text="Der Tag bleibt frei, bis du neu planst." onClick={() => void streiche(start, gericht.tag).then(onZu)} />
+        <Zeile symbol="zu" titel="Gericht streichen" text="Der Tag bleibt frei, bis du neu planst." onClick={() => speichere(streiche(start, gericht.tag), onZu)} />
       </div>
     </>
   );
@@ -111,6 +103,8 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
     stand: (await db.wochen.get(start)) ?? leererStand(start),
   }), [start]);
   const [menueTag, setMenueTag] = useState<Tag | null>(null);
+  const [nachfrage, setNachfrage] = useState(false);
+  const [vorher, setVorher] = useState<{ start: Tag; plan: string; sicherung: Sicherung } | null>(null);
   const { tu, fehler, laeuft } = useAktion();
   const mahlzeiten = daten?.mahlzeiten;
   const fehlt = daten?.stand.fehlt;
@@ -123,15 +117,22 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   const vorbei = tage[6]! < heute;
   const kannPlanen = tage.some((t) => t >= heute && profil.kochtage.includes(wochentag(t)));
   const rest = profil.budgetCent - liste.summe;
-  const konflikte = mahlzeiten.filter((m) => m.tag >= heute).flatMap((m) => {
-    const rezept = KATALOG.rezepte.get(m.rezeptId);
-    const gruende = rezept ? ausschluesse(rezept, profil, KATALOG) : [];
-    return rezept && gruende.length > 0 ? [{ tag: m.tag, titel: rezept.titel, grund: grundText(gruende[0]!) }] : [];
-  });
+  const unpassend = konflikte(mahlzeiten, profil, heute);
+  const nichtsPasst = ![...KATALOG.rezepte.values()].some((r) => passt(r, profil, KATALOG));
+  const abgehakt = liste.gruppen.flatMap((g) => g.positionen).filter((p) => stand.erledigt[p.zutat.id] !== undefined).length;
   const menueGericht = mahlzeiten.find((m) => m.tag === menueTag);
-  const planen = (o?: Parameters<typeof plane>[1]) => void tu(() => plane(start, o));
+  const planen = (o?: Parameters<typeof plane>[1]) => {
+    setNachfrage(false);
+    void tu(async () => {
+      const sicherung = await plane(start, o);
+      const danach = await mahlzeitenDerWoche(start);
+      setVorher(sicherung.mahlzeiten.length > 0 ? { start, plan: JSON.stringify(danach), sicherung } : null);
+    });
+  };
+  // Rückgängig geht nur, solange am neuen Plan noch nichts geändert wurde.
+  const zurueck = vorher?.start === start && vorher.plan === JSON.stringify(mahlzeiten) ? vorher.sicherung : null;
   const leer = (t: Tag) => {
-    if (stand.leereTage.includes(t) && t >= heute) return 'Kein weiteres Gericht passt zu deinen Angaben';
+    if (stand.leereTage.includes(t) && t >= heute) return 'Kein weiteres Gericht passt zu deinen Angaben.';
     if (t < heute) return 'Nichts geplant';
     return profil.kochtage.includes(wochentag(t)) ? 'Noch nichts geplant' : 'Kein Kochtag';
   };
@@ -141,20 +142,21 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
       <Wochenkopf {...wahl} />
       <div className="space-y-3">
         {fehler && <Hinweis art="fehler" role="alert" titel="Das hat nicht geklappt."><p>Dein bisheriger Plan ist unverändert. Versuch es noch einmal.</p></Hinweis>}
-        {konflikte.length > 0 && (
-          <Hinweis art="fehler" role="alert" titel={konflikte.length === 1 ? 'Ein Gericht passt nicht mehr zu deinen Angaben.' : `${konflikte.length} Gerichte passen nicht mehr zu deinen Angaben.`}>
-            <ul className="space-y-1">
-              {konflikte.map((k) => <li key={k.tag}><b>{tagLang(k.tag)}:</b> {k.titel} {k.grund}.</li>)}
-            </ul>
-            <Knopf disabled={laeuft} onClick={() => planen({ nurUnpassende: true })}>Unpassende ersetzen</Knopf>
+        {nichtsPasst && !vorbei && (
+          <Hinweis art="achtung" titel="Zu deinen Angaben passt noch kein Gericht.">
+            <p>Nimm im Profil eine Einschränkung heraus oder schalte ein Küchengerät dazu.</p>
+            <a href="#/profil" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Zum Profil</a>
           </Hinweis>
         )}
-        {stand.entfernt.length > 0 && konflikte.length === 0 && !vorbei && (
-          <Hinweis titel="Ersetzt, weil es nicht mehr zu dir passt:"><p>{stand.entfernt.map((id) => KATALOG.rezepte.get(id)?.titel ?? id).join(', ')}</p></Hinweis>
+        <Konflikthinweis liste={unpassend}>
+          <Knopf disabled={laeuft} onClick={() => planen({ nurUnpassende: true })}>{nichtsPasst ? 'Unpassende entfernen' : 'Unpassende ersetzen'}</Knopf>
+        </Konflikthinweis>
+        {stand.entfernt.length > 0 && unpassend.length === 0 && !vorbei && (
+          <Hinweis titel={`${stand.leereTage.length > 0 ? 'Entfernt' : 'Ersetzt'}, weil es nicht mehr zu dir passt:`}><p>{stand.entfernt.map((id) => KATALOG.rezepte.get(id)?.titel ?? id).join(', ')}</p></Hinweis>
         )}
         {rest < 0 && !vorbei && (
           <Hinweis art="fehler" role="alert" titel={`Dieser Plan liegt ${euro(-rest)} über deinem Budget.`}>
-            {stand.loesungen.length > 0 && <p>Billiger geht es mit deinen Angaben nicht. Das hilft:</p>}
+            {stand.loesungen.length > 0 && <p>Einen billigeren Plan hat die App zu deinen Angaben nicht gefunden. Das hilft:</p>}
             <div className="flex flex-wrap gap-2">
               {stand.loesungen.map((l) => l.art === 'tage'
                 ? <Knopf key="tage" art="zweit" disabled={laeuft} onClick={() => planen({ tage: l.anzahl })}>Nur {l.anzahl === 1 ? 'einen Tag' : `${l.anzahl} Tage`} kochen, ca. {euro(l.cent)}</Knopf>
@@ -175,7 +177,7 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
           <p className="mx-auto mt-6 max-w-xs text-lg">
             {vorbei ? 'In dieser Woche war nichts geplant.' : kannPlanen ? 'Diese Woche ist noch leer.' : 'In dieser Woche ist kein Kochtag mehr übrig.'}
           </p>
-          {!vorbei && (kannPlanen
+          {!vorbei && !nichtsPasst && (kannPlanen
             ? <Knopf className="mt-4 text-lg" disabled={laeuft} onClick={() => planen()}>{laeuft ? 'Plant …' : 'Woche planen'}</Knopf>
             : <Knopf className="mt-4" onClick={() => wahl.blaettere(1)}>Zur nächsten Woche</Knopf>)}
         </div>
@@ -183,7 +185,7 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
         <ol aria-busy={laeuft} className={`bandende mt-3 rounded-t-2xl bg-blatt pb-6 transition-opacity ${laeuft ? 'opacity-50' : ''}`}>
           {tage.map((t) => {
             const gericht = mahlzeiten.find((m) => m.tag === t);
-            return <TagZeile key={`${t}${gericht?.rezeptId}`} tag={t} heute={heute} gericht={gericht} personen={profil.personen} leer={leer(t)} onMenue={(m) => setMenueTag(m.tag)} />;
+            return <TagZeile key={`${t}${gericht?.rezeptId}`} tag={t} heute={heute} gericht={gericht} personen={profil.personen} leer={leer(t)} onFest={(m) => speichere(setzeFest(start, m.tag, !m.fest))} onMenue={(m) => setMenueTag(m.tag)} />;
           })}
         </ol>
       )}
@@ -200,10 +202,25 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
                 <div className={`h-full rounded-full transition-[width] duration-300 ${rest < 0 ? 'bg-tomate' : 'bg-kraut'}`} style={{ width: `${Math.min(100, (liste.summe / profil.budgetCent) * 100)}%` }} />
               </div>
             </div>
-            {kannPlanen && <Knopf symbol="neu" disabled={laeuft} onClick={() => planen()} className="max-w-full grow !px-4">Neu planen</Knopf>}
+            {kannPlanen && <Knopf symbol="neu" disabled={laeuft} onClick={() => (abgehakt > 0 ? setNachfrage(true) : planen())} className="max-w-full grow !px-4">Neu planen</Knopf>}
           </div>
+          {zurueck && (
+            <p role="status" className="mt-1 -mb-1 flex flex-wrap items-center justify-between gap-x-3">
+              <span>Neuer Plan steht.</span>
+              <button type="button" disabled={laeuft} onClick={() => void tu(() => stelleWiederHer(start, zurueck))} className="min-h-11 rounded-lg px-2 font-bold underline underline-offset-4">Rückgängig</button>
+            </p>
+          )}
         </Bon>
       )}
+
+      <Blatt titel="Trotzdem neu planen?" offen={nachfrage} onZu={() => setNachfrage(false)}>
+        <p>{abgehakt === 1 ? '1 Artikel ist' : `${abgehakt} Artikel sind`} schon abgehakt. Neue Gerichte brauchen andere Zutaten. Was du schon gekauft hast und dann nicht mehr brauchst, fehlt in der neuen Summe.</p>
+        <p className="mt-2 text-grau">Halte Gerichte fest, für die du schon eingekauft hast.</p>
+        <div className="mt-5 grid gap-2">
+          <Knopf onClick={() => planen()}>Neu planen</Knopf>
+          <Knopf art="zweit" onClick={() => setNachfrage(false)}>Abbrechen</Knopf>
+        </div>
+      </Blatt>
 
       <Blatt titel={KATALOG.rezepte.get(menueGericht?.rezeptId ?? '')?.titel ?? ''} offen={!!menueGericht} onZu={() => setMenueTag(null)}>
         {menueGericht && <GerichtMenue key={menueGericht.tag} gericht={menueGericht} tage={tage} heute={heute} mahlzeiten={mahlzeiten} start={start} onZu={() => setMenueTag(null)} />}
