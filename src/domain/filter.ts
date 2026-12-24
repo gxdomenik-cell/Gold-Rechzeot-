@@ -57,7 +57,7 @@ export function allergeneImRezept(rezept: Rezept, katalog: Katalog): AllergenAng
   const merke = (allergen: Allergen, sicher: boolean, name: string) => {
     const a = map.get(allergen) ?? { allergen, sicher, zutaten: [] };
     a.sicher ||= sicher;
-    a.zutaten.push(name);
+    a.zutaten.push(sicher ? name : `evtl. ${name}`);
     map.set(allergen, a);
   };
   for (const { id } of rezept.zutaten) {

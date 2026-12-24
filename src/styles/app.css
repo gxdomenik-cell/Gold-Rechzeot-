@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Bricolage';
+  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson';
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bon';
+  src: url('@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Farben. Tomatenrot #D9432F ist für kleine Schrift zu hell und wurde für Text und Knöpfe abgedunkelt. */
+:root {
+  color-scheme: light dark;
+  --papier: #f7f5ef;
+  --blatt: #fffefa;
+  --tinte: #1f2421;
+  --grau: #58605a;
+  --linie: #d8d3c4;
+  --rand: #857f6d;
+  --tomate: #c23823;
+  --auf-tomate: #ffffff;
+  --kraut: #2f6b4f;
+  --auf-kraut: #f7f5ef;
+  --kraut-hell: #e2ecdf;
+  --senf: #e3a72f;
+  --senf-hell: #fbedca;
+  --tomate-hell: #fbe3dc;
+  --bon: #fffefa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #151815;
+    --blatt: #1e231f;
+    --tinte: #f2efe6;
+    --grau: #b0b7ae;
+    --linie: #3a423c;
+    --rand: #858d83;
+    --tomate: #ff8a74;
+    --auf-tomate: #2a0d07;
+    --kraut: #8cc9a7;
+    --auf-kraut: #0d2117;
+    --kraut-hell: #22382c;
+    --senf: #edbb55;
+    --senf-hell: #3b2f14;
+    --tomate-hell: #43201a;
+    --bon: #2a302b;
+  }
+}
+
+@theme inline {
+  --color-papier: var(--papier);
+  --color-blatt: var(--blatt);
+  --color-tinte: var(--tinte);
+  --color-grau: var(--grau);
+  --color-linie: var(--linie);
+  --color-rand: var(--rand);
+  --color-tomate: var(--tomate);
+  --color-auf-tomate: var(--auf-tomate);
+  --color-kraut: var(--kraut);
+  --color-auf-kraut: var(--auf-kraut);
+  --color-kraut-hell: var(--kraut-hell);
+  --color-senf: var(--senf);
+  --color-senf-hell: var(--senf-hell);
+  --color-tomate-hell: var(--tomate-hell);
+  --color-bon: var(--bon);
+  --font-sans: 'Atkinson', system-ui, sans-serif;
+  --font-titel: 'Bricolage', 'Atkinson', sans-serif;
+  --font-bon: 'Bon', ui-monospace, monospace;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding: 5rem 0 11rem; }
+  body { @apply bg-papier font-sans text-tinte antialiased; font-size: 1.0625rem; line-height: 1.45; overflow-wrap: break-word; }
+  h1, h2, h3 { @apply font-titel; text-wrap: balance; }
+  button, a, [role='button'], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), label, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--kraut); outline-offset: 2px; border-radius: 4px; }
+  dialog::backdrop { background: rgb(15 18 15 / 0.5); }
+}
+
+/* Gezackte Abrisskante des Kassenbons. */
+@utility abriss-oben {
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+/* Wenig Höhe (Querformat, sehr große Schrift): Leisten verdecken nichts, sondern stehen am Ende. */
+@media (max-height: 28em) {
+  .leiste { position: static; margin-top: 1rem; }
+}
+/* Schwalbenschwanz am Ende des Wochenbands. */
+@utility bandende {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blatt-auf[open] { animation: hoch 0.22s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .neu { animation: ein 0.3s ease-out both; }
+  @keyframes hoch { from { transform: translateY(24px); opacity: 0; } }
+  @keyframes ein { from { transform: translateY(6px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

@@ -20,8 +20,8 @@ const g = (...gruppen: Gruppe[]) => gruppen;
 
 export const ZUTATEN: Zutat[] = [
   // Obst und Gemüse
-  z('zwiebel', 'Zwiebeln', 'stk', [[1, 'lose'], [10, 'Netz, etwa 1 kg']], 'obst_gemuese', { synonyme: ['Speisezwiebel', 'Küchenzwiebel'] }),
-  z('rote_zwiebel', 'Rote Zwiebeln', 'stk', [[1, 'lose'], [6, 'Netz, etwa 500 g']], 'obst_gemuese', { synonyme: ['Salatzwiebel'] }),
+  z('zwiebel', 'Zwiebeln', 'stk', [[1, 'lose'], [10, 'Netz, etwa 1 kg']], 'obst_gemuese', { einzahl: 'Zwiebel', synonyme: ['Speisezwiebel', 'Küchenzwiebel'] }),
+  z('rote_zwiebel', 'Rote Zwiebeln', 'stk', [[1, 'lose'], [6, 'Netz, etwa 500 g']], 'obst_gemuese', { einzahl: 'Rote Zwiebel', synonyme: ['Salatzwiebel'] }),
   z('knoblauch', 'Knoblauch', 'stk', [[10, 'Knolle']], 'obst_gemuese', { stueckwort: ['Zehe', 'Zehen'], synonyme: ['Knoblauchzehe'] }),
   z('ingwer', 'Ingwer', 'g', [[100, 'Stück, etwa 100 g']], 'obst_gemuese'),
   z('karotte', 'Karotten', 'g', [[500, 'Beutel'], [1000, 'Beutel']], 'obst_gemuese', { synonyme: ['Möhren', 'Mohrrüben'] }),
@@ -35,14 +35,14 @@ export const ZUTATEN: Zutat[] = [
   z('salatgurke', 'Salatgurke', 'stk', [[1, 'Stück']], 'obst_gemuese', { synonyme: ['Gurke', 'Schlangengurke'], frischTage: 6 }),
   z('romanasalat', 'Romanasalat', 'stk', [[2, 'Zweierpack Salatherzen']], 'obst_gemuese', { stueckwort: ['Herz', 'Herzen'], synonyme: ['Salat', 'Salatherzen'], frischTage: 5 }),
   z('petersilie', 'Petersilie', 'stk', [[1, 'Bund']], 'obst_gemuese', { stueckwort: ['Bund', 'Bund'], frischTage: 4 }),
-  z('limette', 'Limetten', 'stk', [[1, 'lose']], 'obst_gemuese'),
-  z('zitrone', 'Zitronen', 'stk', [[1, 'lose']], 'obst_gemuese'),
+  z('limette', 'Limetten', 'stk', [[1, 'lose']], 'obst_gemuese', { einzahl: 'Limette' }),
+  z('zitrone', 'Zitronen', 'stk', [[1, 'lose']], 'obst_gemuese', { einzahl: 'Zitrone' }),
 
   // Brot
-  z('tortilla_weizen', 'Weizen-Tortillas', 'stk', [[6, 'Packung']], 'brot', { synonyme: ['Wraps', 'Tortilla-Fladen'], allergene: ['gluten'], allergeneUnklar: ['milch', 'soja'] }),
+  z('tortilla_weizen', 'Weizen-Tortillas', 'stk', [[6, 'Packung']], 'brot', { einzahl: 'Weizen-Tortilla', synonyme: ['Wraps', 'Tortilla-Fladen'], allergene: ['gluten'], allergeneUnklar: ['milch', 'soja'] }),
 
   // Kühlregal
-  z('eier', 'Eier', 'stk', [[6, 'Sechserpack'], [10, 'Zehnerpack']], 'kuehlregal', { herkunft: 'vegetarisch', allergene: ['eier'], gruppen: g('ei') }),
+  z('eier', 'Eier', 'stk', [[6, 'Sechserpack'], [10, 'Zehnerpack']], 'kuehlregal', { einzahl: 'Ei', herkunft: 'vegetarisch', allergene: ['eier'], gruppen: g('ei') }),
   z('butter', 'Butter', 'g', [[250, 'Stück']], 'kuehlregal', { herkunft: 'vegetarisch', allergene: milch }),
   z('milch', 'Milch', 'ml', [[1000, 'Packung']], 'kuehlregal', { synonyme: ['Vollmilch', 'H-Milch'], herkunft: 'vegetarisch', allergene: milch, frischTage: 7 }),
   z('sahne', 'Sahne', 'ml', [[200, 'Becher']], 'kuehlregal', { synonyme: ['Schlagsahne', 'Kochsahne'], herkunft: 'vegetarisch', allergene: milch, frischTage: 7 }),
@@ -74,12 +74,12 @@ export const ZUTATEN: Zutat[] = [
   z('basmatireis', 'Basmatireis', 'g', [[500, 'Packung'], [1000, 'Packung']], 'vorrat', { synonyme: ['Reis'], gruppen: g('reis') }),
   z('couscous', 'Couscous', 'g', [[500, 'Packung']], 'vorrat', { allergene: ['gluten'] }),
   z('rote_linsen', 'Rote Linsen', 'g', [[500, 'Packung']], 'vorrat', { gruppen: g('huelsenfruechte') }),
-  z('kichererbsen', 'Kichererbsen', 'g', [[240, 'Dose']], 'vorrat', { gruppen: g('huelsenfruechte') }),
-  z('kidneybohnen', 'Kidneybohnen', 'g', [[250, 'Dose']], 'vorrat', { synonyme: ['Bohnen'], gruppen: g('huelsenfruechte') }),
-  z('mais', 'Mais', 'g', [[285, 'Dose']], 'vorrat', { synonyme: ['Gemüsemais'] }),
+  z('kichererbsen', 'Kichererbsen', 'g', [[240, 'Dose']], 'vorrat', { abtropf: true, gruppen: g('huelsenfruechte') }),
+  z('kidneybohnen', 'Kidneybohnen', 'g', [[250, 'Dose']], 'vorrat', { abtropf: true, synonyme: ['Bohnen'], gruppen: g('huelsenfruechte') }),
+  z('mais', 'Mais', 'g', [[285, 'Dose']], 'vorrat', { abtropf: true, synonyme: ['Gemüsemais'] }),
   z('tomaten_gehackt', 'Gehackte Tomaten', 'g', [[400, 'Dose']], 'vorrat', { synonyme: ['Dosentomaten', 'Tomatenstücke'] }),
   z('kokosmilch', 'Kokosmilch', 'ml', [[400, 'Dose']], 'vorrat', { allergeneUnklar: ['sulfite'], gruppen: g('kokos') }),
-  z('thunfisch', 'Thunfisch in eigenem Saft', 'g', [[130, 'Dose']], 'vorrat', { herkunft: 'fisch', allergene: ['fisch'], gruppen: g('fisch') }),
+  z('thunfisch', 'Thunfisch in eigenem Saft', 'g', [[130, 'Dose']], 'vorrat', { abtropf: true, herkunft: 'fisch', allergene: ['fisch'], gruppen: g('fisch') }),
   z('sauerkraut', 'Sauerkraut', 'g', [[500, 'Beutel']], 'vorrat', { allergeneUnklar: ['sulfite'], gruppen: g('kohl') }),
   z('erdnussbutter', 'Erdnussbutter', 'g', [[350, 'Glas']], 'vorrat', { synonyme: ['Erdnussmus', 'Erdnusscreme'], allergene: ['erdnuesse'], allergeneUnklar: ['soja', 'schalenfruechte'] }),
   z('tomatenmark', 'Tomatenmark', 'g', [[200, 'Tube']], 'vorrat'),

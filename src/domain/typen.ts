@@ -33,6 +33,8 @@ export interface Packung {
 export interface Zutat {
   id: string;
   name: string;
+  /** Falls „1 Zwiebeln“ falsch klänge. */
+  einzahl?: string;
   synonyme: string[];
   einheit: Einheit;
   /** Wort für die Grundeinheit „stk“, z. B. Zehe oder Stange. */
@@ -45,6 +47,8 @@ export interface Zutat {
   allergeneUnklar?: Allergen[];
   gruppen?: Gruppe[];
   packungen: Packung[];
+  /** Mengen sind Abtropfgewicht. */
+  abtropf?: boolean;
   /** Hat man meist zu Hause. Wird nicht automatisch gekauft. */
   grundvorrat?: boolean;
   /** So lange hält die rohe Zutat gekühlt ungefähr. Fehlt bei haltbaren Dingen. */

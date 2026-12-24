@@ -14,3 +14,13 @@
 | 24.12.2026 | Richtpreise werden von Hand geschätzt und nicht von Händlern kopiert. | Die Datei ist öffentlich. |
 | 24.12.2026 | Testantworten der Händler werden mit erfundenen Daten nachgebaut. | Echte Preise dürfen nicht ins öffentliche Repo. |
 | 24.12.2026 | Fehlt im Bundeslebensmittelschlüssel ein Wert, zeigt die App „unbekannt“ statt 0. | So verlangt es die Anleitung des Max Rubner-Instituts. |
+| 24.12.2026 | Die App funktioniert unter jedem Repo-Namen (relative Pfade, Adressen mit `#`). | So bricht beim Umbenennen des Repos nichts. |
+| 24.12.2026 | Salz, Öl, Gewürze und Brühe zählen als Grundvorrat und erst zur Summe, wenn du „Fehlt“ antippst. | Sonst wäre jede Woche eine ganze Flasche Öl eingerechnet. |
+| 24.12.2026 | „Kann je nach Hersteller enthalten“ zählt bei Allergien wie „enthalten“. | Allergene sind ein harter Filter. Lieber ein Gericht weniger. |
+| 24.12.2026 | „Milch“ schließt Laktose ein. | Eine eigene Auswahl für laktosefreie Produkte braucht zuerst passende Zutaten im Katalog. |
+| 24.12.2026 | Low Carb, proteinreich und Ziele für Kalorien und Eiweiß kommen in Phase 2. | Dafür braucht die App berechnete Nährwerte. |
+| 24.12.2026 | Tausch gegen drei Alternativen, Vorrat, Kochmodus, Favoriten, Reste-Modus, eine Liste für mehrere Wochen und das Wiederverwenden alter Wochen kommen in Phase 2. | So steht es im Bauplan, Abschnitt 11, oder es baut darauf auf. |
+| 24.12.2026 | Der Einkauf funktioniert schon in Phase 1 offline. | Ohne das wäre die Liste im Supermarkt nicht verlässlich. |
+| 24.12.2026 | Eine neue Version lädt erst nach Tippen auf „Neu laden“. | Die Liste soll beim Einkaufen nicht plötzlich neu starten. |
+| 24.12.2026 | Tomatenrot für Schrift und Knöpfe ist `#C23823` statt `#D9432F`. Das Original bleibt im Logo. | Der Bauplan verlangt gute Kontraste (WCAG 2.2 AA). |
+| 24.12.2026 | TypeScript 6 statt der neuesten Version. | Das Prüfwerkzeug für den Code unterstützt die neueste noch nicht. |

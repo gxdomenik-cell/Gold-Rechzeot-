@@ -1,0 +1,118 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Component, useEffect, useState, type ReactNode } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import { APP } from './config/app';
+import { KATALOG } from './data/katalog';
+import { plusTage } from './domain/datum';
+import type { Profil } from './domain/typen';
+import { plane, speichereProfil } from './store/aktionen';
+import { db } from './store/db';
+import { startwoche, useAktion, useHeute, useWeg } from './store/haken';
+import { Hinweis, Knopf } from './ui/bausteine';
+import { Symbol, type Symbolname } from './ui/Symbol';
+import { Einkauf } from './views/Einkauf';
+import { Einrichtung } from './views/Einrichtung';
+import { ProfilBearbeiten, ProfilSeite } from './views/Profil';
+import { Rezeptliste, Rezeptseite } from './views/Rezepte';
+import { Woche } from './views/Woche';
+
+const REITER: [string, string, Symbolname][] = [
+  ['woche', 'Woche', 'woche'], ['rezepte', 'Rezepte', 'rezepte'], ['einkauf', 'Einkauf', 'einkauf'], ['profil', 'Profil', 'profil'],
+];
+
+const Navigation = ({ aktiv }: { aktiv: string }) => (
+  <nav aria-label="Hauptbereiche" className="fixed inset-x-0 bottom-0 z-20 border-t border-linie bg-blatt pb-[env(safe-area-inset-bottom)]">
+    <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
+      {REITER.map(([weg, name, symbol]) => (
+        <li key={weg}>
+          <a href={`#/${weg}`} aria-current={aktiv === weg ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.875rem] font-semibold ${aktiv === weg ? 'text-tomate' : 'text-grau'}`}>
+            <Symbol name={symbol} />{name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+);
+
+function NeueVersion() {
+  const { needRefresh: [neu], updateServiceWorker } = useRegisterSW({
+    onRegisteredSW: (_, r) => {
+      // Schaut nach neuen Versionen, wenn die App wieder geöffnet wird.
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && navigator.onLine && void r?.update().catch(() => undefined));
+    },
+  });
+  if (!neu) return null;
+  return (
+    <div role="status" className="fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-tinte p-3 pl-4 text-papier shadow-lg">
+      <span className="font-semibold">Neue Version verfügbar</span>
+      <button type="button" onClick={() => void updateServiceWorker(true)} className="min-h-11 rounded-xl bg-papier px-4 font-bold text-tinte">Neu laden</button>
+    </div>
+  );
+}
+
+class Auffangen extends Component<{ children: ReactNode }, { fehler: boolean }> {
+  override state = { fehler: false };
+  static getDerivedStateFromError = () => ({ fehler: true });
+  override render() {
+    if (!this.state.fehler) return this.props.children;
+    return (
+      <main className="mx-auto max-w-xl px-5 py-16">
+        <Hinweis art="fehler" role="alert" titel={`${APP.name} kann gerade nicht weiterarbeiten.`}>
+          <p>Lade die App neu. Hilft das nicht, erlaubt dein Browser vielleicht kein Speichern, zum Beispiel im privaten Modus.</p>
+          <Knopf onClick={() => location.reload()}>Neu laden</Knopf>
+        </Hinweis>
+      </main>
+    );
+  }
+}
+
+function Inhalt({ profil }: { profil: Profil }) {
+  const heute = useHeute();
+  const weg = useWeg();
+  const [versatz, setVersatz] = useState(0);
+  const [bereich = 'woche', id, zusatz] = weg;
+  const pfad = weg.join('/');
+  useEffect(() => { if (id) scrollTo(0, 0); }, [pfad, id]);
+
+  const wahl = {
+    start: plusTage(startwoche(profil, heute), 7 * versatz), heute, ersterTag: profil.ersterTag,
+    blaettere: (n: number) => setVersatz((v) => v + n),
+  };
+  const rezept = bereich === 'rezepte' && id ? KATALOG.rezepte.get(id) : undefined;
+  const portionen = Math.min(12, Math.max(1, Math.round(Number(zusatz)) || profil.personen));
+
+  let seite: ReactNode;
+  if (rezept) seite = <Rezeptseite key={pfad} rezept={rezept} profil={profil} portionenStart={portionen} />;
+  else if (bereich === 'rezepte') seite = <Rezeptliste profil={profil} />;
+  else if (bereich === 'einkauf') seite = <Einkauf wahl={wahl} />;
+  else if (bereich === 'profil') seite = id && id !== 'gespeichert' ? <ProfilBearbeiten key={id} profil={profil} id={id} /> : <ProfilSeite profil={profil} gespeichert={id === 'gespeichert'} />;
+  else seite = <Woche profil={profil} wahl={wahl} />;
+  return <>{seite}<Navigation aktiv={REITER.some(([w]) => w === bereich) ? bereich : 'woche'} /></>;
+}
+
+function Start() {
+  const profil = useLiveQuery(async () => (await db.profil.get('ich')) ?? null);
+  const heute = useHeute();
+  const { tu, fehler, laeuft } = useAktion();
+  if (profil === undefined) return <div role="status" className="sr-only">Lädt …</div>;
+  if (profil) return <Inhalt profil={profil} />;
+  return (
+    <>
+      {fehler && <div className="fixed inset-x-3 top-3 z-30"><Hinweis art="fehler" role="alert" titel="Speichern hat nicht geklappt."><p>Versuch es noch einmal. Im privaten Modus kann die App nichts speichern.</p></Hinweis></div>}
+      <Einrichtung
+        laeuft={laeuft}
+        onFertig={(neu) => void tu(async () => {
+          // Erst planen, dann zeigen: So erscheint die Woche gleich gefüllt.
+          await db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, async () => {
+            await speichereProfil(neu);
+            await plane(startwoche(neu, heute));
+          });
+          location.hash = '/woche';
+          scrollTo(0, 0);
+        })}
+      />
+    </>
+  );
+}
+
+export const App = () => <Auffangen><Start /><NeueVersion /></Auffangen>;
