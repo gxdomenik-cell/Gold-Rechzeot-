@@ -39,7 +39,16 @@ export const ABLEHNBAR: [Gruppe, string][] = [
 ];
 
 const FORM = { vegan: 'vegan', vegetarisch: 'vegetarisch', fisch: 'mit Fisch', fleisch: 'mit Fleisch' } as const;
-export const formText = (r: Rezept, k: Katalog) => FORM[ernaehrungsform(r, k)];
+/** Ohne geprüfte Angaben behauptet die App nichts: Eine unbekannte Zutat ist nicht „mit Fleisch“. */
+export function formText(r: Rezept, k: Katalog): string {
+  const geprueft = r.zutaten.filter(({ id }) => k.zutaten.get(id)?.ungeprueft !== true);
+  const form = ernaehrungsform({ ...r, zutaten: geprueft }, k);
+  return geprueft.length < r.zutaten.length && form !== 'fleisch' ? 'Zutat ungeprüft' : FORM[form];
+}
+
+/** Das Gericht wird mit rohem Fleisch oder Fisch gegessen. So ein Rezept schlägt die App nie von selbst vor. */
+export const bleibtRoh = (r: Rezept) => r.zutaten.some(({ id }) => id === '!roh');
+export const ROHWARNUNG = 'Nichts für Kinder, Schwangere, ältere Menschen und alle mit schwachem Immunsystem. Kauf ganz frisch und sag im Laden, dass du es roh essen willst. Lagere es kalt und iss es noch am selben Tag.';
 
 /**
  * Hinweise zu Garen und Lagern, abgeleitet aus den Zutaten.
@@ -50,10 +59,14 @@ export function kochhinweise(r: Rezept, k: Katalog): string[] {
   const zutaten = r.zutaten.flatMap(({ id }) => k.zutaten.get(id) ?? []);
   const roh = (h: Herkunft) => zutaten.some((z) => z.herkunft === h && !z.ungeprueft && (z.abteilung === 'fleisch_fisch' || z.abteilung === 'tiefkuehl') && !z.gruppen?.some((x) => x === 'gefluegel' || x === 'hack'));
   const h: string[] = [];
+  // „Ganz durchgaren“ widerspräche einem Rezept für Tatar. Dort steht stattdessen die Rohwarnung.
+  const gart = !bleibtRoh(r);
+  if (!gart) h.push(`Fleisch oder Fisch bleibt hier roh. ${ROHWARNUNG}`);
   if (g.has('gefluegel')) h.push('Geflügel immer ganz durchgaren: innen mindestens 70\u00a0°C für zwei Minuten, nichts darf mehr rosa sein. Rohes Fleisch getrennt schneiden und Hände, Messer und Brett danach heiß waschen.');
-  if (g.has('hack')) h.push('Hackfleisch ganz durchgaren: mindestens 70\u00a0°C für zwei Minuten. Abgepacktes nur bis zum Verbrauchsdatum verwenden, lose gekauftes noch am selben Tag. Sonst gleich einfrieren, höchstens drei Monate.');
-  if (roh('fleisch')) h.push('Fleisch innen auf mindestens 70\u00a0°C erhitzen, zwei Minuten lang. Rosa oder rohes Fleisch ist nichts für Kinder, Schwangere und Ältere.');
-  if (roh('fisch')) h.push('Fisch und Meeresfrüchte ganz durchgaren, innen mindestens 70\u00a0°C für zwei Minuten.');
+  if (gart && g.has('hack')) h.push('Hackfleisch ganz durchgaren: mindestens 70\u00a0°C für zwei Minuten. Abgepacktes nur bis zum Verbrauchsdatum verwenden, lose gekauftes noch am selben Tag. Sonst gleich einfrieren, höchstens drei Monate.');
+  if (gart && roh('fleisch')) h.push('Fleisch innen auf mindestens 70\u00a0°C erhitzen, zwei Minuten lang. Rosa oder rohes Fleisch ist nichts für Kinder, Schwangere und Ältere.');
+  if (gart && roh('fisch')) h.push('Fisch und Meeresfrüchte ganz durchgaren, innen mindestens 70\u00a0°C für zwei Minuten.');
+  if (gart && zutaten.some((z) => z.abteilung === 'tiefkuehl' && z.herkunft === 'fisch')) h.push('Tiefgekühlten Fisch bis zum Kochen gefroren lassen, also nicht schon beim Einkaufen auftauen.');
   if (zutaten.some((z) => z.id === 'eier')) h.push('Eier gekühlt lagern und so lange garen, bis Eiweiß und Eigelb fest sind. Das ist wichtig für Kinder, Schwangere und Ältere.');
   if (g.has('reis')) h.push('Übrigen Reis nicht warm stehen lassen, sondern flach ausgebreitet schnell abkühlen und in den Kühlschrank stellen.');
   const form = ernaehrungsform(r, k);

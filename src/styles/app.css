@@ -83,7 +83,7 @@
 }
 
 /* Wenig Höhe (Querformat, sehr große Schrift): Leisten verdecken nichts, sondern stehen am Ende. */
-@media (max-height: 28em) {
+@media (max-height: 30em) {
   .leiste { position: static; margin-top: 1rem; }
 }
 /* Erscheint erst nach kurzer Zeit, damit bei schnellem Start nichts aufblitzt. */

@@ -48,6 +48,60 @@ test('Neu planen: Rückgängig und Nachfrage nach dem Einkauf', async ({ page })
   expect(await titel(page)).toEqual(vorher);
 });
 
+test('Einplanen ersetzt ein Gericht: Rückgängig holt es zurück', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  await expect.poll(() => titel(page)).toHaveLength(4);
+  const vorher = await titel(page);
+  await page.goto('./#/rezepte/kw-1249');
+  await page.getByRole('button', { name: 'Einplanen' }).click();
+  await page.getByRole('button', { name: /^Heute/ }).click();
+  await expect(page.getByText('Ersetzt.')).toBeVisible();
+  expect(await titel(page)).not.toEqual(vorher);
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect.poll(() => titel(page)).toEqual(vorher);
+});
+
+test('Einplanen für nächste Woche zeigt die nächste Woche', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  await page.goto('./#/rezepte/kw-1249');
+  await page.getByRole('button', { name: 'Einplanen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /noch frei/ }).last().click();
+  await expect(page.getByRole('heading', { name: 'Nächste Woche' })).toBeVisible();
+  await expect.poll(() => titel(page)).toHaveLength(1);
+});
+
+test('Nach dem Wechsel der Sammlung: Hinweis statt leerer Woche ohne Erklärung', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  await expect.poll(() => titel(page)).toHaveLength(4);
+  // So sieht es aus, wenn die erste Version der App benutzt wurde.
+  await page.evaluate(() => new Promise<void>((fertig, fehler) => {
+    const auf = indexedDB.open('loeffelplan');
+    auf.onerror = () => fehler(auf.error);
+    auf.onsuccess = () => {
+      const t = auf.result.transaction(['mahlzeiten', 'wochen'], 'readwrite');
+      t.objectStore('mahlzeiten').openCursor().onsuccess = (e) => {
+        const c = (e.target as IDBRequest<IDBCursorWithValue | null>).result;
+        if (c) { c.update({ ...c.value, rezeptId: 'schupfnudel-sauerkraut-pfanne', fest: true }); c.continue(); }
+      };
+      t.objectStore('wochen').openCursor().onsuccess = (e) => {
+        const c = (e.target as IDBRequest<IDBCursorWithValue | null>).result;
+        if (c) { c.update({ ...c.value, entfernt: ['schupfnudel-sauerkraut-pfanne'] }); c.continue(); }
+      };
+      t.oncomplete = () => { auf.result.close(); fertig(); };
+    };
+  }));
+  await page.reload();
+  await expect(page.getByText('Die Rezepte wurden ausgetauscht.')).toBeVisible();
+  await expect(page.getByText('schupfnudel')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Woche planen' }).click();
+  await expect.poll(() => titel(page)).toHaveLength(4);
+  await expect(page.getByText('Die Rezepte wurden ausgetauscht.')).toHaveCount(0);
+  await expect(page.getByText('schupfnudel')).toHaveCount(0);
+});
+
 test('Kein Gericht passt: Hinweis statt Sackgasse', async ({ page }) => {
   await oeffne(page);
   await richteEin(page);

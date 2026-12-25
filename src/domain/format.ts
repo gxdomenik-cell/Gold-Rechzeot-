@@ -72,7 +72,9 @@ function zahl(n: number): string {
 const stueck = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 4 ? bruch(Math.round(n * 2) / 2) : bruch(n));
 const N = '\\d+(?:,\\d+)?|[¼⅓½⅔¾⅛]';
 /** Zahl am Zeilenanfang, auch „500g“, „je 2 rote“ und „eine Zwiebel“. */
-const MENGE = new RegExp(`^((?:ca\\.|etwa|je|jeweils) )?(${N}|(?:ein|eine|einen|zwei|drei|vier)(?= ))(?:([–-])(${N}))?(?!\\s[¼⅓½⅔¾⅛])(?=\\s|$|(?:g|kg|ml|cl|dl|l|EL|TL)(?![a-zäöüß]))`, 'i');
+const MENGE = new RegExp(`^((?:ca\\.|etwa|je|jeweils) )?(${N}|(?:ein|eine|einen|zwei|drei|vier)(?= ))(?:([–-]| bis )(${N}))?(?!\\s[¼⅓½⅔¾⅛])(?=\\s|$|(?:g|kg|ml|cl|dl|l|EL|TL)(?![a-zäöüß]))`, 'i');
+/** Weitere Mengen nach „und“, „oder“, „bis“, außerhalb von Klammern: „1 rote und 1 grüne“. Keine Maße, Zeiten oder Prozente. */
+const WEITERE = new RegExp(`(?<=(?:^|\\s)(?:und|oder|bis|plus|sowie|\\+) (?:ca\\. |etwa )?)(${N})(?:([–-])(${N}))?(?![\\d,.¼⅓½⅔¾⅛])(?!\\s?(?:mm|cm|°|%|x\\s|×|Min|Std|Stunde|Tag|Prozent|Grad|Jahr|[–-]))`, 'gi');
 /** Enthält die Zeile eine Menge, die nicht vorn steht? Dann bleibt sie beim Umrechnen, wie sie ist. */
 export const nichtUmgerechnet = (text: string) => !MENGE.test(text) && /\d|[¼⅓½⅔¾⅛]/.test(text);
 
@@ -80,10 +82,16 @@ export const nichtUmgerechnet = (text: string) => !MENGE.test(text) && /\d|[¼�
 export function skaliereZeile(text: string, faktor: number): string {
   const m = MENGE.exec(text);
   if (!m || faktor === 1) return text;
+  const mal = (von: string, strich: string | undefined, bis: string | undefined, danach: string) => {
+    // Gramm und Liter genau, alles andere so, wie man es abmessen kann: „1¼ Zwiebeln“ statt „1,2“.
+    const schreibe = /^\s?(?:g|kg|ml|cl|dl|l|Gramm|Liter)(?![a-zäöüß])/i.test(danach) ? zahl : stueck;
+    const z = (s: string) => schreibe((ZEICHEN[s.toLowerCase()] ?? Number(s.replace(',', '.'))) * faktor);
+    const a = z(von), b = bis && z(bis);
+    return b && b !== a ? `${a}${strich}${b}` : a;
+  };
   const rest = text.slice(m[0].length);
-  // Gramm und Liter genau, alles andere so, wie man es abmessen kann: „1¼ Zwiebeln“ statt „1,2“.
-  const schreibe = /^\s?(?:g|kg|ml|cl|dl|l|cm|Gramm|Liter)(?![a-zäöüß])/i.test(rest) ? zahl : stueck;
-  const z = (s: string) => schreibe((ZEICHEN[s.toLowerCase()] ?? Number(s.replace(',', '.'))) * faktor);
-  const von = z(m[2]!), bis = m[4] && z(m[4]);
-  return `${m[1] ?? ''}${von}${bis && bis !== von ? `–${bis}` : ''}${rest}`;
+  // Was in Klammern steht, bleibt stehen: „(à 150 g)“ gilt je Stück.
+  const weiter = rest.split(/(\([^)]*\)?)/).map((teil) => (teil.startsWith('(') ? teil
+    : teil.replace(WEITERE, (_, von: string, strich: string | undefined, bis: string | undefined, stelle: number) => mal(von, strich, bis, teil.slice(stelle + _.length))))).join('');
+  return `${m[1] ?? ''}${mal(m[2]!, m[3], m[4], rest)}${weiter}`;
 }

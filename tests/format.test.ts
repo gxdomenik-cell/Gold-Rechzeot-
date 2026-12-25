@@ -28,12 +28,14 @@ describe('Anzeige', () => {
     ['500 g Mehl', 0.5, '250 g Mehl'], ['2–3 EL Öl', 2, '4–6 EL Öl'], ['½ Bund Petersilie', 2, '1 Bund Petersilie'], ['1 Zwiebel', 1.5, '1½ Zwiebel'], ['1–5 Knoblauchzehen', 0.4, '⅓–2 Knoblauchzehen'], ['3 Paprika', 0.4, '1¼ Paprika'], ['12 Eier', 0.4, '5 Eier'], ['1–2 Prisen Salz', 0.1, '¼ Prisen Salz'], ['1,2 kg Mehl', 2, '2,4 kg Mehl'], ['0,5 l Milch', 0.5, '¼ l Milch'],
     ['Salz und Pfeffer', 3, 'Salz und Pfeffer'], ['Etwas Öl für 2 Pfannen', 2, 'Etwas Öl für 2 Pfannen'], ['400 g Tomaten', 1, '400 g Tomaten'], ['500g Hackfleisch', 2, '1000g Hackfleisch'], ['eine Zwiebel', 2, '2 Zwiebel'], ['je 1 rote und gelbe Paprika', 2, 'je 2 rote und gelbe Paprika'],
     ['1 ½ Tassen Milch', 2, '1 ½ Tassen Milch'], ['1 große Dose', 0.5, '½ große Dose'], ['Eier, 3 Stück', 2, 'Eier, 3 Stück'], ['Einlage nach Wahl', 2, 'Einlage nach Wahl'],
+    ['250 bis 300 g Mehl', 2, '500 bis 600 g Mehl'], ['1 rote und 1 grüne Paprika', 2, '2 rote und 2 grüne Paprika'], ['2 EL Öl oder 30 g Butter', 2, '4 EL Öl oder 60 g Butter'],
+    ['2 Steaks (à 150 g)', 2, '4 Steaks (à 150 g)'], ['1 Stück Ingwer, 2 bis 3 cm', 2, '2 Stück Ingwer, 2 bis 3 cm'], ['1 Kürbis und 20 Minuten Zeit', 2, '2 Kürbis und 20 Minuten Zeit'],
   ])('rechnet „%s“ mal %d um', (zeile, faktor, neu) => expect(skaliereZeile(zeile, faktor)).toBe(neu));
   it('schreibt Zeiten verständlich', () => {
     expect([20, 75, 90, 120, 150, 0, 4320].map(dauer)).toEqual(['20 Min.', '75 Min.', '1 Std. 30 Min.', '2 Std.', '2 Std. 30 Min.', 'Zeit steht im Rezept', '3 Tage']);
   });
   it('findet Zeiten für den Timer', () => {
-    expect(['Etwa 20 Minuten kochen.', '10–15 Min. backen', '1 Stunde ruhen lassen', '1,5 Stunden schmoren', 'Bei 180 °C backen', '3 Tage ziehen lassen'].map(dauerImText)).toEqual([20, 10, 60, 90, undefined, undefined]);
+    expect(['Etwa 20 Minuten kochen.', '10–15 Min. backen', '1 Stunde ruhen lassen', '1,5 Stunden schmoren', 'Bei 180 °C backen', '3 Tage ziehen lassen', '1 Stunde 40 Minuten garen', 'Eine halbe Stunde kochen', '1 Std. und 15 Min. backen', 'Keine Minute länger'].map(dauerImText)).toEqual([20, 10, 60, 90, undefined, undefined, 100, 30, 75, undefined]);
   });
   it('beschreibt Packungen und Reste', () => {
     expect(packungstext(kauf('kichererbsen', 300))).toBe('2 × Dose, 240\u00a0g abgetropft');

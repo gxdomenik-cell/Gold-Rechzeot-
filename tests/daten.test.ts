@@ -5,6 +5,7 @@ import { JE_PAKET } from '../src/data/sammlung';
 import { ZUTATEN } from '../src/data/zutaten';
 import { allergeneImRezept, ausschluesse, ernaehrungsform, passt } from '../src/domain/filter';
 import { ALLERGENE, ARTEN, type Allergen, type Ernaehrung } from '../src/domain/typen';
+import { bleibtRoh, formText, kochhinweise } from '../src/domain/texte';
 import { lies, PROFIL, SAMMLUNG, TESTKATALOG } from './hilfe';
 
 const rezepte = [...KATALOG.rezepte.values()];
@@ -118,7 +119,7 @@ describe('Rezeptsammlung', () => {
     const fehlt: string[] = [];
     let geprueft = 0;
     for (const r of rezepte) {
-      const zeilen = pakete[r.paket]![r.id]![0].filter((z) => !/ohne |glutenfrei|pinienkerne|vegan|kein /i.test(z)).join(' | ');
+      const zeilen = pakete[r.paket]![r.id]![0].filter((z) => !/ohne |glutenfrei|pinienkerne|vegan|kein |muschelnudeln/i.test(z)).join(' | ');
       const gesperrt = new Set(ALLERGENE.filter((a) => !passt(r, { ernaehrung: 'alles', allergien: [a], abgelehnt: [], geraete: ['herd', 'ofen'] }, KATALOG)));
       for (const [muster, allergen] of woerter) {
         if (!muster.test(zeilen)) continue;
@@ -128,6 +129,37 @@ describe('Rezeptsammlung', () => {
     }
     expect(geprueft).toBeGreaterThan(10_000);
     expect(fehlt).toEqual([]);
+  });
+  // Jede Zeile war einmal ein Fehler: Das Gericht ging durch, obwohl es etwas Verbotenes enthielt.
+  const mitRegel = (regeln: Partial<typeof PROFIL>) => (id: string) => passt(KATALOG.rezepte.get(id)!, { ...PROFIL, ernaehrung: 'alles', allergien: [], abgelehnt: [], geraete: ['herd', 'ofen'], ...regeln }, KATALOG);
+  it.each([
+    ['kw-32571', 'milch', 'Muscheln in Mehlbutter'], ['kw-31110', 'fisch', 'Saiblingsfilet nur im Text'], ['kw-26664', 'milch', 'Butterschmalz'], ['kw-26246', 'schalenfruechte', 'Mandelbutter'],
+    ['kw-30745', 'sulfite', 'Weißwein nur im Text'], ['kw-5132', 'eier', 'Mayonnaise aus einem anderen Rezept'], ['kw-46539', 'sulfite', 'Weißwein'],
+  ] as [string, Allergen, string][])('%s enthält %s (%s)', (id, allergen) => {
+    expect(mitRegel({ allergien: [allergen] })(id)).toBe(false);
+  });
+  it('hält Vegane von Butter fern und „kein Schwein“ von Wildschwein und Schinken', () => {
+    expect(['kw-2607', 'kw-49212'].filter(mitRegel({ ernaehrung: 'vegan' }))).toEqual([]);
+    expect(['kw-46539', 'kw-2699', 'kw-32652'].filter(mitRegel({ abgelehnt: ['gruppe:schwein'] }))).toEqual([]);
+  });
+  it('plant nie rohes Fleisch oder rohen Fisch und warnt davor', () => {
+    const roh = rezepte.filter(bleibtRoh);
+    expect(roh.length).toBeGreaterThan(20);
+    expect(roh.filter((r) => r.planbar)).toEqual([]);
+    for (const id of ['kw-23119', 'kw-11933', 'kw-36465', 'kw-55697', 'kw-29514']) {
+      const r = KATALOG.rezepte.get(id)!;
+      expect(bleibtRoh(r), r.titel).toBe(true);
+      const text = kochhinweise(r, KATALOG).join(' ');
+      expect(text, r.titel).toContain('Schwangere');
+      // „Ganz durchgaren“ würde dem Rezept widersprechen.
+      expect(text, r.titel).not.toMatch(/70.°C/);
+    }
+    // Umgekehrt: Was gegart wird, heißt nicht roh.
+    expect(planbar.filter((r) => /tatar|carpaccio|sushi|ceviche|hackepeter/i.test(r.titel) && !/räucher|gemüse|rote bete/i.test(r.titel)).map((r) => r.titel)).toEqual([]);
+  });
+  it('nennt ungeprüfte Gerichte nicht „mit Fleisch“', () => {
+    const r = rezepte.find((x) => x.zutaten.some((z) => z.id.startsWith('?')) && x.zutaten.every((z) => z.id.startsWith('?') || KATALOG.zutaten.get(z.id)?.herkunft === 'pflanzlich'))!;
+    expect(formText(r, KATALOG)).toBe('Zutat ungeprüft');
   });
   it('sperrt ungeprüfte Zutaten bei jeder Allergie und Ernährungsweise', () => {
     const offen = rezepte.filter((r) => r.zutaten.some((z) => z.id.startsWith('?')));

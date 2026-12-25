@@ -1,16 +1,37 @@
 // Art, Zeit, Hauptzutat und Bild eines Rezepts bestimmen.
+import { DEZIMAL } from './text.mjs';
 import { KAT, gramm } from './zutaten.mjs';
 
 export const ARTEN = ['haupt', 'suppe', 'salat', 'beilage', 'vorspeise', 'suess', 'backen', 'basis', 'getraenk'];
 export const TYPEN = ['pasta', 'suppe', 'curry', 'pfanne', 'blech', 'topf', 'wrap', 'teller'];
-export function minutenAus(t) {
+export function minutenAus(kopf) {
+  // „80 Minuten, davon 30 Minuten Vorbereitung“ sind 80.
+  const t = kopf.replace(/,?\s*\(?\s*davon[^+;)]*\)?/gi, ' ');
+  // „… Gesamt: 70 Minuten“ steht oft am Ende, nach allen Teilzeiten.
+  const gesamt = /(?:insgesamt|gesamt(?:zeit|dauer)?)\s*:?\s*(?:ca\.?|etwa)?\s*(\d.*)$/i.exec(t);
+  if (gesamt && gesamt.index > 0) return minutenAus(gesamt[1]);
   let summe = 0;
-  for (const m of t.matchAll(/(\d+(?:[.,]\d+)?)(?:\s*(?:[–-]|bis)\s*(\d+(?:[.,]\d+)?))?\s*(Min|St(?:un)?d|h\b|Tag|Woche|Monat)/gi)) {
-    const z = Number((m[2] ?? m[1]).replace(',', '.'));
+  const zahl = (s) => DEZIMAL[s] ?? Number(s.replace(',', '.'));
+  for (const m of t.matchAll(/(\d+(?:[.,]\d+)?|[½¼¾⅓⅔])(?:\s*(?:[–-]|bis)\s*(\d+(?:[.,]\d+)?|[½¼¾⅓⅔]))?\s*(Min|St(?:un)?d|h\b|Tag|Woche|Monat)/gi)) {
+    const z = zahl(m[2] ?? m[1]);
     summe += z * (/^min/i.test(m[3]) ? 1 : /^(st|h)/i.test(m[3]) ? 60 : /^tag/i.test(m[3]) ? 1440 : /^woche/i.test(m[3]) ? 10080 : 43200);
   }
   if (/über nacht/i.test(t)) summe += 480;
   return Math.round(summe);
+}
+/** Nennt der Kopf eine Zeit, die nicht mitzählt („ohne Garzeit“, „+ Marinierzeit“)? */
+export const zeitOffen = (kopf) => /(ohne|zzgl\.?|zuzüglich|exkl\w*|plus|\+)\s+(die |der )?[a-zäöüß]*(zeit|nacht|ruhen|marinieren|einweichen)[^\d]*$/i.test(kopf) && !/insgesamt|gesamt/i.test(kopf);
+/** Längste Wartezeit in den Schritten in Minuten: „über Nacht einweichen“, „mindestens 2 Stunden marinieren“. */
+export function wartezeit(schritte) {
+  let laengste = 0;
+  for (const satz of schritte.join('\n').split(/(?<=[a-zäöüß)]{2}[.!])\s+|\n/)) {
+    if (/wer (mag|möchte|will)|kann man auch|optional|haltbar|aufbewahren|aufheben|einfrieren|hält sich|halten sich|am nächsten tag (noch|schmeck)|im voraus/i.test(satz)) continue;
+    const m = /(\d+(?:,\d+)?|[½¼¾]|ein(?:e|en|er)?|zwei|drei|vier|einige|mehrere)(?:\s*(?:[–-]|bis)\s*\d+)?\s*(St(?:un)?d|Tag)/i.exec(satz);
+    const n = m && (DEZIMAL[m[1]] ?? ({ ein: 1, eine: 1, einen: 1, einer: 1, zwei: 2, drei: 3, vier: 4, einige: 2, mehrere: 3 }[m[1].toLowerCase()] ?? Number(m[1].replace(',', '.'))));
+    const min = m && !/tag(e|en)? (vorher|zuvor|alt)|am tag|ein(e|en)? tag(es)? alt/i.test(satz) ? n * (/^tag/i.test(m[2]) ? 1440 : 60) : /über nacht|am vortag|am vorabend|am nächsten tag/i.test(satz) ? 480 : 0;
+    laengste = Math.max(laengste, min);
+  }
+  return Math.round(laengste);
 }
 const REGELN = [
   ['getraenk', /getränk|cocktail|bowle|smoothie|likör|punsch|drinks?$|shake|limonade/i], ['haupt', /hauptspeise|hauptgericht/i], ['backen', /backwaren|kuchen|torte|plätzchen|gebäck|^brote?$|brote$|brötchen|muffin|stollen|kekse|waffel|teige$/i],
@@ -21,10 +42,12 @@ const REGELN = [
 ];
 const FLEISCHIG = (z) => ['fleisch', 'fisch'].includes(z.herkunft) && !z.grundvorrat && !['speck', 'bacon', 'schinkenwuerfel', 'anchovis', 'schmalz', 'gelatine', 'fond', 'fischsauce', 'austernsauce', 'currypaste'].includes(z.id);
 export function artAus(kategorien, titel, mengen) {
-  for (const [art, muster] of REGELN) if (kategorien.some((k) => muster.test(k))) return art;
-  for (const [art, muster] of REGELN) if (muster.test(titel)) return art;
-  const z = [...mengen.keys()].map((id) => KAT.get(id)).filter(Boolean);
-  if (z.some(FLEISCHIG)) return 'haupt';
+  const fleischig = [...mengen].some(([id, m]) => m > 0 && KAT.has(id) && FLEISCHIG(KAT.get(id)));
+  // „Seeteufel in Safrancreme“ ist nichts Süßes, „Schweinefleisch mit Gemüse“ keine Beilage.
+  const falsch = (art) => fleischig && (art === 'suess' || (art === 'beilage' && !kategorien.some((k) => /beilage/i.test(k))));
+  for (const [art, muster] of REGELN) if (!falsch(art) && kategorien.some((k) => muster.test(k))) return art;
+  for (const [art, muster] of REGELN) if (!falsch(art) && muster.test(titel)) return art;
+  if (fleischig) return 'haupt';
   if (mengen.has('zucker') && !mengen.has('pfeffer')) return 'suess';
   return 'beilage';
 }

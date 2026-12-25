@@ -8,7 +8,7 @@ import { passt } from '../domain/filter';
 import { dauer, euro, summe } from '../domain/format';
 import { formText } from '../domain/texte';
 import type { Mahlzeit, Profil, Tag } from '../domain/typen';
-import { ladeFavoriten, legeAuf, mahlzeitenDerWoche, plane, speichereProfil, stelleWiederHer, zuletztGekocht, type Sicherung } from '../store/aktionen';
+import { ladeFavoriten, legeAuf, mahlzeitenDerWoche, offenerRueckweg, plane, speichereProfil, stelleWiederHer, vergissRueckweg, verschwundene, zuletztGekocht, type Rueckweg, type Sicherung } from '../store/aktionen';
 import { db, leererStand } from '../store/db';
 import { useAktion } from '../store/haken';
 import { Blatt, Hinweis, Knopf, Knopflink, Meldung } from '../ui/bausteine';
@@ -112,15 +112,17 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   const { start, heute } = wahl;
   const daten = useLiveQuery(async () => ({
     start,
-    mahlzeiten: (await mahlzeitenDerWoche(start)).filter((m) => KATALOG.rezepte.has(m.rezeptId)),
+    mahlzeiten: await mahlzeitenDerWoche(start),
+    verschwunden: await verschwundene(start, heute),
     gespeichert: await db.wochen.get(start),
     artikel: await db.artikel.where('start').equals(start).toArray(),
     zuletzt: await zuletztGekocht(start),
     favoriten: await ladeFavoriten(),
-  }), [start]);
+  }), [start, heute]);
   const [blattTag, setBlattTag] = useState<Tag | null>(null);
   const [nachfrage, setNachfrage] = useState(false);
-  const [vorher, setVorher] = useState<{ start: Tag; text: string; plan: string; sicherung: Sicherung } | null>(null);
+  const [vorher, setVorher] = useState<Rueckweg | null>(offenerRueckweg);
+  useEffect(() => vergissRueckweg, []);
   const { tu, fehler, laeuft } = useAktion();
   const mahlzeiten = daten?.mahlzeiten;
   const fehltListe = daten?.gespeichert?.fehlt;
@@ -153,6 +155,7 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
       setVorher(mahlzeiten.length > 0 ? { start, text, plan: JSON.stringify(danach), sicherung } : null);
     });
   };
+  const entfernt = stand.entfernt.flatMap((id) => KATALOG.rezepte.get(id)?.titel ?? []);
   const planen = (o?: Parameters<typeof plane>[1]) => aendere('Neuer Plan steht.', () => plane(start, o));
   const zurueck = vorher?.start === start && vorher.plan === JSON.stringify(mahlzeiten) ? vorher : null;
 
@@ -181,8 +184,13 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
         <Konflikthinweis liste={unpassend}>
           <Knopf disabled={laeuft} onClick={() => planen({ nurUnpassende: true })}>{nichtsPasst ? 'Unpassende entfernen' : 'Unpassende ersetzen'}</Knopf>
         </Konflikthinweis>
-        {stand.entfernt.length > 0 && unpassend.length === 0 && !vorbei && (
-          <Hinweis titel={`${stand.leereTage.length > 0 ? 'Entfernt' : 'Ersetzt'}, weil es nicht mehr zu dir passt:`}><p>{stand.entfernt.map((id) => KATALOG.rezepte.get(id)?.titel ?? id).join(', ')}</p></Hinweis>
+        {daten.verschwunden > 0 && (
+          <Hinweis titel="Die Rezepte wurden ausgetauscht.">
+            <p>{daten.verschwunden === 1 ? 'Ein geplantes Gericht gibt' : `${daten.verschwunden} geplante Gerichte gibt`} es in der neuen Sammlung nicht mehr. Plane die Woche einfach neu.</p>
+          </Hinweis>
+        )}
+        {entfernt.length > 0 && unpassend.length === 0 && !vorbei && (
+          <Hinweis titel={`${stand.leereTage.length > 0 ? 'Entfernt' : 'Ersetzt'}, weil es nicht mehr zu dir passt:`}><p>{entfernt.join(', ')}</p></Hinweis>
         )}
         {rest < 0 && !vorbei && (
           <Hinweis art="fehler" role="alert" titel={`Dieser Plan liegt ${euro(-rest)} über deinem Budget.`}>

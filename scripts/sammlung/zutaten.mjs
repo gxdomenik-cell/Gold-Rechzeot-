@@ -40,13 +40,13 @@ const UNVERLINKT = [
 const EGAL = /^(schüssel|alufolie|backpapier|frischhaltefolie|papierförmchen|zahnstocher|holzspieße?|küchengarn|fertigprodukte?|kochendes wasser|wasser|eiswürfel|eis|sprudel|mineralwasser|leitungswasser|kochwasser|salzwasser|nudelwasser|(leicht |gut |stark )?gesalzenes wasser|wasser (zum|für) .*)$/i;
 /** Verarbeitetes kann mehr enthalten als der Rohstoff im Verweis. */
 const VERARBEITET = /püree|creme|sauce|soße|teig|suppe|brot|chips|likör|wurst|salat|aufstrich|kuchen|mischung|marinade|schnaps|sirup|mus$/i;
-const BEIWERK = /(?<![a-zäöüß])(etwas|frisch\w*|gemahlen\w*|gehackt\w*|gerieben\w*|weich\w*|kalt\w*|warm\w*|lauwarm\w*|heiß\w*|fein\w*|grob\w*|klein\w*|kl|gr|groß\w*|mittelgroß\w*|mittel\w*|zum (Braten|Frittieren|Anbraten|Ausbacken|Einfetten|Einreiben|Bestreichen|Abschmecken|Bestäuben|Bestreuen|Ausbraten|Garnieren|Würzen|Backen)|zur Dekoration|für (die|das|den) \w+|nach (Belieben|Geschmack|Bedarf|Wunsch)|gut\w*|trocken\w*|flüssig\w*|geschmolzen\w*|zerlassen\w*|gekocht\w*|gegart\w*|roh\w*|festkochend\w*|mehligkochend\w*|mehlig kochend\w*|geschält\w*|gewürfelt\w*|ungewürzt\w*|gehäuft\w*|gestrichen\w*|gewaschen\w*|reif\w*|jung\w*|dick\w*|dünn\w*|ganz\w*|halb\w*|unbehandelt\w*|bio|glatt\w*|kraus\w*|rot|rote|roter|grün|grüne|grüner|gelb|gelbe|gelber|bunte|ca|evtl|eventuell|ggf|einige|ein|eine|einen|einer|wenig|paar|und|aus der Mühle|weiß\w*|schwarz\w*|neutral\w*|mild\w*|scharf\w*|mittelscharf\w*|edelsüß\w*|deutsch\w*|x)(?![a-zäöüß])\.?/gi;
+const BEIWERK = /(?<![a-zäöüß])(etwas|frisch(?:e|er|es|en|em)?|gemahlen(?:e|er|es|en|em)?|gehackt(?:e|er|es|en|em)?|gerieben(?:e|er|es|en|em)?|weich(?:e|er|es|en|em)?|kalt(?:e|er|es|en|em)?|warm(?:e|er|es|en|em)?|lauwarm(?:e|er|es|en|em)?|heiß(?:e|er|es|en|em)?|fein(?:e|er|es|en|em)?|grob(?:e|er|es|en|em)?|klein(?:e|er|es|en|em)?|kl|gr|groß(?:e|er|es|en|em)?|mittelgroß(?:e|er|es|en|em)?|mittel(?:e|er|es|en|em)?|zum (Braten|Frittieren|Anbraten|Ausbacken|Einfetten|Einreiben|Bestreichen|Abschmecken|Bestäuben|Bestreuen|Ausbraten|Garnieren|Würzen|Backen)|zur Dekoration|für (die|das|den) \w+|nach (Belieben|Geschmack|Bedarf|Wunsch)|gut(?:e|er|es|en|em)?|trocken(?:e|er|es|en|em)?|flüssig(?:e|er|es|en|em)?|geschmolzen(?:e|er|es|en|em)?|zerlassen(?:e|er|es|en|em)?|gekocht(?:e|er|es|en|em)?|gegart(?:e|er|es|en|em)?|roh(?:e|er|es|en|em)?|festkochend(?:e|er|es|en|em)?|mehligkochend(?:e|er|es|en|em)?|mehlig kochend(?:e|er|es|en|em)?|geschält(?:e|er|es|en|em)?|gewürfelt(?:e|er|es|en|em)?|ungewürzt(?:e|er|es|en|em)?|gehäuft(?:e|er|es|en|em)?|gestrichen(?:e|er|es|en|em)?|gewaschen(?:e|er|es|en|em)?|reif(?:e|er|es|en|em)?|jung(?:e|er|es|en|em)?|dick(?:e|er|es|en|em)?|dünn(?:e|er|es|en|em)?|ganz(?:e|er|es|en|em)?|halb(?:e|er|es|en|em)?|unbehandelt(?:e|er|es|en|em)?|bio|glatt(?:e|er|es|en|em)?|kraus(?:e|er|es|en|em)?|rot|rote|roter|grün|grüne|grüner|gelb|gelbe|gelber|bunte|ca|evtl|eventuell|ggf|einige|ein|eine|einen|einer|wenig|paar|und|aus der Mühle|weiß(?:e|er|es|en|em)?|schwarz(?:e|er|es|en|em)?|neutral(?:e|er|es|en|em)?|mild(?:e|er|es|en|em)?|scharf(?:e|er|es|en|em)?|mittelscharf(?:e|er|es|en|em)?|edelsüß(?:e|er|es|en|em)?|deutsch(?:e|er|es|en|em)?|x)(?![a-zäöüß])\.?/gi;
 /** Nach dem Komma steht oft nur, wie die Zutat vorbereitet wird. */
 const VORBEREITET = /geschnitten|gehackt|gewürfelt|gerieben|geschält|entkernt|gepresst|zerdrückt|gehobelt|geputzt|gewaschen|halbiert|geviertelt|geraspelt|gemahlen|abgetropft|aufgetaut|gequetscht|zerkleinert|gekocht|entsteint|püriert|zimmerwarm|weich|würfel|ringe|scheiben|streifen|stücke|nach (geschmack|belieben|bedarf)|zum|zur|für|je nach|optional|frisch|fein|grob|klein|groß|größe|abgezogen|geröstet|mild|scharf|edelsüß|rosenscharf|oder mehr|bio|unbehandelt|festkochend|mehlig/i;
 
 export const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const NAMEN_KLEIN = new Map(Object.entries(namen).map(([n, id]) => [n.toLowerCase().replace(/[-\s]/g, ''), id]));
-function nachName(s) {
+export function nachName(s) {
   // „Thymianblättchen“, „Brokkoliröschen“
   const n = gross(s.trim().replace(/(?<=[a-zäöüß]{3})(blättchen|stiele?|stängel|zweige?|röschen)$/, ''));
   const k = n.toLowerCase().replace(/[-\s]/g, '');
@@ -55,7 +55,8 @@ function nachName(s) {
   return namen[n] ?? namen[n.replace(/(en|n|e|s|er)$/, '')] ?? namen[n.replace(/n$/, '')] ?? namen[n.replace(/ä(\w+)$/, 'a$1')];
 }
 function einzelne(ziel_, anzeige, zeile) {
-  const text = anzeige || ziel_;
+  // „Fertigprodukt“ meint das, worauf der Verweis zeigt.
+  const text = !anzeige || /^fertigprodukte?$/i.test(anzeige) ? ziel_ : anzeige;
   // „Rinder- oder Gemüsebrühe“
   if (/-$/.test(text) && /brühe|fond|suppe/i.test(zeile)) return /gemüse/i.test(text) ? 'gemuesebruehe' : 'fleischbruehe';
   const gemisch = GEMISCH[gross(text)] ?? GEMISCH[gross(ziel_)];
@@ -74,6 +75,24 @@ function einzelne(ziel_, anzeige, zeile) {
   return flach.includes(stamm) ? id : `?${gross(text)}`;
 }
 
+/** Der Verweis zeigt nur auf „Tomate“ oder „Bohne“. Welche gemeint ist, sagt die ganze Zeile. */
+function genauer(id, zeile, anzahl) {
+  if (id === 'tomaten' && !(anzahl > 1 && /oder|statt|ersatzweise/i.test(zeile))) {
+    if (/(?<![a-zäöüß])(dosen?|dosenware|konserven?|stückige?|büchsen?|glas|gläser)(?![a-zäöüß])|dosentomat|pizzatomat/i.test(zeile)) return /passiert/i.test(zeile) ? 'tomaten_passiert' : 'tomaten_gehackt';
+    if (/passiert/i.test(zeile)) return 'tomaten_passiert';
+    if (/(sonnen)?getrocknet|in öl eingelegt/i.test(zeile) && !/oregano|thymian|basilikum/i.test(zeile)) return 'tomaten_getrocknet';
+    if (/kirsch|cocktail|cherry|datteltomat/i.test(zeile)) return 'kirschtomaten';
+  }
+  if (id === 'bohnen_frisch' && !/grün|busch|prinzess|brech|stangen|schnippel|schneide|wachs|keniab|fisole/i.test(zeile)) {
+    if (/kidney|rote|chili-?bohne/i.test(zeile)) return 'kidneybohnen';
+    if (/weiß|cannellini|perlbohne|bohnenkerne/i.test(zeile)) return /getrocknet|eingeweicht/i.test(zeile) ? 'bohnen_trocken' : 'weisse_bohnen';
+    if (/getrocknet|schwarz|dick|sau|borlotti|wachtel|feuer|mung|augen|baked|sojab/i.test(zeile)) return `?${gross(/(\S*bohnen?)(?![a-zäöüß])/i.exec(zeile)?.[1] ?? 'Bohnen')}`;
+  }
+  if (id === 'bohnen_trocken' && /dose|glas/i.test(zeile)) return 'weisse_bohnen';
+  if (id === 'thunfisch' && /frisch|steak|filet/i.test(zeile) && !/dose|öl|saft/i.test(zeile)) return '?Frischer Thunfisch';
+  return id;
+}
+
 const EINHEIT = [
   [/^kg(?![a-zäöüß])/i, 'kg'], [/^g(?![a-zäöüß])|^gramm(?![a-zäöüß])|^gr(?![a-zäöüß])/i, 'g'], [/^ml(?![a-zäöüß])/i, 'ml'], [/^cl(?![a-zäöüß])/i, 'cl'], [/^dl(?![a-zäöüß])/i, 'dl'], [/^l(?![a-zäöüß])|^liter(?![a-zäöüß])/i, 'l'], [/^EL(?![a-zäöüß])|^Esslöffel/i, 'el'], [/^TL(?![a-zäöüß])|^Teelöffel/i, 'tl'],
   [/^Pr\.|^Prisen?(?![a-zäöüß])|^Msp(?![a-zäöüß])|^Messerspitzen?(?![a-zäöüß])|^Tropfen(?![a-zäöüß])|^Spritzer(?![a-zäöüß])/i, 'prise'], [/^Schuss(?![a-zäöüß])/i, 'schuss'], [/^(Bd|Bund|Bunde|Bündel|Topf|Töpfchen)(?![a-zäöüß])/i, 'bund'], [/^(Zweige?|Stiele?|Stängel)(?![a-zäöüß])/i, 'zweig'], [/^(Blatt|Blätter|Blättchen)(?![a-zäöüß])/i, 'blatt'],
@@ -86,7 +105,7 @@ function mengeAus(text) {
   if (!m) return { n: null, einheit: null };
   const z = (s) => DEZIMAL[s] ?? Number(s.replace(',', '.'));
   const n = m[2] ? (z(m[1]) + z(m[2])) / 2 : z(m[1]);
-  const rest = t.slice(m[0].length).replace(/^(große|kleine|großer|kleiner|großes|kleines|gehäufte|gestrichene|gestr\.|geh\.|mittelgroße|dicke|dünne|frische)\s+/i, '');
+  const rest = t.slice(m[0].length).replace(/^(tk|frische[rns]?|frisch gehackte[rns]?)\s+/i, '').replace(/^(große|kleine|großer|kleiner|großes|kleines|gehäufte|gestrichene|gestr\.|geh\.|mittelgroße|dicke|dünne|frische)\s+/i, '');
   return { n, einheit: EINHEIT.find(([e]) => e.test(rest))?.[1] ?? null };
 }
 /** „(ca. 300 g)“ ist genauer als jede Schätzung, „(à 150 g)“ gilt je Stück. */
@@ -139,6 +158,15 @@ function genau(id, n, einheit, text, roh) {
   return g ? n * g : null;
 }
 
+const FARBWORT = '(?:rote?|grüne?|gelbe?|orangen?|orangefarbene?|weiße?)[rsnm]?';
+/** „je 1 rote, gelbe und grüne Paprika“ sind drei, „1 rote und 1 grüne“ sind zwei. Rückgabe: Faktor für die erste Zahl. */
+export function farbenzahl(text, n) {
+  const einzeln = new RegExp(`^\\d+ (?:\\S+ )?${FARBWORT}(?:\\s\\S+)?(?:,| und| \\+)+ (\\d+) (?:\\S+ )?${FARBWORT}(?![a-zäöüß])`, 'i').exec(text);
+  if (einzeln) return (n + Number(einzeln[1])) / n;
+  if (!/^(je|jeweils)(?![a-zäöüß])/i.test(text)) return 1;
+  const farben = text.replace(/\(.*/, '').match(new RegExp(`(?<![a-zäöüß])${FARBWORT}(?![a-zäöüß])`, 'gi'));
+  return farben && farben.length > 1 && !/oder/i.test(text) ? farben.length : 1;
+}
 export function zutatenAus(zeilen_) {
   const mengen = new Map();
   let sauber = true;
@@ -147,7 +175,9 @@ export function zutatenAus(zeilen_) {
     const ohneTipp = roh.replace(/\((?:[^()]|\([^)]*\))*\)/g, ' ');
     const text = saeubere(ohneTipp).replace(/^\s*(ca\.|circa(?![a-z])|etwa(?![a-z]))\s*/i, '');
     const verweise = [...ohneTipp.matchAll(/\[\[\s*:?\s*([^\]|]+?)\s*(?:\|\s*([^\]]*?)\s*)?\]\]/g)].filter((m) => !/^(Zubereitung|Datei|Bild|Diskussion):/i.test(m[1]));
-    const { n, einheit } = mengeAus(text);
+    const gelesen = mengeAus(text);
+    const { einheit } = gelesen;
+    const n = gelesen.n === null ? null : gelesen.n * (einheit === null ? farbenzahl(text, gelesen.n) : 1);
     let ids;
     // „[[Zubereitung:Semmelmehl]] oder ein [[Zutat:Fertigprodukt]]“: Der Verweis sagt nichts, der Text schon.
     if (verweise.every((m) => EGAL.test(m[1].replace(/^Zutat:/i, '')))) {
@@ -156,16 +186,15 @@ export function zutatenAus(zeilen_) {
         .flatMap((t) => t.split(/\s*(?:&|\/|\+|(?<![A-Za-zÄÖÜäöüß])(?:und|oder|bzw\.?|sowie|statt)(?![a-zäöüß]))\s*/))
         .map((t) => { let r = t.trim(); for (const [e] of EINHEIT) r = r.replace(e, '').replace(/^\.\s*/, '').trim(); return { ganz: r, kurz: saeubere(r.replace(BEIWERK, ' ')).replace(/^[\s,.:]+|[\s,.:]+$/g, '') }; });
       ids = kern.flatMap(({ ganz, kurz }) => {
-        if (!kurz && !/öl/i.test(ganz)) return [];
-        if (EGAL.test(kurz)) return [];
+        if (EGAL.test(kurz) || EGAL.test(ganz) || !/[a-zäöüß]{3}/i.test(ganz)) return [];
         return GEMISCH[gross(kurz)] ?? GEMISCH[gross(ganz)] ?? UNVERLINKT.find(([m]) => m.test(ganz))?.[1] ?? nachName(ganz) ?? SCHLICHT.find(([m]) => m.test(kurz))?.[1] ?? nachName(kurz) ?? (kurz ? `?${gross(kurz).slice(0, 60)}` : []);
-      });
+      }).map((id) => genauer(id, saeubere(roh), 1));
       if (ids.length === 0) continue;
     } else {
       ids = verweise.map((m) => {
         const eigen = /^Zutat:/i.test(m[1]);
         const name = m[1].replace(/^(Zutat|Kategorie):/i, '').replace(/#.*$/, '').replaceAll('_', ' ').trim();
-        if (eigen) return einzelne(name, saeubere(m[2] ?? ''), text);
+        if (eigen) return genauer(einzelne(name, saeubere(m[2] ?? ''), text), saeubere(roh), verweise.length);
         const kurz = saeubere(m[2] ?? name);
         if (GEMISCH[gross(kurz)] || /-$/.test(kurz)) return einzelne(kurz, '', text);
         if (EGAL.test(kurz)) return null;

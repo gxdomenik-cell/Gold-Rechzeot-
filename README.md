@@ -2,7 +2,7 @@
 
 Plant deine Abendessen für eine Woche, bleibt im Budget und schreibt die Einkaufsliste. Kostenlos, ohne Konto, ohne Werbung und ohne Tracking. „Löffelplan“ ist ein Arbeitstitel.
 
-**Stand: Version 0.2.** 11.735 Rezepte aus dem Koch-Wiki und dem Wikibooks-Kochbuch, davon 771 geprüfte Abendessen für den automatischen Wochenplan. Alle Preise sind geschätzt. Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+**Stand: Version 0.2.** 11.775 Rezepte aus dem Koch-Wiki und dem Wikibooks-Kochbuch, davon 728 geprüfte Abendessen für den automatischen Wochenplan. Alle Preise sind geschätzt. Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## App benutzen
 
@@ -15,14 +15,14 @@ Die Adresse lautet `https://gxdomenik-cell.github.io/NAME-DES-REPOS/`.
 1. Beim ersten Start beantwortest du fünf kurze Fragen auf einer Seite und tippst auf „Woche planen“.
 2. Unter **Woche** steht dein Plan. „Ändern“ zeigt fünf andere Gerichte mit Preisunterschied. Dort kannst du auch selbst suchen, verschieben, festhalten oder die Personenzahl ändern. „Neu planen“ ersetzt alles, was nicht festgehalten ist, und lässt sich rückgängig machen.
 3. Unter **Rezepte** durchsuchst du die ganze Sammlung. Mit dem Herz merkst du dir Favoriten, sie kommen öfter in den Plan.
-4. **Kochen** führt dich Schritt für Schritt mit großer Schrift und Timer durchs Rezept.
+4. **Kochen** führt dich Schritt für Schritt mit großer Schrift und Timer durchs Rezept. Verlässt du es zwischendurch, geht es später beim selben Schritt weiter. Der Timer klingelt nur, solange die Ansicht offen ist.
 5. Unter **Einkauf** hakst du ab. Das klappt auch ohne Internet. Fehlt dir Öl oder ein Gewürz, tippe unten auf „Fehlt“.
 
 ### Gut zu wissen
 
 - **Preise:** Alle Preise sind eigene Schätzungen und für jeden Markt gleich. An der Kasse kann es mehr oder weniger werden.
 - **Rezepte:** Sie stammen von Freiwilligen und sind nicht nachgekocht. Jedes Rezept nennt seine Quelle. Die Bilder sind gezeichnet und zeigen nicht das echte Gericht.
-- **Nur geprüfte Gerichte landen von allein im Plan.** Kennt die App eine Zutat nicht, steht das im Rezept. Du kannst es trotzdem selbst einplanen. Diese Zutat hat dann keinen Preis und fehlt auf der Einkaufsliste.
+- **Nur geprüfte Gerichte landen von allein im Plan.** Kennt die App eine Zutat nicht, steht das im Rezept. Du kannst es trotzdem selbst einplanen. Diese Zutat steht dann ohne Preis auf der Einkaufsliste und fehlt in der Summe.
 - **Allergien:** Die App schließt Gerichte mit den gewählten Allergenen aus, ebenso alle Gerichte mit ungeprüften Zutaten. Verbindlich ist immer die Packung. Spuren kennt die App nicht.
 - **Daten:** Alles liegt nur auf deinem Gerät. Löschst du die Browserdaten, sind Plan und Liste weg. Safari auf dem iPhone kann Daten nach etwa einer Woche ohne Nutzung selbst löschen. Nutze die App dort vom Home-Bildschirm.
 

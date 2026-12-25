@@ -17,8 +17,8 @@ Stand: 25.12.2026. Vollständiger Auftrag: [BAUPLAN.md](../BAUPLAN.md)
 - Einrichtung auf einer Seite, danach steht sofort ein Wochenplan
 - Woche: Gesamtpreis und Restbudget, Tausch mit fünf Vorschlägen und Preisunterschied, selbst suchen, festhalten, verschieben, Personenzahl je Gericht, Rückgängig
 - Reicht das Budget nicht, zeigt die App den Fehlbetrag und Lösungen zum Antippen
-- 11.735 Rezepte mit Suche, Filtern, umrechenbaren Mengen, Allergenen, Quelle und Hinweisen zu Garen und Lagern
-- Kochmodus mit einem Schritt je Bildschirm und Timer
+- 11.775 Rezepte mit Suche, Filtern, umrechenbaren Mengen, Allergenen, Quelle und Hinweisen zu Garen und Lagern
+- Kochmodus mit einem Schritt je Bildschirm und Timer, der sich beim Verlassen beides merkt
 - Favoriten, die öfter geplant werden
 - Einkaufsliste nach Abteilungen in ganzen Packungen, mit Resten, Preisen, eigenen Artikeln und Abhaken ohne Internet
 - Profil ändern, Daten herunterladen, alles löschen
@@ -27,13 +27,14 @@ Stand: 25.12.2026. Vollständiger Auftrag: [BAUPLAN.md](../BAUPLAN.md)
 
 | | Anzahl |
 |---|---|
-| Rezepte insgesamt | 11.735 |
-| davon Getränke | 1.996 |
-| davon Hauptgerichte und Suppen | 3.477 |
-| alle Zutaten geprüft | 5.070 |
-| automatisch planbare Abendessen | 771 |
+| Rezepte insgesamt | 11.775 |
+| davon Getränke | 2.001 |
+| davon Hauptgerichte und Suppen | 3.545 |
+| alle Zutaten geprüft | 4.936 |
+| automatisch planbare Abendessen | 728 |
+| davon ohne Fleisch und Fisch | 134 |
 
-Mehr planbare Gerichte gibt es, sobald die App mehr Zutaten kennt. Bei etwa 1.670 Hauptgerichten und Suppen fehlt noch mindestens eine.
+Mehr planbare Gerichte gibt es, sobald die App mehr Zutaten kennt. Bei etwa 1.700 Hauptgerichten und Suppen fehlt noch mindestens eine.
 
 ## Was von dir gebraucht wird
 
@@ -49,5 +50,6 @@ Mehr planbare Gerichte gibt es, sobald die App mehr Zutaten kennt. Bei etwa 1.67
 - Der Repo-Name steckt in der Adresse der App. Nach dem Installieren sollte er sich nicht mehr ändern, sonst muss die App neu installiert werden.
 - Alle Preise sind geschätzt. Echte Preise kommen in Phase 3.
 - Die Rezepte sind nicht nachgekocht. Ein Programm hat sie übernommen, Stichproben wurden gegengelesen.
-- Für vegane Küche gibt es bisher nur 28 automatisch planbare Abendessen.
+- Für vegane Küche gibt es bisher nur 27 automatisch planbare Abendessen, bei Verzicht auf Milch 94 und auf Gluten 116.
+- Der Timer im Kochmodus klingelt nur, solange die Ansicht offen und das Handy wach ist.
 - Auf einem echten Handy wurde noch nicht getestet, nur in einem Browser im Handyformat.

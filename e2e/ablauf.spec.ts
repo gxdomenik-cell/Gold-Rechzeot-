@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import richtpreise from '../data/richtpreise.json' with { type: 'json' };
 import { APP } from '../src/config/app';
-import { aendere, gehe, oeffne, richteEin, schliesse, titel } from './hilfe';
+import { aendere, gehe, JETZT, oeffne, richteEin, schliesse, titel } from './hilfe';
 
 const STAND = richtpreise.stand.split('-').reverse().join('.');
 
@@ -181,6 +181,43 @@ test('Kochmodus: Schritt für Schritt mit Timer', async ({ page }) => {
   await page.getByRole('button', { name: 'Schließen' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Linseneintopf mit Kürbis und Feta' })).toBeVisible();
   expect(fehler).toEqual([]);
+});
+
+test('Kochmodus verlassen: Schritt und Timer bleiben', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  await gehe(page, 'Rezepte');
+  await page.getByRole('searchbox').fill('Linseneintopf mit Kürbis und Feta');
+  await page.getByRole('link', { name: /Linseneintopf mit Kürbis und Feta/ }).click();
+  await page.getByRole('link', { name: 'Kochen' }).click();
+  const timer = page.getByRole('button', { name: /^Timer:/ });
+  const kopf = page.getByRole('heading', { name: /^Schritt \d+ von \d+$/ });
+  await expect(kopf).toBeVisible();
+  while (!(await timer.isVisible())) await page.getByRole('button', { name: 'Weiter' }).click();
+  const schritt = await kopf.innerText();
+  await timer.click();
+  await page.getByRole('button', { name: 'Kochen beenden' }).click();
+  await expect(page.getByRole('heading', { name: 'Der Timer läuft noch' })).toBeVisible();
+  await page.getByRole('button', { name: 'Trotzdem verlassen' }).click();
+  await page.getByRole('link', { name: 'Kochen' }).click();
+  await expect(page.getByRole('heading', { name: schritt })).toBeVisible();
+  await expect(page.getByText(/^\d+:\d\d für Schritt/)).toBeVisible();
+  // Auch nach einem Neustart der App.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: schritt })).toBeVisible();
+  await page.clock.setFixedTime(new Date(JETZT.getTime() + 7 * 3_600_000));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /^Schritt 1 von/ })).toBeVisible();
+});
+
+test('Rohes Hackfleisch: Warnung im Rezept und beim ersten Schritt', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  await page.goto('./#/rezepte/kw-23119');
+  await expect(page.getByText('Hier bleibt Fleisch oder Fisch roh.')).toBeVisible();
+  await expect(page.getByText(/mindestens 70/)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Kochen' }).click();
+  await expect(page.getByText('Hier bleibt Fleisch oder Fisch roh.')).toBeVisible();
 });
 
 test('Einkaufen und Kochen ohne Internet', async ({ page, context }) => {

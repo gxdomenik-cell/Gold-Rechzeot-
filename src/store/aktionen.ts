@@ -4,9 +4,13 @@ import { passt } from '../domain/filter';
 import { planeWoche, verschiebe } from '../domain/planer';
 import type { Mahlzeit, Profil, Tag } from '../domain/typen';
 import { db, leererStand, type Wochenstand } from './db';
+import { vergissKochstaende } from './kochstand';
 
-export const mahlzeitenDerWoche = (start: Tag) =>
-  db.mahlzeiten.where('tag').between(start, plusTage(start, 6), true, true).sortBy('tag');
+const gespeicherte = (start: Tag) => db.mahlzeiten.where('tag').between(start, plusTage(start, 6), true, true).sortBy('tag');
+/** Nur Gerichte, die es in der Sammlung noch gibt. Die übrigen verschwinden beim nächsten Planen. */
+export const mahlzeitenDerWoche = async (start: Tag) => (await gespeicherte(start)).filter((m) => KATALOG.rezepte.has(m.rezeptId));
+/** Wie viele geplante Gerichte ab heute nach einer Aktualisierung der Sammlung fehlen. */
+export const verschwundene = async (start: Tag, abTag: Tag) => (await gespeicherte(start)).filter((m) => m.tag >= abTag && !KATALOG.rezepte.has(m.rezeptId)).length;
 
 async function aendereStand(start: Tag, aenderung: (s: Wochenstand) => Partial<Wochenstand>) {
   await db.transaction('rw', db.wochen, async () => {
@@ -51,6 +55,13 @@ export const setzeFavorit = (rezeptId: string, an: boolean) => (an ? db.favorite
 
 /** Zustand einer Woche vor dem Neuplanen, zum Rückgängigmachen. */
 export interface Sicherung { mahlzeiten: Mahlzeit[]; stand: Wochenstand | undefined }
+
+/** Plan nach einer Änderung und der Stand davor. Gilt, solange der Plan noch genau so aussieht. */
+export interface Rueckweg { start: Tag; text: string; plan: string; sicherung: Sicherung }
+let rueckweg: Rueckweg | null = null;
+/** Änderung von der Rezeptseite aus, die man in der Wochenansicht zurücknehmen kann. */
+export const offenerRueckweg = () => rueckweg;
+export const vergissRueckweg = () => { rueckweg = null; };
 
 export async function stelleWiederHer(start: Tag, s: Sicherung) {
   await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {
@@ -123,6 +134,13 @@ export async function legeAuf(start: Tag, tag: Tag, rezeptId: string, portionen:
   });
 }
 
+/** Wie `legeAuf`, aber von der Rezeptseite aus. Die Wochenansicht bietet danach „Rückgängig“ an. */
+export async function planeEin(start: Tag, tag: Tag, rezeptId: string, portionen: number) {
+  const sicherung: Sicherung = { mahlzeiten: await mahlzeitenDerWoche(start), stand: await db.wochen.get(start) };
+  await legeAuf(start, tag, rezeptId, portionen);
+  rueckweg = { start, text: sicherung.mahlzeiten.some((m) => m.tag === tag) ? 'Ersetzt.' : 'Eingeplant.', plan: JSON.stringify(await mahlzeitenDerWoche(start)), sicherung };
+}
+
 export async function streiche(start: Tag, tag: Tag) {
   await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {
     await db.mahlzeiten.delete(tag);
@@ -155,5 +173,6 @@ export async function exportiere(): Promise<string> {
 }
 
 export async function loescheAlles() {
+  vergissKochstaende();
   await db.transaction('rw', db.tables, () => Promise.all(db.tables.map((t) => t.clear())));
 }

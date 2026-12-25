@@ -100,7 +100,7 @@ function Inhalt({ profil }: { profil: Profil }) {
 
   if (rezept && bereich === 'kochen') return <><Kochen key={pfad} rezept={rezept} portionen={portionen} /><Speicherfehler /></>;
   let seite: ReactNode;
-  if (rezept) seite = <Rezeptseite key={pfad} rezept={rezept} profil={profil} heute={heute} portionenStart={portionen} ziel={ziel} />;
+  if (rezept) seite = <Rezeptseite key={pfad} rezept={rezept} profil={profil} heute={heute} portionenStart={portionen} ziel={ziel} onEingeplant={(tag) => { setGewaehlt(tag); gehe('woche'); }} />;
   else if (bereich === 'auswahl' && ziel) seite = <Rezeptliste profil={profil} ziel={ziel} />;
   else if (bereich === 'rezepte') seite = <Rezeptliste profil={profil} />;
   else if (bereich === 'einkauf') seite = <Einkauf profil={profil} wahl={wahl} />;

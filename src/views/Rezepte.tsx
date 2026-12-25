@@ -6,10 +6,10 @@ import { plusTage, tagLang, tagUndMonat, wochenstart } from '../domain/datum';
 import { einkaufsliste } from '../domain/einkauf';
 import { allergeneImRezept, ausschluesse, ernaehrungsform, passt } from '../domain/filter';
 import { dauer, euro, nichtUmgerechnet, skaliereZeile, summe } from '../domain/format';
-import { ALLERGEN, ART, formText, kochhinweise } from '../domain/texte';
+import { ALLERGEN, ART, bleibtRoh, formText, kochhinweise, ROHWARNUNG } from '../domain/texte';
 import { ARTEN, type Art, type Profil, type Rezept, type Rezeptdetail, type Tag } from '../domain/typen';
-import { ladeFavoriten, legeAuf, mahlzeitenDerWoche, setzeFavorit } from '../store/aktionen';
-import { gehe, zurueck } from '../store/haken';
+import { ladeFavoriten, mahlzeitenDerWoche, planeEin, setzeFavorit } from '../store/aktionen';
+import { zurueck } from '../store/haken';
 import { speichere } from '../store/melden';
 import { Blatt, Hinweis, Knopf, Knopflink, SymbolKnopf, Wahl, Zaehler } from '../ui/bausteine';
 import { GerichtBild } from '../ui/GerichtBild';
@@ -125,10 +125,7 @@ export function Rezeptliste({ profil, ziel }: { profil: Profil; ziel?: Tag }) {
 }
 
 const ungeprueft = (r: Rezept) => r.zutaten.filter(({ id }) => KATALOG.zutaten.get(id)?.ungeprueft);
-function angaben(r: Rezept): string {
-  const zeit = dauer(r.minuten);
-  return ungeprueft(r).length > 0 ? zeit : `${zeit}, ${formText(r, KATALOG)}`;
-}
+const angaben = (r: Rezept) => `${dauer(r.minuten)}, ${formText(r, KATALOG)}`;
 
 /** Zutatentexte und Schritte übernommener Rezepte liegen in eigenen Dateien. */
 export function useDetail(rezept: Rezept): { detail: Rezeptdetail | null; fehler: boolean; nochmal: () => void } {
@@ -143,7 +140,7 @@ export function useDetail(rezept: Rezept): { detail: Rezeptdetail | null; fehler
   return { detail, fehler, nochmal: () => { setFehler(false); setVersuch(versuch + 1); } };
 }
 
-function Einplanen({ rezept, profil, heute, portionen, onZu }: { rezept: Rezept; profil: Profil; heute: Tag; portionen: number; onZu: () => void }) {
+function Einplanen({ rezept, profil, heute, portionen, onEingeplant }: { rezept: Rezept; profil: Profil; heute: Tag; portionen: number; onEingeplant: (tag: Tag) => void }) {
   const tage = Array.from({ length: 10 }, (_, i) => plusTage(heute, i));
   const belegt = useLiveQuery(async () => {
     const wochen = [...new Set(tage.map((t) => wochenstart(t, profil.ersterTag)))];
@@ -156,7 +153,7 @@ function Einplanen({ rezept, profil, heute, portionen, onZu }: { rezept: Rezept;
         return (
           <Wahl
             key={t} an={dort?.id === rezept.id} titel={`${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : tagLang(t)}, ${tagUndMonat(t)}`} text={dort ? `ersetzt: ${dort.titel}` : 'noch frei'}
-            onClick={() => speichere(legeAuf(wochenstart(t, profil.ersterTag), t, rezept.id, portionen), () => { onZu(); gehe('woche'); })}
+            onClick={() => speichere(planeEin(wochenstart(t, profil.ersterTag), t, rezept.id, portionen), () => onEingeplant(t))}
           />
         );
       })}
@@ -175,7 +172,7 @@ const RESTE = 'Reste schnell abkühlen, bei höchstens 7\u00a0°C lagern und inn
 
 const Punkte = ({ texte: t }: { texte: string[] }) => <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-rand">{t.map((h) => <li key={h}>{h}</li>)}</ul>;
 
-export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel }: { rezept: Rezept; profil: Profil; heute: Tag; portionenStart: number; ziel?: Tag }) {
+export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel, onEingeplant }: { rezept: Rezept; profil: Profil; heute: Tag; portionenStart: number; ziel?: Tag; onEingeplant: (tag: Tag) => void }) {
   const [portionen, setPortionen] = useState(portionenStart);
   const [einplanen, setEinplanen] = useState(false);
   const favorit = useLiveQuery(async () => (await ladeFavoriten()).has(rezept.id), [rezept.id]) ?? false;
@@ -205,6 +202,7 @@ export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel }: { r
           <span>{angaben(rezept)}</span>
         </p>
         <div className="mt-4 space-y-3">
+          {bleibtRoh(rezept) && <Hinweis art="achtung" titel="Hier bleibt Fleisch oder Fisch roh."><p>{ROHWARNUNG}</p></Hinweis>}
           {offen.length > 0 && (
             <Hinweis art="achtung" titel="Nicht alle Zutaten sind geprüft.">
               <p>Bei {offen.map(({ id }) => id.slice(1)).join(', ')} kennt die App weder Allergene noch Preis. Sieh bei Allergien selbst auf der Packung nach.</p>
@@ -257,11 +255,11 @@ export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel }: { r
 
       <div className="leiste fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-xl gap-2 bg-linear-to-t from-papier from-70% to-transparent px-4 pt-6 pb-3">
         {ziel
-          ? <Knopf className="grow" onClick={() => speichere(legeAuf(wochenstart(ziel, profil.ersterTag), ziel, rezept.id, portionen), () => gehe('woche'))}>Auf {tagLang(ziel)} legen</Knopf>
+          ? <Knopf className="grow" onClick={() => speichere(planeEin(wochenstart(ziel, profil.ersterTag), ziel, rezept.id, portionen), () => onEingeplant(ziel))}>Auf {tagLang(ziel)} legen</Knopf>
           : <><Knopflink href={`#/kochen/${rezept.id}/${portionen}`} symbol="kochen" className="grow">Kochen</Knopflink><Knopf art="zweit" symbol="woche" className="grow" onClick={() => setEinplanen(true)}>Einplanen</Knopf></>}
       </div>
       <Blatt titel="Auf welchen Tag?" offen={einplanen} onZu={() => setEinplanen(false)}>
-        <Einplanen rezept={rezept} profil={profil} heute={heute} portionen={portionen} onZu={() => setEinplanen(false)} />
+        <Einplanen rezept={rezept} profil={profil} heute={heute} portionen={portionen} onEingeplant={(t) => { setEinplanen(false); onEingeplant(t); }} />
       </Blatt>
     </main>
   );

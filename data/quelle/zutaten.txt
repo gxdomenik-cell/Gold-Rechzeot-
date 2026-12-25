@@ -90,7 +90,8 @@ rinderhals|Rindergulasch|g|500|Packung|799|f|m|||rind|F2||Rindfleisch;Rindergula
 rindersteak|Rinderhüftsteak|g|400|Packung|1099|f|m|||rind|F2|200|Rinderfilet;Rumpsteak;Rindersteak;Entrecôte;Roastbeef
 rouladen|Rinderrouladen|g|600|Packung|1199|f|m|||rind|F2|150|Rinderroulade
 kalbfleisch|Kalbsschnitzel|g|400|Packung|1299|f|m|||rind|F2|150|Kalbfleisch;Kalbsschnitzel;Kalbsfilet;Kalbsschulter;Kalbsnuss
-schweineschnitzel|Schweineschnitzel|g|500|Packung|499|f|m|||schwein|F2|150|Schweineschnitzel;Schweinekotelett;Kotelett;Schweinerücken;Kasseler
+schweineschnitzel|Schweineschnitzel|g|500|Packung|499|f|m|||schwein|F2|150|Schweineschnitzel;Schweinekotelett;Kotelett;Schweinerücken
+kasseler|Kasseler ohne Knochen|g|500|Stück|549|f|m||mi,so,se,sf,gl|schwein|F5|150|Kasseler;Kassler
 schweinefilet|Schweinefilet|g|500|Stück|699|f|m|||schwein|F2|500|Schweinefilet;Schweinelende
 schweinegulasch|Schweinegulasch|g|500|Packung|499|f|m|||schwein|F2||Schweinefleisch;Schweineschulter;Schweinenacken;Schweinegulasch;Schweinebraten
 schweinebauch|Schweinebauch|g|500|Packung|449|f|m|||schwein|F2||Schweinebauch;Bauchfleisch
@@ -238,7 +239,8 @@ schweineleber|Schweineleber|g|400|Packung|249|f|m|||schwein|F1|150|Schweineleber
 schaelrippe|Schälrippchen|g|1000|Packung|799|f|m|||schwein|F2||Schälrippe
 haxe|Schweinshaxe|g|1000|Stück, etwa 1 kg|599|f|m|||schwein|F2|1000|Schweinehachse;Eisbein
 lammhack|Lammhackfleisch|g|400|Packung|699|f|m|||hack|F1||Lammhackfleisch
-wild|Rehgulasch, tiefgekühlt|g|500|Packung|1199|t|m||||||Rehfleisch;Hirschfleisch;Wildschwein
+wild|Rehgulasch, tiefgekühlt|g|500|Packung|1199|t|m||||||Rehfleisch;Hirschfleisch
+wildschwein|Wildschweingulasch, tiefgekühlt|g|500|Packung|1199|t|m|||schwein|||Wildschwein;Wildschweinfleisch
 blutwurst|Blutwurst|g|300|Packung|249|f|m||mi,so,se,sf,gl|schwein|F7|100|Blutwurst
 tortellini|Tortellini, gefüllt|g|250|Packung|179|k|m|gl|ei,mi,so,se,sf,nu|schwein|F10||Tortellini
 hirse|Hirse|g|500|Packung|199|v|p||gl||||Hirse

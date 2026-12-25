@@ -1,23 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { KATALOG } from '../data/katalog';
-import { kochhinweise } from '../domain/texte';
+import { bleibtRoh, kochhinweise, ROHWARNUNG } from '../domain/texte';
 import type { Rezept } from '../domain/typen';
 import { zurueck } from '../store/haken';
+import { ladeKochstand, merkeKochstand } from '../store/kochstand';
 import { Blatt, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
 import { Symbol } from '../ui/Symbol';
 import { useDetail, Zutatenliste } from './Rezepte';
 
-/** Erste Zeitangabe im Text, z. B. „20 Minuten“ oder „1–2 Stunden“. Bei Spannen zählt der kleinere Wert, dann schaut man nach. */
+const WORT: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, eine: 1, 'eine halbe': 0.5, 'einer halben': 0.5 };
+/** Erste Zeitangabe im Text, z. B. „20 Minuten“ oder „1 Stunde 40 Minuten“. Bei Spannen zählt der kleinere Wert, dann schaut man nach. */
 export function dauerImText(text: string): number | undefined {
-  const m = /(\d+(?:,\d+)?)(?:\s*(?:[–-]|bis)\s*\d+(?:,\d+)?)?\s*(Min|Std|Stunde)/i.exec(text);
+  const m = /(?<![a-zäöüß\d,])(\d+(?:,\d+)?|[½¼¾]|eine halbe|einer halben|eine)(?:\s*(?:[–-]|bis)\s*(?:\d+(?:,\d+)?|[½¼¾]))?\s*(?:(Min)|(?:Std\.?|Stunden?)(?:\s*(?:und\s*)?(\d+)\s*Min)?)/i.exec(text);
   if (!m) return undefined;
-  const n = Number(m[1]!.replace(',', '.')) * (/^min/i.test(m[2]!) ? 1 : 60);
+  const wert = WORT[m[1]!.toLowerCase()] ?? Number(m[1]!.replace(',', '.'));
+  const n = m[2] ? wert : wert * 60 + Number(m[3] ?? 0);
   return n > 0 && n <= 360 ? n : undefined;
+}
+
+/** Bleibt über den Kochmodus hinaus offen, damit ein laufender Timer nach dem Zurückkommen noch klingeln kann. */
+let ton: AudioContext | null = null;
+/** Ton braucht einen Fingertipp, deshalb wird er vorher vorbereitet. */
+function bereiteTon() {
+  try { ton ??= new AudioContext(); void ton.resume(); } catch { /* dann ohne Ton */ }
 }
 
 const uhr = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-function klingle(ton: AudioContext | null) {
+function klingle() {
   navigator.vibrate?.([300, 150, 300, 150, 300]);
   if (!ton) return;
   for (let i = 0; i < 4; i++) {
@@ -53,11 +63,13 @@ function useWach() {
 
 export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: number }) {
   const { detail, fehler, nochmal } = useDetail(rezept);
-  const [nr, setNr] = useState(0);
+  const [gemerkt] = useState(() => ladeKochstand(rezept.id));
+  const [nr, setNr] = useState(gemerkt.nr);
   const [zutatenOffen, setZutatenOffen] = useState(false);
-  const [timer, setTimer] = useState<{ ende: number; schritt: number } | null>(null);
+  const [timer, setTimer] = useState(gemerkt.timer);
+  const [beenden, setBeenden] = useState(false);
+  useEffect(() => merkeKochstand(rezept.id, { nr, timer }), [rezept.id, nr, timer]);
   const [jetzt, setJetzt] = useState(() => Date.now());
-  const ton = useRef<AudioContext | null>(null);
   const ueberschrift = useRef<HTMLHeadingElement>(null);
   useWach();
   const rest = timer ? Math.max(0, Math.ceil((timer.ende - jetzt) / 1000)) : null;
@@ -68,8 +80,7 @@ export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: numbe
     return () => clearInterval(i);
   }, [laeuft]);
   const fertig = rest === 0;
-  useEffect(() => { if (fertig) klingle(ton.current); }, [fertig]);
-  useEffect(() => () => void ton.current?.close().catch(() => undefined), []);
+  useEffect(() => { if (fertig) klingle(); }, [fertig]);
   // Nach dem Blättern liest ein Screenreader den neuen Schritt vor.
   useEffect(() => { if (detail) ueberschrift.current?.focus(); }, [nr, detail]);
 
@@ -86,16 +97,15 @@ export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: numbe
   }
   const schritt = schritte[nr];
   const starte = (min: number) => {
-    // Ton braucht einen Fingertipp, deshalb wird er hier vorbereitet.
-    try { ton.current ??= new AudioContext(); void ton.current.resume(); } catch { /* dann ohne Ton */ }
+    bereiteTon();
     const t = Date.now();
     setJetzt(t);
     setTimer({ ende: t + min * 60_000, schritt: nr });
   };
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
+    <main onPointerDown={laeuft ? bereiteTon : undefined} className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <div className="flex items-center gap-3">
-        <SymbolKnopf symbol="zu" titel="Kochen beenden" onClick={zurueck} className="bg-blatt" />
+        <SymbolKnopf symbol="zu" titel="Kochen beenden" onClick={() => (laeuft ? setBeenden(true) : zurueck())} className="bg-blatt" />
         <p className="min-w-0 flex-1 truncate font-semibold">{rezept.titel}</p>
         <button type="button" onClick={() => setZutatenOffen(true)} className="min-h-11 rounded-full bg-blatt px-4 font-semibold">Zutaten</button>
       </div>
@@ -106,6 +116,7 @@ export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: numbe
         {schritt ? (
           <>
             <h1 ref={ueberschrift} tabIndex={-1} className="font-sans text-base font-semibold text-kraut outline-none">Schritt {nr + 1} von {schritte.length}</h1>
+            {nr === 0 && bleibtRoh(rezept) && <div className="mt-3 mb-6"><Hinweis art="achtung" titel="Hier bleibt Fleisch oder Fisch roh."><p>{ROHWARNUNG}</p></Hinweis></div>}
             <p className="mt-3 text-[1.625rem] leading-[1.35] font-medium hyphens-auto">{schritt.text}</p>
             {faktor !== 1 && /\d/.test(schritt.text) && <p className="mt-4 text-[0.9375rem] text-grau">Mengen im Text gelten für {rezept.portionen} Portionen. Umgerechnet stehen sie unter „Zutaten“.</p>}
             {schritt.timerMin && timer?.schritt !== nr && <Knopf art="zweit" symbol="uhr" className="mt-6" onClick={() => starte(schritt.timerMin!)}>Timer: {schritt.timerMin} Minuten</Knopf>}
@@ -126,8 +137,15 @@ export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: numbe
       )}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2">
         <Knopf art="zweit" disabled={nr === 0} onClick={() => setNr(nr - 1)}>Zurück</Knopf>
-        {schritt ? <Knopf onClick={() => setNr(nr + 1)}>{nr === schritte.length - 1 ? 'Fertig' : 'Weiter'}</Knopf> : <Knopf onClick={zurueck}>Schließen</Knopf>}
+        {schritt ? <Knopf onClick={() => setNr(nr + 1)}>{nr === schritte.length - 1 ? 'Fertig' : 'Weiter'}</Knopf> : <Knopf onClick={() => { merkeKochstand(rezept.id, null); zurueck(); }}>Schließen</Knopf>}
       </div>
+      <Blatt titel="Der Timer läuft noch" offen={beenden} onZu={() => setBeenden(false)}>
+        <p>Er klingelt nur, solange der Kochmodus offen ist. Schritt und Timer bleiben gemerkt, wenn du später weitermachst.</p>
+        <div className="mt-5 grid gap-2">
+          <Knopf onClick={() => setBeenden(false)}>Weiterkochen</Knopf>
+          <Knopf art="zweit" onClick={zurueck}>Trotzdem verlassen</Knopf>
+        </div>
+      </Blatt>
       <Blatt titel="Zutaten" offen={zutatenOffen} onZu={() => setZutatenOffen(false)}>
         <Zutatenliste zeilen={detail?.zutaten ?? []} faktor={faktor} />
       </Blatt>

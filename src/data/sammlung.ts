@@ -27,15 +27,19 @@ export const ungeprueft = (id: string): Zutat => ({
 
 const NAME: Record<string, string> = {
   milch: 'Milchprodukt', eier: 'Ei', gluten: 'Getreide', schalenfruechte: 'Nüsse', erdnuesse: 'Erdnuss', fisch: 'Fisch', krebstiere: 'Krebstiere',
-  weichtiere: 'Weichtiere', soja: 'Soja', sesam: 'Sesam', sellerie: 'Sellerie oder Brühe', senf: 'Senf', fleisch: 'Fleisch', alkohol: 'Alkohol',
+  weichtiere: 'Weichtiere', soja: 'Soja', sesam: 'Sesam', sellerie: 'Sellerie oder Brühe', senf: 'Senf', fleisch: 'Fleisch', schwein: 'Schweinefleisch', alkohol: 'Alkohol',
+  honig: 'Honig', sulfite: 'Wein, Essig oder Trockenobst', lupinen: 'Lupinen', roh: 'Rohes Fleisch oder roher Fisch',
 };
-const HERKUNFT: Record<string, Herkunft> = { milch: 'vegetarisch', eier: 'vegetarisch', fisch: 'fisch', krebstiere: 'fisch', weichtiere: 'fisch', fleisch: 'fleisch' };
+const HERKUNFT: Record<string, Herkunft> = { milch: 'vegetarisch', eier: 'vegetarisch', fisch: 'fisch', krebstiere: 'fisch', weichtiere: 'fisch', fleisch: 'fleisch', schwein: 'fleisch', honig: 'vegetarisch' };
 /** Der Rezepttext nennt etwas, das in der Zutatenliste fehlt. Zählt für Allergien und Ernährung, nicht für den Einkauf. */
 export function nurImText(id: string): Zutat {
-  const was = id.slice(1);
+  // `!~soja`: je nach Hersteller, aus einem Rezept, auf das dieses verweist.
+  const unklar = id[1] === '~';
+  const was = id.slice(unklar ? 2 : 1);
+  if (unklar) return { id, name: `${NAME[was] ?? was} laut Rezepttext`, einheit: 'stk', abteilung: 'sonstiges', herkunft: 'pflanzlich', synonyme: [], allergene: [], allergeneUnklar: [was as Allergen], packungen: [] };
   return {
     id, name: `${NAME[was] ?? was} laut Rezepttext`, einheit: 'stk', abteilung: 'sonstiges', herkunft: HERKUNFT[was] ?? 'pflanzlich', synonyme: [],
-    allergene: (ALLERGENE as readonly string[]).includes(was) ? [was as Allergen] : [], packungen: [], ...(was === 'alkohol' && { gruppen: ['alkohol'], allergeneUnklar: ['sulfite'] }),
+    allergene: (ALLERGENE as readonly string[]).includes(was) ? [was as Allergen] : [], packungen: [], ...(was === 'alkohol' && { gruppen: ['alkohol'], allergeneUnklar: ['sulfite'] }), ...(was === 'schwein' && { gruppen: ['schwein'] }),
   };
 }
 
