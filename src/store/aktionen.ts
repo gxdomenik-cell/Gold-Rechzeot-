@@ -39,6 +39,16 @@ export async function speichereProfil(profil: Profil) {
   void navigator.storage?.persist?.().catch(() => false);
 }
 
+/** Rezept → vor wie vielen Wochen zuletzt geplant. */
+export async function zuletztGekocht(start: Tag): Promise<Map<string, number>> {
+  const zuletzt = new Map<string, number>();
+  for (let w = 4; w >= 1; w--) for (const m of await mahlzeitenDerWoche(plusTage(start, -7 * w))) zuletzt.set(m.rezeptId, w);
+  return zuletzt;
+}
+
+export const ladeFavoriten = async () => new Set(await db.favoriten.toCollection().primaryKeys());
+export const setzeFavorit = (rezeptId: string, an: boolean) => (an ? db.favoriten.put({ rezeptId }) : db.favoriten.delete(rezeptId));
+
 /** Zustand einer Woche vor dem Neuplanen, zum Rückgängigmachen. */
 export interface Sicherung { mahlzeiten: Mahlzeit[]; stand: Wochenstand | undefined }
 
@@ -56,7 +66,7 @@ export async function stelleWiederHer(start: Tag, s: Sicherung) {
  * `nurUnpassende` ersetzt nur Gerichte, die gegen das Profil verstoßen. Freie Tage bleiben frei.
  */
 export async function plane(start: Tag, optionen: { loslassen?: boolean; tage?: number; nurUnpassende?: boolean } = {}): Promise<Sicherung> {
-  return db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, async () => {
+  return db.transaction('rw', db.profil, db.mahlzeiten, db.wochen, db.favoriten, async () => {
     let profil: Profil | undefined = await db.profil.get('ich');
     if (!profil) throw new Error('Ohne Einrichtung kann nicht geplant werden.');
     const gespeichert = await db.wochen.get(start);
@@ -73,11 +83,11 @@ export async function plane(start: Tag, optionen: { loslassen?: boolean; tage?: 
       });
       profil = { ...p, kochtage: unpassend.map((m) => wochentag(m.tag)) };
     }
-    const zuletzt = new Map<string, number>();
-    for (let w = 4; w >= 1; w--) for (const m of await mahlzeitenDerWoche(plusTage(start, -7 * w))) zuletzt.set(m.rezeptId, w);
+    const zuletzt = await zuletztGekocht(start);
+    const favoriten = await ladeFavoriten();
 
     const versuch = stand.versuch + 1;
-    const plan = (p: Profil) => planeWoche({ start, profil: p, katalog: KATALOG, behalten, abTag, zuletzt, versuch, fehltImSchrank: new Set(stand.fehlt) });
+    const plan = (p: Profil) => planeWoche({ start, profil: p, katalog: KATALOG, behalten, abTag, zuletzt, favoriten, versuch, fehltImSchrank: new Set(stand.fehlt) });
     let e = plan(profil);
     if (optionen.tage !== undefined) {
       // Weniger Tage kochen: hinten weglassen, bis die gewünschte Zahl übrig ist.
@@ -102,6 +112,14 @@ export async function setzePortionen(start: Tag, tag: Tag, portionen: number) {
   await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {
     await db.mahlzeiten.update(tag, { portionen });
     await aendereStand(start, () => ({ loesungen: [] }));
+  });
+}
+
+/** Legt ein selbst gewähltes Gericht auf einen Tag. Es gilt als festgehalten, sonst wäre es beim Neuplanen weg. */
+export async function legeAuf(start: Tag, tag: Tag, rezeptId: string, portionen: number) {
+  await db.transaction('rw', db.mahlzeiten, db.wochen, async () => {
+    await db.mahlzeiten.put({ tag, rezeptId, portionen, fest: true });
+    await aendereStand(start, (s) => ({ loesungen: [], leereTage: s.leereTage.filter((t) => t !== tag) }));
   });
 }
 
@@ -132,8 +150,8 @@ export const hakeArtikelAb = (id: number, erledigt: boolean) => db.artikel.updat
 export const loescheArtikel = (id: number) => db.artikel.delete(id);
 
 export async function exportiere(): Promise<string> {
-  const [profil, mahlzeiten, wochen, artikel] = await Promise.all([db.profil.toArray(), db.mahlzeiten.toArray(), db.wochen.toArray(), db.artikel.toArray()]);
-  return JSON.stringify({ format: 1, erstellt: new Date().toISOString(), profil, mahlzeiten, wochen, artikel }, null, 2);
+  const [profil, mahlzeiten, wochen, artikel, favoriten] = await Promise.all([db.profil.toArray(), db.mahlzeiten.toArray(), db.wochen.toArray(), db.artikel.toArray(), db.favoriten.toArray()]);
+  return JSON.stringify({ format: 1, erstellt: new Date().toISOString(), profil, mahlzeiten, wochen, artikel, favoriten }, null, 2);
 }
 
 export async function loescheAlles() {

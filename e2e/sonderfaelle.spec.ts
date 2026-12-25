@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { gehe, oeffne, richteEin, titel } from './hilfe';
+import type { Sammlungsdatei } from '../src/data/sammlung';
+import { aendere, gehe, oeffne, richteEin, schliesse, titel } from './hilfe';
 
 for (const [art, code] of Object.entries({
   gesperrt: () => { IDBFactory.prototype.open = () => { throw new DOMException('gesperrt', 'SecurityError'); }; },
@@ -65,39 +67,42 @@ test('Kein Gericht passt: Hinweis statt Sackgasse', async ({ page }) => {
 
 test('Gestrichener Tag bleibt frei, wenn nur Unpassendes ersetzt wird', async ({ page }) => {
   await oeffne(page);
-  await richteEin(page, { essen: [/^Vegan/] });
+  await richteEin(page);
   await expect.poll(() => titel(page)).toHaveLength(4);
   const plan = await titel(page);
-  await page.getByRole('button', { name: `Ändern: ${plan[2]}` }).click();
+  await aendere(page, plan[2]!);
   await page.getByRole('button', { name: /^Gericht streichen/ }).click();
   await expect.poll(() => titel(page)).toHaveLength(3);
   await gehe(page, 'Profil');
   await page.getByRole('link', { name: /Essen und Allergien/ }).click();
-  await page.getByRole('button', { name: 'Tofu', exact: true }).click();
-  await page.getByRole('button', { name: 'Hülsenfrüchte', exact: true }).click();
+  await page.getByRole('button', { name: /^Vegan/ }).click();
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await gehe(page, 'Woche');
   await page.getByRole('button', { name: 'Unpassende ersetzen' }).click();
   await expect(page.getByText(/nicht mehr zu deinen Angaben/)).toHaveCount(0);
-  await expect(page.locator('ol > li').nth(3).getByRole('link')).toHaveCount(0);
+  await expect(page.locator('ol > li').nth(2)).toContainText('Noch nichts geplant');
 });
 
 test('Mehr Portionen nach dem Einkauf: nur das Fehlende', async ({ page }) => {
   await oeffne(page);
   await richteEin(page);
+  await gehe(page, 'Rezepte');
+  await page.getByRole('searchbox').fill('Spaghetti Himmel und Erde');
+  await page.getByRole('link', { name: /Spaghetti Himmel und Erde/ }).click();
+  await page.getByRole('button', { name: 'Einplanen' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Heute/ }).click();
+  await expect.poll(async () => (await titel(page))[0]).toBe('Spaghetti Himmel und Erde');
   await gehe(page, 'Einkauf');
-  const zeile = page.getByRole('checkbox', { name: /Hackfleisch|Spaghetti|Penne|Couscous/ }).first();
-  const name = (await zeile.innerText()).split('\n')[0]!;
+  const zeile = page.getByRole('checkbox', { name: /^Spaghetti/ });
   await zeile.click();
-  const gericht = /Hack/.test(name) ? /Hack/ : new RegExp(name);
+  await expect(zeile).toBeChecked();
   await gehe(page, 'Woche');
-  await page.getByRole('button', { name: new RegExp(`^Ändern: .*${gericht.source}`) }).first().click();
-  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Portionen: mehr' }).click();
-  await page.getByRole('button', { name: 'Schließen' }).click();
+  await aendere(page, 'Spaghetti Himmel und Erde');
+  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'Portionen: mehr' }).click();
+  await schliesse(page);
   await gehe(page, 'Einkauf');
-  const jetzt = page.getByRole('checkbox', { name: new RegExp(name) }).first();
-  await expect(jetzt).not.toBeChecked();
-  await expect(jetzt).toContainText(/Noch 1 × .*der Rest ist im Korb/);
+  await expect(zeile).not.toBeChecked();
+  await expect(zeile).toContainText(/Noch \d+ × .*der Rest ist im Korb/);
 });
 
 test('Erster Wochentag geändert: Haken und eigene Artikel bleiben', async ({ page }) => {
@@ -116,16 +121,60 @@ test('Erster Wochentag geändert: Haken und eigene Artikel bleiben', async ({ pa
   await expect(page.getByRole('checkbox', { name: 'Kaffee' })).toBeChecked();
 });
 
-test('Zurück-Taste und Neuladen in der Einrichtung behalten die Angaben', async ({ page }) => {
+test('Neuladen in der Einrichtung behält die Angaben', async ({ page }) => {
   await oeffne(page);
-  await page.getByRole('button', { name: 'Los geht’s' }).click();
   await page.getByRole('button', { name: 'Personen: mehr' }).click();
-  await page.getByRole('button', { name: 'Weiter' }).click();
-  await expect(page.getByRole('heading', { name: 'Kochtage' })).toBeVisible();
-  await page.goBack();
-  await expect(page.getByRole('group', { name: 'Personen', exact: true })).toContainText('3');
+  await page.getByRole('button', { name: /^Vegetarisch/ }).click();
   await page.reload();
   await expect(page.getByRole('group', { name: 'Personen', exact: true })).toContainText('3');
+  await expect(page.getByRole('button', { name: /^Vegetarisch/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Rezepte laden nicht: Meldung und zweiter Versuch', async ({ page }) => {
+  let kaputt = true;
+  await page.route('**/rezepte/index.json*', (r) => (kaputt ? r.abort() : r.continue()));
+  await oeffne(page);
+  await expect(page.getByRole('alert')).toContainText('Die Rezepte ließen sich nicht laden.');
+  kaputt = false;
+  await page.getByRole('button', { name: 'Noch einmal' }).click();
+  await expect(page.getByRole('button', { name: 'Woche planen' })).toBeVisible();
+});
+
+test('Rezepttext lädt nicht: Meldung und zweiter Versuch', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  let kaputt = true;
+  await page.context().route(/rezepte\/\d+\.json/, (r) => (kaputt ? r.abort() : r.continue()));
+  await gehe(page, 'Rezepte');
+  await page.getByRole('searchbox').fill('Zwiebelkuchen');
+  await page.getByRole('main').getByRole('listitem').first().getByRole('link').click();
+  await expect(page.getByRole('alert')).toContainText('Das Rezept ließ sich nicht laden.');
+  kaputt = false;
+  await page.getByRole('button', { name: 'Noch einmal' }).click();
+  await expect(page.getByRole('heading', { name: 'So geht’s' })).toBeVisible();
+  await expect(page.locator('ol > li').first()).toBeVisible();
+});
+
+test('Ungeprüfte Zutat: Rezept warnt und passt zu keiner Allergie', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page, { allergien: [/^Milch/] });
+  await gehe(page, 'Rezepte');
+  await page.getByRole('button', { name: 'Alle', exact: true }).click();
+  const zahl = async () => Number((await page.getByText(/^[\d.]+ Rezepte$/).innerText()).replace(/\D/g, ''));
+  const passend = await zahl();
+  await page.getByRole('button', { name: 'Passt zu mir' }).click();
+  await expect.poll(zahl).toBeGreaterThan(passend * 2);
+  // Ein Rezept, bei dem nur die ungeprüfte Zutat gegen „ohne Milch“ spricht.
+  const d = JSON.parse(readFileSync(new URL('../public/rezepte/index.json', import.meta.url), 'utf8')) as Sammlungsdatei;
+  const harmlos = ['salz', 'pfeffer', 'zwiebel', 'knoblauch', 'olivenoel', 'rapsoel', 'tomaten', 'petersilie', 'kartoffeln', 'paprika'];
+  const nurOffen = d.rezepte.find((r) => {
+    const ids = r[10].filter((_, i) => i % 2 === 0).map((nr) => d.zutaten[nr]!);
+    return r[2] === 0 && ids.some((id) => id.startsWith('?')) && ids.every((id) => id.startsWith('?') || harmlos.includes(id));
+  })!;
+  await page.getByRole('searchbox').fill(nurOffen[1]);
+  await page.getByRole('link').filter({ hasText: 'Passt nicht: hat eine ungeprüfte Zutat' }).first().click();
+  await expect(page.getByText('Nicht alle Zutaten sind geprüft.')).toBeVisible();
+  await expect(page.getByText('Die Liste ist unvollständig, weil Zutaten ungeprüft sind.')).toBeVisible();
 });
 
 test('Mitternacht: Die gewählte Woche bleibt', async ({ page }) => {

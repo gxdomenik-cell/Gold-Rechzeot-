@@ -1,0 +1,275 @@
+# id|Name|Einheit|Packung|Art|Cent|Abteilung|Herkunft|Allergene|unklar|Gruppen|Merkmale|Gramm je Stück|Namen im Koch-Wiki
+# Merkmale: G Grundvorrat, A Abtropfgewicht, F5 fünf Tage frisch
+schalotte|Schalotten|stk|10|Netz, etwa 250 g|149|o|p||||F14|25|Schalotte
+sellerie|Knollensellerie|g|700|Knolle, etwa 700 g|149|o|p|se|||F10|700|Sellerieknolle;Knollensellerie
+staudensellerie|Staudensellerie|stk|8|Staude|129|o|p|se|||F7|50|Staudensellerie;Bleichsellerie;Stangensellerie;Sellerie
+suppengruen|Suppengrün|stk|1|Bund|149|o|p|se|||F6|400|Suppengrün;Wurzelwerk;Wurzelgemüse
+wurzelpetersilie|Petersilienwurzeln|g|400|Beutel|179|o|p||||F8|80|Wurzelpetersilie;Petersilienwurzel
+pastinake|Pastinaken|g|500|Beutel|179|o|p||||F8|120|Pastinake
+steckruebe|Steckrübe|g|1000|Stück, etwa 1 kg|169|o|p|||kohl||900|Steckrübe
+weisskohl|Weißkohl|g|1500|Kopf, etwa 1,5 kg|179|o|p|||kohl|F14|1500|Weißkohl;Weißkraut
+rotkohl|Rotkohl|g|1200|Kopf, etwa 1,2 kg|179|o|p|||kohl|F14|1200|Rotkohl
+wirsing|Wirsing|g|1000|Kopf, etwa 1 kg|179|o|p|||kohl|F10|1000|Wirsing
+gruenkohl|Grünkohl|g|500|Beutel|249|o|p|||kohl|F4||Grünkohl
+chinakohl|Chinakohl|g|800|Kopf, etwa 800 g|149|o|p|||kohl|F8|800|Chinakohl
+pak_choi|Pak Choi|g|250|Packung|179|o|p|||kohl|F4|200|Pak Choi
+mangold|Mangold|g|500|Bund|199|o|p||||F3|500|Mangold
+rucola|Rucola|g|125|Schale|119|o|p||||F3||Rauke;Rucola
+feldsalat|Feldsalat|g|150|Schale|169|o|p||||F3||Feldsalat
+eisbergsalat|Eisbergsalat|stk|1|Kopf|99|o|p||||F7|400|Eisbergsalat
+kopfsalat|Kopfsalat|stk|1|Kopf|119|o|p||||F4|300|Kopfsalat;Salat;Salatblätter;Blattsalat
+chicoree|Chicorée|stk|3|Packung|169|o|p||||F7|150|Chicorée
+endivie|Endiviensalat|stk|1|Kopf|149|o|p||||F5|400|Endivie;Endiviensalat
+radicchio|Radicchio|stk|1|Kopf|149|o|p||||F8|250|Radicchio
+radieschen|Radieschen|stk|12|Bund|89|o|p||||F5|12|Radieschen
+rettich|Rettich|stk|1|Stück|99|o|p||||F7|300|Rettich
+spargel|Spargel, weiß|g|500|Bund|499|o|p||||F3|60|Spargel
+spinat_frisch|Blattspinat, frisch|g|300|Beutel|229|o|p||||F2||Spinat;Blattspinat
+artischocke|Artischocken|stk|1|Stück|149|o|p||||F5|300|Artischocke
+avocado|Avocados|stk|1|Stück|99|o|p||||F4|170|Avocado
+chili|Chilischoten|stk|3|Packung|99|o|p|||scharf|F10|10|Chili;Peperoni;Chilischote;Chilischoten
+pfifferlinge|Pfifferlinge|g|200|Schale|349|o|p||||F3||Pfifferling
+kraeuterseitling|Kräuterseitlinge|g|200|Schale|249|o|p||||F4||Kräuterseitling;Austernpilz;Austernseitling;Shiitake;Shiitakepilz
+zuckerschote|Zuckerschoten|g|200|Schale|199|o|p|||huelsenfruechte|F4||Kaiserschote;Zuckererbse;Zuckerschote
+sojasprossen|Mungbohnensprossen|g|200|Packung|119|o|p|||huelsenfruechte|F2||Sojasprosse;Mungobohnensprosse;Mungbohnensprosse
+kresse|Kresse|stk|1|Schale|69|o|p||||F4|40|Gartenkresse;Kresse;Brunnenkresse
+dill|Dill|stk|1|Bund|99|o|p||||F4|30|Dill
+koriander|Koriander, frisch|stk|1|Bund|119|o|p||||F4|30|Koriandergrün;Koriander
+minze|Minze|stk|1|Bund|119|o|p||||F4|30|Minze;Pfefferminze;Minzeblätter
+salbei|Salbei|stk|1|Packung|129|o|p||||F6|15|Salbei
+kerbel|Kerbel|stk|1|Bund|129|o|p||||F3|30|Kerbel
+estragon|Estragon|stk|1|Packung|129|o|p||||F4|15|Estragon
+liebstoeckel|Liebstöckel|stk|1|Bund|129|o|p||||F4|30|Liebstöckel
+baerlauch|Bärlauch|g|100|Bund|199|o|p||||F2||Bärlauch
+zitronengras|Zitronengras|stk|3|Packung|149|o|p||||F10|20|Zitronengras
+galgant|Galgant|g|50|Stück|149|o|p|||||Laos;Galgant;Kleiner Galgant
+meerrettich|Meerrettich, Glas|g|140|Glas|129|v|p|su|mi,sf||||Meerrettich;Kren
+apfel|Äpfel|stk|1|lose|45|o|p|||||150|Apfel;Boskoop;Kochapfel
+birne|Birnen|stk|1|lose|55|o|p||||F7|170|Birne;Kochbirne
+banane|Bananen|stk|1|lose|30|o|p||||F5|120|Banane
+orange|Orangen|stk|1|lose|60|o|p|||||200|Orange;Blutorange;Orangenabrieb;Orangenschale
+mandarine|Mandarinen|stk|10|Netz|199|o|p||||F8|70|Mandarine;Clementine
+ananas|Ananas|stk|1|Stück|199|o|p||||F5|900|Ananas
+mango|Mangos|stk|1|Stück|129|o|p||||F5|300|Mango
+erdbeeren|Erdbeeren|g|500|Schale|299|o|p||||F2|15|Erdbeere
+himbeeren|Himbeeren|g|125|Schale|219|o|p||||F2||Himbeere
+heidelbeeren|Heidelbeeren|g|300|Schale|299|o|p||||F5||Heidelbeere;Blaubeere
+brombeeren|Brombeeren|g|125|Schale|219|o|p||||F2||Brombeere
+johannisbeeren|Johannisbeeren|g|250|Schale|249|o|p||||F3||Johannisbeere
+kirschen|Kirschen|g|500|Beutel|349|o|p||||F4||Süßkirsche;Kirsche
+sauerkirschen|Sauerkirschen, Glas|g|350|Glas|179|v|p||||A||Sauerkirsche;Schattenmorelle
+pflaumen|Pflaumen|g|500|Schale|249|o|p||||F5|40|Pflaume;Zwetschge
+aprikosen|Aprikosen|g|500|Schale|299|o|p||||F4|45|Aprikose;Marille
+pfirsich|Pfirsiche|stk|4|Schale|229|o|p||||F4|130|Pfirsich;Nektarine
+feigen|Feigen|stk|1|Stück|59|o|p||||F3|50|Feige
+rhabarber|Rhabarber|g|500|Bund|249|o|p||||F4||Rhabarber
+weintrauben|Weintrauben|g|500|Schale|249|o|p||||F6||Weintraube;Traube
+granatapfel|Granatäpfel|stk|1|Stück|149|o|p|||||300|Granatapfel
+maronen|Maronen, vorgegart|g|200|Packung|249|o|p|||||15|Marone;Esskastanie
+gemuesezwiebel|Gemüsezwiebeln|stk|1|lose|59|o|p||||F10|300|Gemüsezwiebel
+brot|Mischbrot|g|500|Laib|169|b|p|gl|mi,so,sa,ei|||45|Brot;Bauernbrot;Graubrot;Vollkornbrot;Schwarzbrot;Roggenbrot
+broetchen|Brötchen|stk|1|Stück|30|b|p|gl|mi,so,sa||F2|50|Brötchen;Semmel;Hamburger Buns
+toastbrot|Toastbrot|stk|20|Packung|119|b|p|gl|mi,so||F6|25|Toastbrot;Toast
+weissbrot|Weißbrot|g|500|Laib|169|b|p|gl|mi,so||F3|40|Weißbrot;Croûtons;Croûton
+baguette|Baguettes|stk|1|Stück|99|b|p|gl|mi||F1|250|Baguette;Ciabatta
+knoedelbrot|Knödelbrot|g|250|Beutel|149|b|p|gl|mi||||Knödelbrot;Semmelwürfel
+creme_fraiche|Crème fraîche|g|200|Becher|99|k|v|mi|||F7||Crème fraîche;Crème double;Creme fraiche
+sauerrahm|Saure Sahne|g|200|Becher|69|k|v|mi|||F7||Sauerrahm;Saure Sahne
+quark|Quark|g|500|Becher|149|k|v|mi|||F6||Quark;Topfen;Magerquark;Speisequark
+buttermilch|Buttermilch|ml|500|Becher|69|k|v|mi|||F7||Buttermilch
+ricotta|Ricotta|g|250|Becher|169|k|v|mi||kaese|F5||Ricotta
+mascarpone|Mascarpone|g|250|Becher|199|k|v|mi||kaese|F5||Mascarpone
+gouda|Gouda am Stück|g|400|Stück|379|k|v|mi||kaese|||Gouda;Edamer;Cheddar;Butterkäse;Käse
+bergkaese|Bergkäse|g|200|Stück|299|k|v|mi||kaese|||Bergkäse;Emmentaler;Appenzeller;Le Gruyère;Gruyère;Greyerzer;Raclettekäse;Comté
+camembert|Camembert|g|250|Packung|189|k|v|mi||kaese|F10|250|Camembert;Brie
+blauschimmelkaese|Blauschimmelkäse|g|150|Packung|199|k|v|mi||kaese|F10||Blauschimmelkäse;Roquefort;Gorgonzola
+ziegenkaese|Ziegenkäse|g|150|Packung|249|k|v|mi||kaese|F10||Ziegenkäse;Ziegenfrischkäse
+margarine|Margarine|g|500|Becher|169|k|v||mi,so||||Margarine
+filoteig|Filoteig|g|250|Packung|229|k|p|gl||||30|Filoteig;Strudelteig;Yufkateig
+rinderhals|Rindergulasch|g|500|Packung|799|f|m|||rind|F2||Rindfleisch;Rindergulasch;Oberschale;Tafelspitz;Rinderbrust;Rinderbraten;Suppenfleisch;Beinscheibe;Rinderschulter
+rindersteak|Rinderhüftsteak|g|400|Packung|1099|f|m|||rind|F2|200|Rinderfilet;Rumpsteak;Rindersteak;Entrecôte;Roastbeef
+rouladen|Rinderrouladen|g|600|Packung|1199|f|m|||rind|F2|150|Rinderroulade
+kalbfleisch|Kalbsschnitzel|g|400|Packung|1299|f|m|||rind|F2|150|Kalbfleisch;Kalbsschnitzel;Kalbsfilet;Kalbsschulter;Kalbsnuss
+schweineschnitzel|Schweineschnitzel|g|500|Packung|499|f|m|||schwein|F2|150|Schweineschnitzel;Schweinekotelett;Kotelett;Schweinerücken;Kasseler
+schweinefilet|Schweinefilet|g|500|Stück|699|f|m|||schwein|F2|500|Schweinefilet;Schweinelende
+schweinegulasch|Schweinegulasch|g|500|Packung|499|f|m|||schwein|F2||Schweinefleisch;Schweineschulter;Schweinenacken;Schweinegulasch;Schweinebraten
+schweinebauch|Schweinebauch|g|500|Packung|449|f|m|||schwein|F2||Schweinebauch;Bauchfleisch
+haehnchenschenkel|Hähnchenschenkel|g|1000|Packung|449|f|m|||gefluegel|F2|250|Hühnerschenkel;Hähnchenschenkel;Hühnerkeule;Hähnchenkeule
+haehnchen_ganz|Hähnchen, ganz|g|1200|Stück, etwa 1,2 kg|599|f|m|||gefluegel|F2|1200|Huhn;Hähnchen;Suppenhuhn;Poularde
+putenbrust|Putenschnitzel|g|400|Packung|499|f|m|||gefluegel|F2|130|Putenbrust;Putenschnitzel;Pute;Putenfleisch;Putenfilet
+entenbrust|Entenbrust|g|350|Packung|799|f|m|||gefluegel|F2|350|Entenbrust
+lammfleisch|Lammkeule|g|600|Packung|1299|f|m||||F2||Lammfleisch;Lammkeule;Lammschulter;Lamm;Hammelfleisch
+lammfilet|Lammfilet|g|300|Packung|1099|f|m||||F2||Lammfilet;Lammrücken
+speck|Bauchspeck, geräuchert|g|200|Stück|249|f|m||mi,so,se,sf,gl|schwein|F14||Speck;Bauchspeck;Räucherspeck;Schinkenspeck;Pancetta;Dörrfleisch
+bacon|Bacon in Scheiben|g|150|Packung|199|f|m||mi,so,se,sf|schwein|F10|15|Frühstücksspeck;Bacon
+kochschinken|Kochschinken|g|200|Packung|199|f|m||mi,so,se,sf,gl|schwein|F5|25|Kochschinken;Schinken;Gekochter Schinken
+rohschinken|Rohschinken|g|100|Packung|229|f|m||mi,so|schwein|F10|15|Parmaschinken;Serrano-Schinken;Rohschinken;Prosciutto;San-Daniele-Schinken;Räucherschinken;Jamón Serrano
+chorizo|Chorizo|g|200|Packung|279|f|m||mi,so,se,sf,gl|schwein,scharf|F14||Chorizo;Cabanossi
+salami|Salami|g|100|Packung|179|f|m||mi,so,se,sf,gl|schwein|F10|6|Salami
+mettwurst|Mettenden|g|400|Packung|349|f|m||mi,so,se,sf,gl|schwein|F10|90|Mettwurst;Brühwurst;Krakauer;Rauchwurst;Mettenden
+wiener|Wiener Würstchen|g|400|Packung|329|f|m||mi,so,se,sf,gl,ei|schwein|F7|50|Wiener Würstchen;Frankfurter Würstchen;Bockwurst
+fleischwurst|Fleischwurst|g|400|Ring|299|f|m||mi,so,se,sf,gl,ei|schwein|F7||Fleischwurst;Lyoner
+schmalz|Schweineschmalz|g|250|Packung|129|k|m|||schwein|||Schmalz;Schweineschmalz
+raeucherlachs|Räucherlachs|g|200|Packung|399|f|f|fi|sf|fisch|F7||Räucherlachs
+lachs_frisch|Lachsfilet, frisch|g|300|Packung|699|f|f|fi||fisch|F1|150|Lachs;Lachsfilet
+forelle|Forellen|g|600|Zweierpack|799|f|f|fi||fisch|F1|300|Forelle;Saibling
+kabeljau|Kabeljaufilet, tiefgekühlt|g|400|Packung|699|t|f|fi||fisch||150|Kabeljau;Fischfilet;Fisch;Dorsch;Seehecht;Schellfisch;Rotbarsch
+seelachs_wiki|Alaska-Seelachs, tiefgekühlt|g|800|Packung|599|t|f|fi||fisch||120|Köhler;Seelachs;Pangasius
+zander|Zanderfilet, tiefgekühlt|g|400|Packung|899|t|f|fi||fisch||150|Zander;Dorade;Wolfsbarsch;Scholle;Seeteufel;Heilbutt
+hering|Matjesfilets|g|200|Packung|279|f|f|fi|sf,mi|fisch|F5|50|Matjes;Hering
+krabben|Nordseekrabben|g|100|Packung|499|f|f|kr|su|fisch|F2||Nordseekrabbe;Krabbe
+muscheln|Miesmuscheln|g|1000|Netz|599|f|f|we|kr|fisch|F1||Miesmuschel
+anchovis|Sardellenfilets|g|50|Glas|179|v|f|fi||fisch||4|Anchovis;Sardelle;Sardellenfilet
+sardinen|Sardinen in Öl|g|90|Dose|149|v|f|fi||fisch|A||Sardine
+tintenfisch|Tintenfischringe, tiefgekühlt|g|400|Packung|599|t|f|we|fi,kr|fisch|||Tintenfisch;Kalmar;Calamares
+bohnen_frisch|Buschbohnen|g|500|Beutel|299|o|p|||huelsenfruechte|F4||Gartenbohne;Grüne Bohne;Buschbohne;Prinzessbohne;Bohne
+linsen|Tellerlinsen, getrocknet|g|500|Packung|179|v|p||gl|huelsenfruechte|||Linse;Linsen;Tellerlinse;Berglinse
+bohnen_trocken|Weiße Bohnen, getrocknet|g|500|Packung|199|v|p|||huelsenfruechte|||Limabohne;Ackerbohne;Weiße Bohne
+bandnudeln|Bandnudeln|g|500|Packung|129|v|v|gl|ei||||Bandnudeln;Tagliatelle;Fettuccine;Pappardelle;Bandnudel
+fusilli|Fusilli|g|500|Packung|99|v|p|gl|ei||||Fusilli;Farfalle;Nudel;Nudeln;Rigatoni;Makkaroni;Pasta;Conchiglie;Spirelli;Hörnchennudeln
+suppennudeln|Suppennudeln|g|250|Packung|89|v|v|gl|ei||||Suppennudel;Suppennudeln;Fadennudeln;Fadennudel
+cannelloni|Cannelloni|g|250|Packung|149|v|p|gl|ei|||12|Cannelloni
+glasnudeln|Glasnudeln|g|100|Packung|119|v|p|||||50|Glasnudel;Glasnudeln
+langkornreis|Langkornreis|g|1000|Packung|199|v|p|||reis|||Reis;Langkornreis
+milchreis|Milchreis|g|500|Packung|119|v|p|||reis|||Rundkornreis;Milchreis
+haferflocken|Haferflocken|g|500|Packung|79|v|p|gl|||||Haferflocken
+griess|Weichweizengrieß|g|500|Packung|89|v|p|gl|||||Grieß;Weizengrieß;Hartweizengrieß
+graupen|Perlgraupen|g|500|Packung|149|v|p|gl|||||Graupe;Graupen;Perlgraupe
+paniermehl|Paniermehl|g|400|Packung|89|v|p|gl|mi,so,sa||G||Paniermehl;Semmelbrösel
+dinkelmehl|Dinkelmehl|g|1000|Packung|149|v|p|gl|||G||Dinkelmehl;Dinkel;Vollkornmehl;Weizenvollkornmehl
+roggenmehl|Roggenmehl|g|1000|Packung|129|v|p|gl|||G||Roggenmehl
+buchweizenmehl|Buchweizenmehl|g|500|Packung|249|v|p||gl||||Buchweizenmehl
+tomaten_passiert|Passierte Tomaten|g|500|Packung|79|v|p|||||||Passierte Tomaten;Tomatensaft
+tomaten_getrocknet|Getrocknete Tomaten in Öl|g|180|Glas|229|v|p||su||A|8|Getrocknete Tomate
+kapern|Kapern|g|60|Glas|149|v|p||su||A||Kaper
+gewuerzgurken|Gewürzgurken|g|360|Glas|149|v|p|sf|su||A|40|Gewürzgurke;Cornichon;Salzgurke;Essiggurke
+perlzwiebeln|Perlzwiebeln|g|185|Glas|129|v|p||su,sf||A||Perlzwiebel
+bambus|Bambussprossen|g|175|Glas|149|v|p||||A||Bambussprosse
+kokosraspel|Kokosraspel|g|200|Beutel|149|v|p||su|kokos|||Kokosraspeln;Kokosflocken
+mandeln|Mandeln|g|200|Beutel|229|v|p|nu|er|||1|Mandel;Mandelblättchen
+haselnuesse|Haselnüsse|g|200|Beutel|249|v|p|nu|er||||Haselnuss
+walnuesse|Walnusskerne|g|200|Beutel|279|v|p|nu|er|||5|Walnuss;Nuss
+cashews|Cashewkerne|g|200|Beutel|299|v|p|nu|er||||Cashewkern;Cashewnuss
+pistazien|Pistazien|g|100|Beutel|299|v|p|nu|er||||Pistazie
+erdnuesse|Erdnüsse, ungesalzen|g|200|Beutel|149|v|p|er|nu||||Erdnuss
+pinienkerne|Pinienkerne|g|50|Beutel|299|v|p||nu,er||||Pinienkern
+sonnenblumenkerne|Sonnenblumenkerne|g|250|Beutel|129|v|p||nu,er,sa||||Sonnenblumenkern
+kuerbiskerne|Kürbiskerne|g|150|Beutel|229|v|p||nu,er,sa||||Kürbiskern
+sesam|Sesam|g|250|Beutel|179|v|p|sa|nu,er||G||Sesam;Sesamsamen
+mohn|Mohn|g|250|Beutel|229|v|p||nu,sa||||Mohn;Blaumohn
+rosinen|Rosinen|g|250|Beutel|149|v|p||su||||Rosine;Sultanine;Korinthe
+datteln|Datteln|g|200|Packung|199|v|p||su|||10|Dattel
+cranberrys|Cranberrys, getrocknet|g|150|Beutel|199|v|p||su||||Cranberry
+trockenpflaumen|Trockenpflaumen|g|250|Beutel|249|v|p||su|||9|Backpflaume;Trockenpflaume
+preiselbeeren|Preiselbeeren, Glas|g|400|Glas|299|v|p|||||||Preiselbeere
+schokolade|Zartbitterschokolade|g|100|Tafel|129|v|v||mi,so,nu,er||||Schokolade;Blockschokolade;Zartbitterschokolade
+kuvertuere|Kuvertüre|g|200|Packung|279|v|v|so|mi,nu,er||||Kuvertüre
+kakao|Backkakao|g|125|Packung|199|v|p||mi,nu||G||Kakao;Kakaopulver
+puddingpulver|Vanillepudding-Pulver|stk|5|Packung|99|v|p||mi,gl||G|37|Puddingpulver;Vanillepuddingpulver
+vanillezucker|Vanillezucker|g|80|Packung|79|g|p||||G|8|Vanillezucker;Vanille;Vanilleschote
+backpulver|Backpulver|g|90|Packung|69|g|p||gl||G|16|Backpulver
+natron|Natron|g|50|Packung|59|g|p||||G||Natron
+hefe|Trockenhefe|g|21|Packung|79|g|p||||G|7|Hefe;Trockenhefe;Frischhefe;Germ;Trockengerm
+puderzucker|Puderzucker|g|250|Packung|89|g|p||||G||Puderzucker
+brauner_zucker|Brauner Zucker|g|500|Packung|149|g|p||||G||Brauner Zucker;Rohrzucker;Palmzucker
+ahornsirup|Ahornsirup|ml|250|Flasche|449|g|p||||G||Ahornsirup
+gelatine|Gelatine, Blatt|stk|12|Packung|129|v|m|||schwein||2|Gelatine
+marmelade|Aprikosenkonfitüre|g|450|Glas|199|v|p|||||||Aprikosenmarmelade;Marmelade;Konfitüre
+ketchup|Tomatenketchup|ml|500|Flasche|199|g|p||se||G||Ketchup;Tomatenketchup
+mayonnaise|Mayonnaise|ml|250|Glas|149|g|v|ei,sf|mi||||Mayonnaise
+sojasauce_dunkel|Ketjap Manis|ml|250|Flasche|249|v|p|so,gl||||||Ketjap Manis;Teriyaki-Sauce;Kecap Manis
+fischsauce|Fischsauce|ml|200|Flasche|249|v|f|fi|kr,we|fisch|||Fischsauce;Garum;Schnelles Garum
+austernsauce|Austernsauce|ml|150|Flasche|249|v|f|we,so,gl|fi|fisch|||Austernsauce
+worcester|Worcestersauce|ml|140|Flasche|229|g|f|fi|gl,so,se|fisch|G||Worcestersauce
+tabasco|Tabasco|ml|60|Flasche|299|g|p|||scharf|G||Tabasco;Chilisauce;Sambal Oelek
+sesamoel|Sesamöl|ml|250|Flasche|349|g|p|sa|||G||Sesamöl
+erdnussoel|Erdnussöl|ml|500|Flasche|399|g|p|er|||G||Erdnussöl
+walnussoel|Walnussöl|ml|250|Flasche|399|g|p|nu|||G||Walnussöl
+butterschmalz|Butterschmalz|g|250|Becher|299|k|v|mi|||G||Butterschmalz;Ghee;Butterfett
+kokosfett|Kokosfett|g|250|Packung|179|g|p|||kokos|G||Kokosfett;Kokosöl
+balsamico|Balsamico-Essig|ml|500|Flasche|199|g|p|su|||G||Balsamico;Balsamicoessig
+rotweinessig|Rotweinessig|ml|500|Flasche|129|g|p|su|||G||Rotweinessig;Sherryessig;Himbeeressig
+apfelessig|Apfelessig|ml|750|Flasche|129|g|p||su||G||Apfelessig;Obstessig
+reisessig|Reisessig|ml|150|Flasche|199|g|p||gl||G||Reisessig
+fleischbruehe|Fleischbrühe, Pulver|g|120|Glas|249|g|m|se|gl,mi,ei,so,sf|rind|G|10|Brühwürfel;Brühe;Fleischbrühe;Rinderbrühe;Hühnerbrühe
+fond|Fond, Glas|ml|400|Glas|299|v|m|se|gl,mi,ei,so,sf,fi|rind|||Fond;Rinderfond;Kalbsfond;Geflügelfond;Wildfond;Brauner Kalbsfond;Heller Kalbsfond;Hühnerfond;Heller Hühnerfond;Lammfond;Fleischfond
+weisswein|Weißwein, trocken|ml|750|Flasche|349|v|p|su|mi,ei|alkohol|||Weißwein;Riesling;Sekt;Prosecco;Champagner
+rotwein|Rotwein, trocken|ml|750|Flasche|349|v|p|su|mi,ei|alkohol|||Rotwein
+bier|Bier|ml|500|Flasche|89|v|p|gl|su|alkohol|||Bier
+sherry|Sherry|ml|750|Flasche|599|v|p|su|mi,ei|alkohol|||Sherry;Portwein;Marsala;Madeira;Wermut;Noilly Prat;Madeirawein
+rum|Rum|ml|350|Flasche|699|v|p||su|alkohol|||Rum;Inländer-Rum
+weinbrand|Weinbrand|ml|350|Flasche|699|v|p||su|alkohol|||Weinbrand;Cognac;Brandy;Calvados;Armagnac
+kirschwasser|Kirschwasser|ml|350|Flasche|899|v|p||su|alkohol|||Kirschwasser
+orangensaft|Orangensaft|ml|1000|Packung|199|v|p||||||||Orangensaft
+apfelsaft|Apfelsaft|ml|1000|Packung|149|v|p||||||||Apfelsaft
+zimt|Zimt|g|40|Dose|99|g|p||||G|4|Zimt;Zimtstange
+lorbeer|Lorbeerblätter|stk|15|Packung|89|g|p||||G|1|Lorbeer;Indonesisches Lorbeerblatt;Lorbeerblatt;Lorbeerblätter
+majoran|Majoran, getrocknet|g|15|Dose|89|g|p||||G||Majoran
+kuemmel|Kümmel|g|50|Dose|89|g|p||||G||Kümmel
+nelken|Gewürznelken|stk|60|Dose|129|g|p||||G|1|Gewürznelke;Nelke;Nelken;Nelkenpulver
+piment|Piment|g|35|Dose|129|g|p||||G||Piment
+wacholder|Wacholderbeeren|stk|60|Dose|129|g|p||||G|1|Wacholder
+cayenne|Cayennepfeffer|g|35|Dose|119|g|p|||scharf|G||Cayennepfeffer
+kardamom|Kardamom|g|30|Dose|249|g|p||||G|1|Kardamom
+koriandersaat|Koriander, gemahlen|g|35|Dose|119|g|p||||G||Koriandersamen
+safran|Safran|g|0.1|Döschen|299|g|p||||G||Safran
+anis|Anis, gemahlen|g|35|Dose|129|g|p||||G||Anis;Sternanis
+fenchelsamen|Fenchelsamen|g|40|Dose|129|g|p||||G||Fenchelsamen
+senfkoerner|Senfkörner|g|60|Dose|99|g|p|sf|||G||Senfkörner;Senfpulver
+bohnenkraut|Bohnenkraut|g|15|Dose|89|g|p||||G||Sommer-Bohnenkraut;Bohnenkraut
+kraeuter_provence|Kräuter der Provence|g|20|Dose|99|g|p||||G||Kräuter der Provence;Italienische Kräuter
+lebkuchengewuerz|Lebkuchengewürz|g|15|Packung|89|g|p||se,sf||G||Lebkuchengewürz
+ras_el_hanout|Ras el-Hanout|g|40|Dose|199|g|p||se,sf||G||Ras el-Hanout
+currypaste|Currypaste, rot|g|110|Glas|199|v|f|kr|fi,so|scharf,fisch|||Currypaste
+fischfond|Fischfond, Glas|ml|400|Glas|349|v|f|fi,se|kr,we,su,mi|fisch|||Fischfond;Edlen Fischfond;Fischbrühe
+steinpilze|Steinpilze, getrocknet|g|20|Beutel|299|v|p||||||Steinpilz
+trasi|Garnelenpaste (Trasi)|g|100|Packung|249|v|f|kr|fi,we|fisch|||Trasi
+kuerbiskernoel|Kürbiskernöl|ml|250|Flasche|599|g|p||nu||G||Kürbiskernöl
+reiswein|Reiswein|ml|150|Flasche|249|v|p||gl,su|alkohol|||Reiswein;Mirin;Sake
+tamarinde|Tamarindenpaste|g|200|Glas|249|v|p||||||Tamarinde
+saucenbinder|Soßenbinder|g|250|Packung|149|g|p||gl,mi||G||Saucenbinder
+sambal|Sambal Oelek|g|200|Glas|149|g|p||su|scharf|G||Sambal;Sambal Ulek
+zitronenmelisse|Zitronenmelisse|stk|1|Bund|149|o|p||||F4|30|Zitronenmelisse
+kaninchen|Kaninchen|g|1200|Packung|1299|f|m||||F2|1200|Kaninchen
+ente_ganz|Ente, ganz|g|2000|Stück, etwa 2 kg|1299|f|m|||gefluegel|F2|2000|Ente
+gans|Gans|g|4000|Stück, etwa 4 kg|3999|f|m|||gefluegel|F2|4000|Gans
+leber|Rinderleber|g|400|Packung|399|f|m|||rind|F1|150|Leber;Rinderleber;Kalbsleber
+schweineleber|Schweineleber|g|400|Packung|249|f|m|||schwein|F1|150|Schweineleber
+schaelrippe|Schälrippchen|g|1000|Packung|799|f|m|||schwein|F2||Schälrippe
+haxe|Schweinshaxe|g|1000|Stück, etwa 1 kg|599|f|m|||schwein|F2|1000|Schweinehachse;Eisbein
+lammhack|Lammhackfleisch|g|400|Packung|699|f|m|||hack|F1||Lammhackfleisch
+wild|Rehgulasch, tiefgekühlt|g|500|Packung|1199|t|m||||||Rehfleisch;Hirschfleisch;Wildschwein
+blutwurst|Blutwurst|g|300|Packung|249|f|m||mi,so,se,sf,gl|schwein|F7|100|Blutwurst
+tortellini|Tortellini, gefüllt|g|250|Packung|179|k|m|gl|ei,mi,so,se,sf,nu|schwein|F10||Tortellini
+hirse|Hirse|g|500|Packung|199|v|p||gl||||Hirse
+reismehl|Reismehl|g|500|Packung|249|v|p||gl||||Reismehl
+muscheln_tk|Meeresfrüchte, tiefgekühlt|g|400|Packung|599|t|f|we,kr|fi,su|fisch|||Meeresfrucht;Meeresfrüchte;Venusmuschel
+jakobsmuscheln|Jakobsmuscheln, tiefgekühlt|g|200|Packung|999|t|f|we|kr,fi|fisch||30|Jakobsmuschel
+kaffirblatt|Kaffirlimettenblätter|stk|10|Packung|199|o|p||||F10|1|Kaffirlimette;Kaffirlimettenblätter
+bockshornklee|Bockshornklee, gemahlen|g|40|Dose|179|g|p||||G||Bockshornklee
+loewenzahn|Löwenzahnsalat|g|150|Bund|199|o|p||||F2||Löwenzahn
+schwarzwurzel|Schwarzwurzeln|g|500|Beutel|249|o|p||||F8|80|Schwarzwurzel
+topinambur|Topinambur|g|500|Beutel|299|o|p||||F8|50|Topinambur
+marzipan|Marzipanrohmasse|g|200|Packung|199|v|p|nu|ei,so,er||||Marzipan
+orangeat|Orangeat|g|100|Packung|99|v|p||su||||Orangeat;Zitronat
+kaffee|Kaffee|g|500|Packung|699|v|p|||||||Kaffee;Espresso
+loeffelbiskuit|Löffelbiskuits|g|200|Packung|149|v|v|gl,ei|mi,so,nu||||Löffelbiskuit
+nougat|Nussnougat|g|200|Packung|249|v|v|nu|mi,so,er||||Nougat
+eierlikoer|Eierlikör|ml|700|Flasche|699|v|v|ei|mi,su|alkohol|||Eierlikör
+orangenlikoer|Orangenlikör|ml|350|Flasche|799|v|p||su|alkohol|||Orangenlikör
+ruebensirup|Zuckerrübensirup|g|450|Becher|199|v|p|||||||Zuckerrübensirup
+sahnesteif|Sahnesteif|g|40|Packung|59|g|p||mi||G|8|Sahnesteif
+kondensmilch|Kondensmilch|g|340|Dose|119|v|v|mi|||||Kondensmilch
+zwieback|Zwieback|g|225|Packung|99|b|v|gl|mi,ei,so|||10|Zwieback
+kiwi|Kiwis|stk|1|Stück|35|o|p||||F7|75|Kiwi
+stachelbeeren|Stachelbeeren|g|250|Schale|299|o|p||||F4||Stachelbeere
+tahin|Tahin|g|300|Glas|399|v|p|sa|nu,er||||Tahin;Tahina;Sesammus;Tahini
+quinoa|Quinoa|g|400|Packung|299|v|p|||||170|Quinoa
+kritharaki|Kritharaki|g|500|Packung|149|v|v|gl|ei||||Kritharaki;Orzo
+gruenkern|Grünkern|g|500|Packung|249|v|p|gl|||||Grünkern;Grünkernschrot
+romanesco|Romanesco|g|800|Stück|249|o|p|||kohl|F4|800|Romanesco
+sauerampfer|Sauerampfer|stk|1|Bund|149|o|p||||F2|40|Sauerampfer
+harissa|Harissa|g|70|Tube|149|v|p||su|scharf|||Harissa
+miso|Misopaste|g|300|Packung|399|v|p|so|gl||||Misopaste;Miso
+schwarzkuemmel|Schwarzkümmel|g|40|Beutel|199|g|p||sa,nu||G||Schwarzkümmel
+sumach|Sumach|g|40|Beutel|249|g|p||||G||Sumach

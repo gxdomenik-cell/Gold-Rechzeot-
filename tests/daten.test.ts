@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import richtpreise from '../data/richtpreise.json';
 import { KATALOG } from '../src/data/katalog';
+import { JE_PAKET } from '../src/data/sammlung';
 import { ZUTATEN } from '../src/data/zutaten';
-import { PAKET_01 } from '../src/data/rezepte/paket-01';
-import { ernaehrungsform, passt } from '../src/domain/filter';
-import { ALLERGENE, type Ernaehrung } from '../src/domain/typen';
-import { PROFIL } from './hilfe';
+import { allergeneImRezept, ausschluesse, ernaehrungsform, passt } from '../src/domain/filter';
+import { ALLERGENE, ARTEN, type Allergen, type Ernaehrung } from '../src/domain/typen';
+import { lies, PROFIL, SAMMLUNG, TESTKATALOG } from './hilfe';
 
 const rezepte = [...KATALOG.rezepte.values()];
+const planbar = rezepte.filter((r) => r.planbar);
 
 describe('Zutaten', () => {
-  it('haben eindeutige IDs', () => expect(KATALOG.zutaten.size).toBe(ZUTATEN.length));
+  it('haben eindeutige IDs', () => expect(new Set(ZUTATEN.map((z) => z.id)).size).toBe(ZUTATEN.length));
   it('haben für jede Packung einen Richtpreis in ganzen Cent', () => {
     for (const z of ZUTATEN) {
       expect(z.packungen.length, z.id).toBeGreaterThan(0);
@@ -27,15 +28,15 @@ describe('Zutaten', () => {
     for (const z of ZUTATEN) expect(Object.keys(richtpreise.preise[z.id as keyof typeof richtpreise.preise]).map(Number).sort((a, b) => a - b)).toEqual(z.packungen.map((p) => p.menge).sort((a, b) => a - b));
   });
   it('werden alle in einem Rezept verwendet oder sind Grundvorrat', () => {
-    const benutzt = new Set(rezepte.flatMap((r) => r.zutaten.map((z) => z.id)));
+    const benutzt = new Set([...rezepte, ...TESTKATALOG.rezepte.values()].flatMap((r) => r.zutaten.map((z) => z.id)));
     expect(ZUTATEN.filter((z) => !z.grundvorrat && !benutzt.has(z.id)).map((z) => z.id)).toEqual([]);
   });
   it('nennen keinen Käse vegetarisch, der immer mit tierischem Lab entsteht', () => {
     for (const z of ZUTATEN) if (z.herkunft === 'vegetarisch') expect([z.name, ...z.synonyme].join(' ')).not.toMatch(/parmesan|parmigiano|grana|pecorino|gorgonzola/i);
   });
   it('mit heiklen Namen tragen die richtigen Allergene', () => {
-    const regeln: [RegExp, (typeof ALLERGENE)[number]][] = [
-      [/milch$|butter$|sahne|schmand|joghurt|käse|feta/i, 'milch'], [/spaghetti|penne|couscous|spätzle|schupfnudel|weizen|sojasauce/i, 'gluten'],
+    const regeln: [RegExp, Allergen][] = [
+      [/milch$|butter$|sahne(?!steif)|schmand|joghurt|käse|feta/i, 'milch'], [/spaghetti|penne|couscous|spätzle|schupfnudel|(?<!buch)weizen|sojasauce/i, 'gluten'],
       [/^eier|spätzle|schupfnudel/i, 'eier'], [/tofu|soja/i, 'soja'], [/lachs|thunfisch/i, 'fisch'], [/erdnuss/i, 'erdnuesse'],
       [/senf/i, 'senf'], [/brühe/i, 'sellerie'],
     ];
@@ -44,50 +45,111 @@ describe('Zutaten', () => {
         expect(z.allergene).not.toContain('milch');
         continue;
       }
+      if (/^glutenfrei/i.test(z.name)) {
+        expect([...z.allergene, ...(z.allergeneUnklar ?? [])], z.name).not.toContain('gluten');
+        continue;
+      }
       for (const [muster, allergen] of regeln) if (muster.test(z.name)) expect(z.allergene, z.name).toContain(allergen);
     }
   });
 });
 
-describe('Rezepte', () => {
-  it('sind mindestens 20 mit eindeutigen IDs und Titeln', () => {
-    expect(PAKET_01.length).toBeGreaterThanOrEqual(20);
-    expect(new Set(PAKET_01.map((r) => r.id)).size).toBe(PAKET_01.length);
-    expect(new Set(PAKET_01.map((r) => r.titel)).size).toBe(PAKET_01.length);
+describe('Rezeptsammlung', () => {
+  const pakete = Array.from({ length: Math.ceil(rezepte.length / JE_PAKET) }, (_, i) => lies<Record<string, [string[], string[], string[]]>>(`${i}.json`));
+
+  it('hat mehr als 10.000 Rezepte mit eindeutigen IDs aus zwei Quellen', () => {
+    expect(SAMMLUNG.rezepte.length).toBeGreaterThan(10_000);
+    expect(rezepte.length).toBe(SAMMLUNG.rezepte.length);
+    expect(Object.keys(SAMMLUNG.quellen)).toEqual(['kw', 'wb']);
   });
-  it.each(rezepte.map((r) => [r.id, r] as const))('%s ist vollständig', (_, r) => {
-    for (const z of r.zutaten) {
-      expect(KATALOG.zutaten.has(z.id), z.id).toBe(true);
-      expect(z.menge).toBeGreaterThan(0);
-    }
-    expect(new Set(r.zutaten.map((z) => z.id)).size).toBe(r.zutaten.length);
-    expect(r.zutaten.some((z) => z.id === r.hauptzutat)).toBe(true);
-    // Höchstens 10 Zutaten plus Grundvorrat.
-    expect(r.zutaten.filter((z) => !KATALOG.zutaten.get(z.id)!.grundvorrat).length).toBeLessThanOrEqual(10);
-    expect(r.schritte.length).toBeGreaterThanOrEqual(3);
-    expect(r.zeit.gesamt).toBeGreaterThanOrEqual(r.zeit.aktiv);
-    const laengster = Math.max(...r.schritte.map((x) => x.timerMin ?? 0));
-    expect(r.zeit.gesamt).toBeGreaterThanOrEqual(laengster);
-    // Reste laut BfR innerhalb von 2 bis 3 Tagen verbrauchen.
-    expect(r.haltbarTage).toBeLessThanOrEqual(3);
-  });
-  it('nennen bei Fleisch und Fisch, wann es gar ist', () => {
+  it('nennt bei jedem Rezept Quelle, Adresse und Lizenz', () => {
     for (const r of rezepte) {
-      const g = r.zutaten.flatMap((z) => KATALOG.zutaten.get(z.id)!.gruppen ?? []);
-      const text = r.schritte.map((s) => s.text).join(' ');
-      if (g.includes('gefluegel')) expect(text, r.id).toMatch(/nicht mehr rosa.*70 °C/);
-      if (g.includes('hack')) expect(text, r.id).toMatch(/nicht(s)? mehr rosa/);
-      if (r.zutaten.some((z) => z.id === 'lachsfilet_tk')) expect(text).toMatch(/70 °C/);
+      expect(r.quelle.url, r.titel).toMatch(/^https:\/\/(www\.kochwiki\.org\/wiki\/|de\.wikibooks\.org\/wiki\/Kochbuch\/)\S+$/);
+      expect(r.quelle.lizenz).toMatch(/^CC BY-SA [34]\.0$/);
     }
   });
-  it.each([['vegan', 7], ['vegetarisch', 12], ['pescetarisch', 14], ['alles', 20]] as [Ernaehrung, number][])('%s: mindestens %i Gerichte', (ernaehrung, n) => {
-    expect(rezepte.filter((r) => passt(r, { ...PROFIL, ernaehrung }, KATALOG)).length).toBeGreaterThanOrEqual(n);
+  it('ist vollständig: Titel, Art, bekannte Zutaten, Texte im richtigen Paket', () => {
+    for (const r of rezepte) {
+      const maengel: string[] = [];
+      if (!r.titel.trim()) maengel.push('Titel');
+      if (!ARTEN.includes(r.art)) maengel.push('Art');
+      if (!(r.portionen >= 1 && r.portionen <= 30)) maengel.push('Portionen');
+      if (r.zutaten.length === 0 || r.zutaten.some((z) => !KATALOG.zutaten.has(z.id) || !(z.menge >= 0))) maengel.push('Zutaten');
+      if (new Set(r.zutaten.map((z) => z.id)).size !== r.zutaten.length) maengel.push('Zutat doppelt');
+      if (!r.bild.akzente.concat(r.bild.grund).every((f) => /^#[0-9A-F]{6}$/.test(f))) maengel.push('Farben');
+      const d = pakete[r.paket]?.[r.id];
+      if (!d || d[0].length < 2 || d[1].length < 1) maengel.push('Texte');
+      expect(maengel, r.titel).toEqual([]);
+    }
   });
-  it('leiten die Ernährungsform aus den Zutaten ab', () => {
-    const form = (id: string) => ernaehrungsform(KATALOG.rezepte.get(id)!, KATALOG);
+  it('enthält keine Reste der Wiki-Schreibweise', () => {
+    const treffer = pakete.flatMap((p) => Object.entries(p).flatMap(([id, d]) => d.flat().filter((t) => /\[\[|\]\]|\{\{|\}\}|<\/?[a-z]+>|'''|&[a-z]+;/.test(t)).map((t) => `${id}: ${t.slice(0, 80)}`)));
+    expect(treffer.slice(0, 10)).toEqual([]);
+  });
+  it('hat die Ofentemperaturen aus dem Original', () => {
+    const texte = pakete.flatMap((p) => Object.values(p).flatMap((d) => d[1]));
+    expect(texte.filter((t) => t.includes('°C')).length).toBeGreaterThan(3_000);
+    const luecke = texte.filter((t) => /(Ofen|ofen|rohr|ohr|hitze|mluft|chiene) (auf|bei|mit) (vorheizen|vorgeheizt|backen|überbacken|garen|braten|schalten|zurück|etwa \d+ Min|ca\. \d+ Min)/.test(t));
+    // Ein einziges Rezept nennt schon im Original keine.
+    expect(luecke.map((t) => t.slice(0, 120))).toHaveLength(1);
+  });
+  it('plant nur Abendessen mit geprüften Zutaten, Zeit und üblichen Portionen', () => {
+    expect(planbar.length).toBeGreaterThan(500);
+    for (const r of planbar) {
+      expect(['haupt', 'suppe'], r.titel).toContain(r.art);
+      expect(r.zutaten.some((z) => z.id.startsWith('?')), r.titel).toBe(false);
+      expect(r.minuten, r.titel).toBeGreaterThanOrEqual(5);
+      expect(r.minuten, r.titel).toBeLessThanOrEqual(150);
+      expect(r.portionen, r.titel).toBeLessThanOrEqual(8);
+    }
+  });
+  it.each([['vegan', 20], ['vegetarisch', 130], ['pescetarisch', 200], ['alles', 500]] as [Ernaehrung, number][])('%s: mindestens %i Abendessen', (ernaehrung, n) => {
+    expect(planbar.filter((r) => passt(r, { ...PROFIL, ernaehrung }, KATALOG)).length).toBeGreaterThanOrEqual(n);
+  });
+
+  // Unabhängig vom Umwandler: einfache Wörter in den fertigen Zutatenzeilen müssen zum Allergen führen.
+  const woerter: [RegExp, Allergen][] = [
+    [/(^|\s)(butter|milch|sahne|schlagsahne|crème fraîche|schmand|quark|joghurt|parmesan|mozzarella|gouda|emmentaler|frischkäse|schafskäse)(?=\s|,|$)/i, 'milch'],
+    [/(^|\s)(ei|eier|eigelb|eiweiß|eidotter)(?=\s|,|$)/i, 'eier'], [/(^|\s)(mehl|weizenmehl|spaghetti|nudeln|bandnudeln|semmelbrösel|brötchen|toastbrot)(?=\s|,|$)/i, 'gluten'],
+    [/(^|\s)(mandeln|walnüsse|haselnüsse|cashewkerne|pistazien|pinienkerne)(?=\s|,|$)/i, 'schalenfruechte'], [/erdnüsse|erdnussbutter/i, 'erdnuesse'], [/lachs(?!schinken)|thunfisch|kabeljau|sardellen/i, 'fisch'],
+    [/garnelen|shrimps/i, 'krebstiere'], [/(^|\s)muscheln|miesmuscheln/i, 'weichtiere'], [/sojasauce|(^|\s)tofu/i, 'soja'], [/sesam/i, 'sesam'], [/sellerie/i, 'sellerie'], [/(^|\s)senf(?=\s|,|$)/i, 'senf'],
+  ];
+  it('übersieht in den Zutatenzeilen kein Allergen', () => {
+    const fehlt: string[] = [];
+    let geprueft = 0;
+    for (const r of rezepte) {
+      const zeilen = pakete[r.paket]![r.id]![0].filter((z) => !/ohne |glutenfrei|pinienkerne|vegan|kein /i.test(z)).join(' | ');
+      const gesperrt = new Set(ALLERGENE.filter((a) => !passt(r, { ernaehrung: 'alles', allergien: [a], abgelehnt: [], geraete: ['herd', 'ofen'] }, KATALOG)));
+      for (const [muster, allergen] of woerter) {
+        if (!muster.test(zeilen)) continue;
+        geprueft++;
+        if (!gesperrt.has(allergen)) fehlt.push(`${r.titel}: ${allergen} (${muster.exec(zeilen)![0].trim()})`);
+      }
+    }
+    expect(geprueft).toBeGreaterThan(10_000);
+    expect(fehlt).toEqual([]);
+  });
+  it('sperrt ungeprüfte Zutaten bei jeder Allergie und Ernährungsweise', () => {
+    const offen = rezepte.filter((r) => r.zutaten.some((z) => z.id.startsWith('?')));
+    expect(offen.length).toBeGreaterThan(1_000);
+    for (const r of offen.slice(0, 500)) {
+      for (const a of ALLERGENE) expect(passt(r, { ...PROFIL, allergien: [a] }, KATALOG), r.titel).toBe(false);
+      expect(passt(r, { ...PROFIL, ernaehrung: 'pescetarisch' }, KATALOG), r.titel).toBe(false);
+    }
+  });
+});
+
+describe('Ernährungsform', () => {
+  it('folgt aus den Zutaten', () => {
+    const form = (id: string) => ernaehrungsform(TESTKATALOG.rezepte.get(id)!, TESTKATALOG);
     expect(form('rote-linsen-kokos-suppe')).toBe('vegan');
     expect(form('kaesespaetzle-roestzwiebeln')).toBe('vegetarisch');
     expect(form('thunfisch-tomaten-penne')).toBe('fisch');
     expect(form('schupfnudel-sauerkraut-pfanne')).toBe('fleisch');
+  });
+  it('zählt auch Zutaten mit Menge 0 für Allergien, kauft sie aber nicht', () => {
+    const r = { ...TESTKATALOG.rezepte.get('rote-linsen-kokos-suppe')!, zutaten: [{ id: 'butter', menge: 0 }] };
+    expect(allergeneImRezept(r, KATALOG).map((a) => a.allergen)).toEqual(['milch']);
+    expect(ausschluesse(r, { ...PROFIL, allergien: ['milch'] }, KATALOG)).toHaveLength(1);
   });
 });

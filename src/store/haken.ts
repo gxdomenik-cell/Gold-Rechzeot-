@@ -33,6 +33,7 @@ export function useWeg(): string[] {
   });
 }
 export const gehe = (weg: string) => { location.hash = `/${weg}`; };
+export const zurueck = () => { if (history.length > 1) history.back(); else gehe('woche'); };
 
 /** Woche, mit der die App startet: die laufende, oder die nächste, wenn kein Kochtag mehr übrig ist. */
 export function startwoche(profil: Pick<Profil, 'ersterTag' | 'kochtage'>, tag: Tag): Tag {

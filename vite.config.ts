@@ -16,12 +16,17 @@ export default defineConfig({
     },
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['icon.svg', 'icon-180.png', 'schriften-lizenz.txt'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true, navigateFallbackDenylist: [/\.txt$/] },
+      includeAssets: ['icon.svg', 'icon-180.png', 'schriften-lizenz.txt', 'rezepte-lizenz.txt'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'rezepte/index.json'], maximumFileSizeToCacheInBytes: 4_000_000,
+        cleanupOutdatedCaches: true, clientsClaim: true, navigateFallbackDenylist: [/\.txt$/],
+        // Rezepttexte: einmal geöffnet oder eingeplant, danach auch ohne Internet da. Die Adresse enthält die Fassung.
+        runtimeCaching: [{ urlPattern: /\/rezepte\/\d+\.json\?v=/, handler: 'CacheFirst', options: { cacheName: 'rezepte', expiration: { maxEntries: 150 } } }],
+      },
       manifest: {
         id: APP.datenbank, name: APP.name, short_name: APP.kurzname, description: APP.beschreibung, lang: 'de',
         start_url: '.', scope: '.', display: 'standalone', orientation: 'portrait',
-        background_color: '#F7F5EF', theme_color: '#F7F5EF', categories: ['food', 'lifestyle'],
+        background_color: '#F6F6F1', theme_color: '#F6F6F1', categories: ['food', 'lifestyle'],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

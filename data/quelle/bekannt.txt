@@ -1,0 +1,126 @@
+# Zutaten, die es im Katalog schon gab: id|Gramm je Stück|Namen im Koch-Wiki
+zwiebel|100|Zwiebel
+rote_zwiebel|90|Rote Zwiebel
+knoblauch|4|Knoblauch
+ingwer|50|Ingwer
+karotte|80|Karotte;Möhre;Gelbe Rübe
+kartoffeln|100|Kartoffel;Pellkartoffel
+paprika|180|Paprika;Gemüsepaprika
+zucchini|250|Zucchini;Zucchino
+brokkoli|500|Brokkoli;Broccoli
+blumenkohl|800|Blumenkohl
+spitzkohl|800|Spitzkohl
+kohlrabi|300|Kohlrabi
+aubergine|300|Aubergine
+champignons|15|Champignon;Pilz;Pilze
+kuerbis|1000|Kürbis;Hokkaidokürbis;Hokkaido-Kürbis
+suesskartoffel|250|Süßkartoffel
+fenchel|300|Fenchel
+rote_bete|120|Rote Bete;Rote Rübe
+tomaten|90|Tomate
+kirschtomaten|15|Kirschtomate
+lauch|200|Lauch;Porree;Porreestange;Lauchstange
+fruehlingszwiebel|20|Lauchzwiebel;Frühlingszwiebel
+salatgurke|400|Salatgurke;Gurke
+romanasalat|200|Römersalat;Romanasalat
+petersilie|40|Petersilie;Petersilienblätter
+schnittlauch|25|Schnittlauch
+basilikum|30|Basilikum;Thai-Basilikum;Basilikumblätter
+limette|70|Limette
+zitrone|100|Zitrone;Zitronensaft
+tortilla_weizen|60|Tortilla
+fladenbrot|400|Pide;Fladenbrot
+eier|60|Ei;Eier;Eigelb;Eiweiß;Eidotter;Dotter
+butter||Butter
+milch||Milch
+sahne||Sahne;Kochsahne;Schlagsahne;Schlagobers;Schlagrahm;Rahm;Süße Sahne
+schmand||Schmand
+frischkaese||Frischkäse;Kräuterfrischkäse
+naturjoghurt||Joghurt
+feta||Feta;Schafskäse
+halloumi||Halloumi
+mozzarella|125|Mozzarella;Büffelmozzarella
+hartkaese||Parmesan;Pecorino;Grana Padano;Manchego-Käse;Sbrinz;Hartkäse
+schmelzkaese||Schmelzkäse
+tofu||Tofu
+gnocchi||Gnocchi
+blaetterteig|275|Blätterteig
+haehnchenbrust|180|Hühnerbrust;Hähnchenbrust;Hühnerfleisch;Hähnchenbrustfilet
+hackfleisch||Hackfleisch
+rinderhack||Rinderhackfleisch
+schinkenwuerfel||Schinkenwürfel;Speckwürfel
+bratwurst|100|Bratwurst;Wurstbrät
+garnelen_tk|10|Garnele;Scampi;Shrimps
+erbsen_tk||Erbse
+rosenkohl_tk||Rosenkohl
+spaghetti||Spaghetti;Spaghettini;Linguine
+penne||Penne;Maccheroni
+mienudeln||Mie-Nudel;Mie-Nudeln
+reisnudeln||Reisnudel;Reisnudeln
+lasagneplatten|18|Lasagneplatte;Lasagne;Lasagneblätter
+basmatireis||Basmatireis;Basmati-Reis;Duftreis;Jasminreis
+risottoreis||Risottoreis;Arborio
+couscous||Couscous
+bulgur||Bulgur
+polenta||Polenta;Maisgrieß
+rote_linsen||Rote Linse
+kichererbsen||Kichererbse;Kichererbsen
+kidneybohnen||Kidneybohne
+mais|300|Mais;Zuckermais
+kokosmilch||Kokosmilch
+thunfisch||Thunfisch
+sauerkraut||Sauerkraut
+erdnussbutter||Erdnussbutter
+tomatenmark||Tomatenmark
+ajvar||Ajvar
+oliven|4|Olive
+salz||Salz;Meersalz;Fleur de Sel;Jodsalz
+pfeffer||Pfeffer;Szechuanpfeffer;Pfefferkörner;Rosa Pfefferkorn;Grüner Pfeffer
+rapsoel||Rapsöl;Sonnenblumenöl;Öl;Pflanzenöl;Maiskeimöl;Distelöl;Frittieröl;Pflanzenfett
+olivenoel||Olivenöl
+essig||Essig;Weißweinessig;Branntweinessig
+mehl||Weizenmehl;Mehl
+staerke||Stärkemehl;Kartoffelstärke;Speisestärke;Maisstärke;Maismehl
+honig||Honig
+gemuesebruehe||Gemüsebrühe;Gemüsefond
+sojasauce||Sojasauce;Sojasoße
+senf||Senf
+zucker||Zucker
+paprikapulver||Paprikapulver;Gewürzpaprika
+kreuzkuemmel||Kreuzkümmel;Kumin;Cumin
+currypulver||Currypulver;Curry
+kurkuma||Kurkuma
+garam_masala||Garam Masala
+oregano||Oregano
+thymian||Gewürzthymian;Thymian;Zitronenthymian;Thymianzweig;Thymianzweige
+rosmarin||Rosmarin
+chiliflocken||Chiliflocken;Piment d'Espelette;Chilipulver
+muskat||Muskat;Muskatnuss;Macis;Muskatblüte
+tomaten_gehackt||Dosentomate;Dosentomaten
+# Andere Namen für dieselbe Zutat
+spaghetti||Bavette;Bucatini
+fusilli||Maccheroncini;Orecchiette
+tortilla_weizen||Weizentortilla;Mexikanische Tortilla
+aubergine||Melanzani;Melanzane
+kartoffeln||Erdapfel;Erdäpfel
+pfifferlinge||Eierschwammerl
+fleischbruehe||Rindfleischbrühe;Rindsuppe;Rinderconsommé;Fleischsuppe
+paprika||Paprikaschote;Spitzpaprika
+meerrettich||Krenwurzel
+kreuzkuemmel||Kuminkörner
+frischkaese||Doppelrahmfrischkäse
+hackfleisch||Schweinehackfleisch;Schweinehack
+kaese_gerieben||Reibekäse;Pizzakäse
+chili||Peperoncino
+bohnen_frisch||Brechbohne
+rapsoel||Salatöl
+tomaten||Paradeiser
+dinkelmehl||Dinkelvollkornmehl
+salz||Rauchsalz
+limette||Lime Juice;Limettensaft
+schweinegulasch||Schweinekamm;Schweinehals
+rindersteak||Rinderhüfte
+kuerbis||Muskatkürbis;Butternut-Kürbis;Butternusskürbis
+garnelen_tk||King-Prawns
+speck||Guanciale
+seelachs_tk||Seelachsfilet

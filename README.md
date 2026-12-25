@@ -2,7 +2,7 @@
 
 Plant deine Abendessen für eine Woche, bleibt im Budget und schreibt die Einkaufsliste. Kostenlos, ohne Konto, ohne Werbung und ohne Tracking. „Löffelplan“ ist ein Arbeitstitel.
 
-**Stand: Phase 1.** 20 Rezepte, alle Preise sind geschätzt. Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+**Stand: Version 0.2.** 11.735 Rezepte aus dem Koch-Wiki und dem Wikibooks-Kochbuch, davon 771 geprüfte Abendessen für den automatischen Wochenplan. Alle Preise sind geschätzt. Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## App benutzen
 
@@ -12,14 +12,18 @@ Die Adresse lautet `https://gxdomenik-cell.github.io/NAME-DES-REPOS/`.
 
 **Auf Android installieren:** Adresse in Chrome öffnen, oben auf die drei Punkte tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.
 
-1. Beim ersten Start beantwortest du vier kurze Seiten: Haushalt und Budget, Kochtage, Essen und Allergien, Küche.
-2. Unter **Woche** steht dein Plan. „Festhalten“ schützt ein Gericht, „Neu planen“ ersetzt den Rest und lässt sich rückgängig machen. Unter „Ändern“ verschiebst du ein Gericht oder änderst die Personenzahl.
-3. Unter **Einkauf** hakst du ab. Das klappt auch ohne Internet. Fehlt dir Öl oder ein Gewürz, tippe unten auf „Fehlt“.
+1. Beim ersten Start beantwortest du fünf kurze Fragen auf einer Seite und tippst auf „Woche planen“.
+2. Unter **Woche** steht dein Plan. „Ändern“ zeigt fünf andere Gerichte mit Preisunterschied. Dort kannst du auch selbst suchen, verschieben, festhalten oder die Personenzahl ändern. „Neu planen“ ersetzt alles, was nicht festgehalten ist, und lässt sich rückgängig machen.
+3. Unter **Rezepte** durchsuchst du die ganze Sammlung. Mit dem Herz merkst du dir Favoriten, sie kommen öfter in den Plan.
+4. **Kochen** führt dich Schritt für Schritt mit großer Schrift und Timer durchs Rezept.
+5. Unter **Einkauf** hakst du ab. Das klappt auch ohne Internet. Fehlt dir Öl oder ein Gewürz, tippe unten auf „Fehlt“.
 
 ### Gut zu wissen
 
 - **Preise:** Alle Preise sind eigene Schätzungen und für jeden Markt gleich. An der Kasse kann es mehr oder weniger werden.
-- **Allergien:** Die App schließt Gerichte mit den gewählten Allergenen aus. Verbindlich ist immer die Packung. Spuren kennt die App nicht.
+- **Rezepte:** Sie stammen von Freiwilligen und sind nicht nachgekocht. Jedes Rezept nennt seine Quelle. Die Bilder sind gezeichnet und zeigen nicht das echte Gericht.
+- **Nur geprüfte Gerichte landen von allein im Plan.** Kennt die App eine Zutat nicht, steht das im Rezept. Du kannst es trotzdem selbst einplanen. Diese Zutat hat dann keinen Preis und fehlt auf der Einkaufsliste.
+- **Allergien:** Die App schließt Gerichte mit den gewählten Allergenen aus, ebenso alle Gerichte mit ungeprüften Zutaten. Verbindlich ist immer die Packung. Spuren kennt die App nicht.
 - **Daten:** Alles liegt nur auf deinem Gerät. Löschst du die Browserdaten, sind Plan und Liste weg. Safari auf dem iPhone kann Daten nach etwa einer Woche ohne Nutzung selbst löschen. Nutze die App dort vom Home-Bildschirm.
 
 ## Fehler melden
@@ -33,8 +37,8 @@ Am einfachsten geht es mit Claude Code: Projekt öffnen und auf Deutsch sagen, w
 | Was | Wo |
 |---|---|
 | Name der App | `src/config/app.ts` |
-| Rezepte | `src/data/rezepte/` |
-| Zutaten, Packungen, Allergene | `src/data/zutaten.ts` |
+| Rezepte | `public/rezepte/`, erzeugt mit `scripts/sammlung.mjs` |
+| Zutaten, Packungen, Allergene | `src/data/zutaten.ts`, neue in `data/quelle/zutaten.txt` und dann `scripts/zutaten.py` |
 | Geschätzte Preise in Cent | `data/richtpreise.json` |
 | Farben und Schriften | `src/styles/app.css` |
 | Planungslogik | `src/domain/planer.ts` |
@@ -43,9 +47,24 @@ Jede Änderung im Hauptzweig `main` wird automatisch geprüft und nur veröffent
 
 Für Leute mit Programmiererfahrung: Node 22, dann `npm ci`, `npm run dev`, `npm run check` und `npm run e2e`.
 
+<details>
+<summary>Rezepte neu erzeugen</summary>
+
+```
+mkdir -p daten/kochwiki daten/wikibooks
+python3 scripts/koch-wiki-laden.py daten/kochwiki          # etwa 10 Minuten, mit Pausen
+python3 scripts/wikibooks-lesen.py dewikibooks-latest-pages-articles.xml.bz2 daten/wikibooks/seiten.jsonl
+python3 scripts/zutaten.py                                 # nur nach Änderungen an data/quelle
+node scripts/sammlung.mjs daten
+npm run check
+```
+
+Die Wikibooks-Datei gibt es unter `dumps.wikimedia.org/dewikibooks/latest/`. Der Ordner `daten` gehört nicht ins Repo.
+</details>
+
 ## Mehr
 
 - [Bauplan](BAUPLAN.md), [Plan und Stand](docs/PLAN.md), [Entscheidungen](docs/ENTSCHEIDUNGEN.md)
 - [Kosten](docs/KOSTEN.md), [Preisquellen](docs/PREISQUELLEN.md), [Garen und Lagern](docs/KOCHSICHERHEIT.md)
 
-Rezepte, Texte, Logo und Bilder sind selbst erstellt. Die Schriften stehen unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).
+**Rezepte:** aus dem [Koch-Wiki](https://www.kochwiki.org) (CC BY-SA 3.0) und dem [Wikibooks-Kochbuch](https://de.wikibooks.org/wiki/Kochbuch) (CC BY-SA 4.0), gekürzt und umformatiert. Für die Dateien in `public/rezepte/` gelten diese Lizenzen weiter, siehe [Lizenzhinweis](public/rezepte-lizenz.txt). Logo, Bilder und alle anderen Texte sind selbst erstellt. Die Schriften stehen unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).

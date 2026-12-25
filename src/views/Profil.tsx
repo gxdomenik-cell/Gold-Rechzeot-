@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { APP } from '../config/app';
-import { PREISSTAND } from '../data/katalog';
+import { KATALOG, PREISSTAND } from '../data/katalog';
 import { datumVoll, WOCHENTAGE } from '../domain/datum';
 import { euro } from '../domain/format';
 import { ALLERGEN, ERNAEHRUNG, GERAET, MARKT, PRIORITAET } from '../domain/texte';
@@ -9,23 +9,23 @@ import { exportiere, loescheAlles, speichereProfil } from '../store/aktionen';
 import { gehe, useAktion } from '../store/haken';
 import { Blatt, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
 import { Symbol } from '../ui/Symbol';
-import { Passend, SCHRITTE } from './Einrichtung';
+import { Passend, BEREICHE } from './Einrichtung';
 
-const UEBERSICHT: Record<(typeof SCHRITTE)[number]['id'], (p: Profil) => string> = {
+const UEBERSICHT: Record<(typeof BEREICHE)[number]['id'], (p: Profil) => string> = {
   haushalt: (p) => `${p.personen === 1 ? '1 Person' : `${p.personen} Personen`}, ${euro(p.budgetCent)} pro Woche, ${MARKT[p.markt]}`,
   tage: (p) => WOCHENTAGE.filter((t) => p.kochtage.includes(t.nr)).map((t) => t.kurz).join(', '),
   essen: (p) => [ERNAEHRUNG[p.ernaehrung].titel, ...p.allergien.map((a) => `ohne ${ALLERGEN[a].replace(/ \(.*/, '')}`), ...(p.abgelehnt.length > 0 ? [`${p.abgelehnt.length} abgelehnt`] : [])].join(', '),
   kueche: (p) => [...p.geraete.map((g) => GERAET[g]), ...p.prioritaeten.map((x) => PRIORITAET[x].titel.toLocaleLowerCase('de'))].join(', ') || 'nichts gewählt',
 };
 
-export const istSchritt = (id: string | undefined) => SCHRITTE.some((s) => s.id === id);
+export const istBereich = (id: string | undefined) => BEREICHE.some((s) => s.id === id);
 
 export function ProfilBearbeiten({ profil, id }: { profil: Profil; id: string }) {
   const [entwurf, setEntwurf] = useState(profil);
   const { tu, fehler, laeuft } = useAktion();
-  const schritt = SCHRITTE.find((s) => s.id === id);
-  if (!schritt) return null;
-  const { Teil, titel } = schritt;
+  const bereich = BEREICHE.find((s) => s.id === id);
+  if (!bereich) return null;
+  const { Teil, titel } = bereich;
   return (
     <main className="mx-auto max-w-xl px-5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-56">
       <SymbolKnopf symbol="links" titel="Zurück ohne Speichern" onClick={() => gehe('profil')} className="-ml-3" />
@@ -57,8 +57,8 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
   return (
-    <main className="mx-auto max-w-xl px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-28">
-      <h1 className="text-[1.75rem] font-extrabold leading-tight">Profil</h1>
+    <main className="mx-auto max-w-xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-28">
+      <h1 className="text-[2rem] leading-none font-extrabold tracking-tight">Profil</h1>
       {gespeichert && (
         <div className="mt-3">
           <Hinweis role="status" titel="Gespeichert.">
@@ -67,8 +67,8 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
           </Hinweis>
         </div>
       )}
-      <ul className="mt-4 overflow-hidden rounded-2xl bg-blatt">
-        {SCHRITTE.map((s) => (
+      <ul className="mt-4 overflow-hidden rounded-3xl bg-blatt shadow-karte">
+        {BEREICHE.map((s) => (
           <li key={s.id} className="border-t border-linie first:border-t-0">
             <a href={`#/profil/${s.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-linie/40">
               <span className="min-w-0 flex-1">
@@ -92,8 +92,10 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
       <h2 className="mt-8 px-1 text-xl font-bold">Über {APP.name}</h2>
       <div className="mt-2 space-y-3 px-1">
         <p>Alle Preise sind eigene Schätzungen, Stand {datumVoll(PREISSTAND)}. Sie gelten für alle Märkte gleich und stammen nicht aus Prospekten oder Kassen.</p>
-        <p>Rezepte und Bilder sind selbst erstellt. Hinweise zu Garen und Lagern wurden bei BfR und BZfE nachgelesen.</p>
-        <p>Schriften: Bricolage Grotesque, Atkinson Hyperlegible Next und Spline Sans Mono unter der SIL Open Font License.</p>
+        <p>{KATALOG.rezepte.size.toLocaleString('de-DE')} Rezepte aus dem <a href="https://www.kochwiki.org" target="_blank" rel="noreferrer" className="underline underline-offset-2">Koch-Wiki</a> (CC BY-SA 3.0) und dem <a href="https://de.wikibooks.org/wiki/Kochbuch" target="_blank" rel="noreferrer" className="underline underline-offset-2">Wikibooks-Kochbuch</a> (CC BY-SA 4.0). Jedes Rezept nennt seine Quelle. Die Bilder sind gezeichnet und zeigen nicht das echte Gericht.</p>
+        <p>Hinweise zu Garen und Lagern wurden bei BfR und BZfE nachgelesen.</p>
+        <p>Schriften: Bricolage Grotesque und Atkinson Hyperlegible Next unter der SIL Open Font License.</p>
+        <a href="./rezepte-lizenz.txt" target="_blank" rel="noreferrer" className="mr-6 inline-flex min-h-11 items-center underline underline-offset-4">Lizenz der Rezepte</a>
         <a href="./schriften-lizenz.txt" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">Lizenztext der Schriften</a>
         <p className="text-grau">Version {APP.version}. Kein Konto, keine Werbung, kein Tracking.</p>
         <a href={`${APP.repo}/issues`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Fehler melden (öffnet GitHub)</a>

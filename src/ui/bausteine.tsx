@@ -2,14 +2,14 @@ import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } f
 import { Symbol, type Symbolname } from './Symbol';
 
 const ART = {
-  haupt: 'bg-tomate text-auf-tomate font-bold active:brightness-90',
-  zweit: 'border-2 border-tinte text-tinte font-bold active:bg-linie/50',
+  haupt: 'bg-kraut text-auf-kraut font-bold active:brightness-90',
+  zweit: 'bg-kraut-hell text-tinte font-bold active:brightness-95',
   leise: 'text-tinte underline underline-offset-4 decoration-rand active:bg-linie/50',
 } as const;
 
 export function Knopf({ art = 'haupt', symbol, children, className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { art?: keyof typeof ART; symbol?: Symbolname }) {
   return (
-    <button type="button" className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-center transition disabled:opacity-50 ${ART[art]} ${className}`} {...rest}>
+    <button type="button" className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center transition disabled:opacity-50 ${ART[art]} ${className}`} {...rest}>
       {symbol && <Symbol name={symbol} className="size-5" />}
       {children}
     </button>
@@ -27,13 +27,13 @@ export function Wahl({ an, onClick, titel, text, className = '' }: { an: boolean
   return (
     <button
       type="button" aria-pressed={an} onClick={onClick}
-      className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-left transition ${an ? 'border-kraut bg-kraut text-auf-kraut' : 'border-rand/60 bg-blatt text-tinte'} ${className}`}
+      className={`flex min-h-12 items-center gap-2 rounded-2xl border-2 px-3.5 py-2 text-left transition ${an ? 'border-kraut bg-kraut-hell text-tinte' : 'border-linie bg-blatt text-tinte'} ${className}`}
     >
       <span className="min-w-0">
         <span className="block font-semibold leading-tight">{titel}</span>
-        {text && <span className={`block text-[0.9375rem] leading-snug ${an ? '' : 'text-grau'}`}>{text}</span>}
+        {text && <span className="block text-[0.9375rem] leading-snug text-grau">{text}</span>}
       </span>
-      {an && <Symbol name="haken" className="ml-auto size-5" />}
+      {an && <Symbol name="haken" className="ml-auto size-5 text-kraut" />}
     </button>
   );
 }
@@ -43,12 +43,12 @@ export function Zaehler({ wert, min, max, schritt = 1, onChange, name, anzeige }
 }) {
   const setze = (n: number) => onChange(Math.min(max, Math.max(min, n)));
   return (
-    <div role="group" aria-label={name} className="flex items-center justify-between gap-2 rounded-2xl border-2 border-rand/60 bg-blatt p-1.5">
-      <button type="button" aria-label={`${name}: weniger`} disabled={wert <= min} onClick={() => setze(wert - schritt)} className="grid size-12 place-items-center rounded-xl bg-kraut-hell text-tinte transition active:brightness-90 disabled:opacity-40">
+    <div role="group" aria-label={name} className="flex items-center justify-between gap-2 rounded-full bg-blatt p-1.5 shadow-karte">
+      <button type="button" aria-label={`${name}: weniger`} disabled={wert <= min} onClick={() => setze(wert - schritt)} className="grid size-12 place-items-center rounded-full bg-kraut-hell text-tinte transition active:brightness-90 disabled:opacity-40">
         <Symbol name="minus" />
       </button>
       <output aria-live="polite" className="font-titel text-2xl font-bold tabular-nums">{anzeige}</output>
-      <button type="button" aria-label={`${name}: mehr`} disabled={wert >= max} onClick={() => setze(wert + schritt)} className="grid size-12 place-items-center rounded-xl bg-kraut-hell text-tinte transition active:brightness-90 disabled:opacity-40">
+      <button type="button" aria-label={`${name}: mehr`} disabled={wert >= max} onClick={() => setze(wert + schritt)} className="grid size-12 place-items-center rounded-full bg-kraut-hell text-tinte transition active:brightness-90 disabled:opacity-40">
         <Symbol name="plus" />
       </button>
     </div>
@@ -102,4 +102,19 @@ export const Zeile = ({ symbol, titel, text, onClick }: { symbol: Symbolname; ti
       {text && <span className="block text-[0.9375rem] leading-snug text-grau">{text}</span>}
     </span>
   </button>
+);
+
+/** Link, der wie ein Knopf aussieht. */
+export const Knopflink = ({ href, art = 'haupt', symbol, children, className = '' }: { href: string; art?: 'haupt' | 'zweit'; symbol?: Symbolname; children: ReactNode; className?: string }) => (
+  <a href={href} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center transition ${ART[art]} ${className}`}>
+    {symbol && <Symbol name={symbol} className="size-5" />}{children}
+  </a>
+);
+
+/** Kurze Rückmeldung mit Rückweg, unten über der Navigation. */
+export const Meldung = ({ text, knopf, onClick, disabled }: { text: string; knopf: string; onClick: () => void; disabled?: boolean }) => (
+  <div role="status" className="leiste neu fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-full bg-tinte py-1 pr-1 pl-5 text-papier shadow-lg">
+    <span className="font-semibold">{text}</span>
+    <button type="button" disabled={disabled} onClick={onClick} className="min-h-11 rounded-full px-4 font-bold underline underline-offset-4">{knopf}</button>
+  </div>
 );

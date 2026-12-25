@@ -1,5 +1,18 @@
-import { KATALOG } from '../src/data/katalog';
+import { readFileSync } from 'node:fs';
+import { fuelle, KATALOG } from '../src/data/katalog';
+import type { Sammlungsdatei } from '../src/data/sammlung';
+import { ZUTATEN } from '../src/data/zutaten';
 import { ALLERGENE, ERNAEHRUNGEN, GERAETE, PRIORITAETEN, type Katalog, type Profil, type Rezept, type Wochentag, type Zutat } from '../src/domain/typen';
+
+export const lies = <T>(datei: string) => JSON.parse(readFileSync(new URL(`../public/rezepte/${datei}`, import.meta.url), 'utf8')) as T;
+export const SAMMLUNG = lies<Sammlungsdatei>('index.json');
+fuelle(SAMMLUNG);
+
+const VORLAGE = { art: 'haupt', planbar: true, paket: 0, quelle: { name: '', url: '', lizenz: '' } } as const;
+type Testgericht = Omit<Rezept, keyof typeof VORLAGE>;
+const gerichte = JSON.parse(readFileSync(new URL('gerichte.json', import.meta.url), 'utf8')) as Testgericht[];
+/** Echte Zutaten, aber nur 20 feste Gerichte. So bleiben die Beispiele gleich, wenn sich die Sammlung ändert. */
+export const TESTKATALOG: Katalog = { ...KATALOG, rezepte: new Map(gerichte.map((r) => [r.id, { ...r, ...VORLAGE }])) };
 
 export const PROFIL: Profil = {
   personen: 2, budgetCent: 6000, markt: 'lidl', kochtage: [1, 2, 3, 4, 5], ersterTag: 1, ernaehrung: 'alles',
@@ -9,7 +22,7 @@ export const PROFIL: Profil = {
 const teil = <T>(l: readonly T[], p: number, rnd: () => number) => l.filter(() => rnd() < p);
 
 export function zufallsprofil(rnd: () => number): Profil {
-  const ids = [...KATALOG.zutaten.keys()];
+  const ids = ZUTATEN.map((z) => z.id);
   const gruppen = ['gruppe:schwein', 'gruppe:fisch', 'gruppe:scharf', 'gruppe:tofu', 'gruppe:gefluegel'];
   return {
     personen: 1 + Math.floor(rnd() * 6),
@@ -33,8 +46,7 @@ export function miniKatalog(zutaten: (Partial<Zutat> & { id: string; preise: Rec
       packungen: Object.keys(preise).map((m) => ({ menge: Number(m), art: 'Packung' })), ...z,
     } satisfies Zutat])),
     rezepte: new Map(rezepte.map((r) => [r.id, {
-      titel: r.id, kurz: '', portionen: 2, zeit: { aktiv: 10, gesamt: 20 }, geraete: ['herd'], hauptzutat: r.id, zutaten: [],
-      schritte: [], tags: [], haltbarTage: 2, einfrierbar: false, bild: { typ: 'pasta', grund: '#fff', akzente: [] }, ...r,
+      ...VORLAGE, titel: r.id, portionen: 2, minuten: 20, geraete: ['herd'], hauptzutat: r.id, zutaten: [], tags: [], bild: { typ: 'pasta', grund: '#fff', akzente: [] }, ...r,
     } satisfies Rezept])),
     preis: (id, menge) => {
       const cent = zutaten.find((z) => z.id === id)?.preise[menge];

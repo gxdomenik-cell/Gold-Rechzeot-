@@ -10,23 +10,23 @@ import { hakeAb, hakeArtikelAb, loescheArtikel, mahlzeitenDerWoche, neuerArtikel
 import { db, leererStand } from '../store/db';
 import { useOnline } from '../store/haken';
 import { speichere } from '../store/melden';
-import { Blatt, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
-import { Bon } from '../ui/Bon';
+import { Blatt, Hinweis, Knopf, Knopflink, SymbolKnopf } from '../ui/bausteine';
+import { Leiste } from '../ui/Leiste';
 import { konflikte, Konflikthinweis } from '../ui/Konflikte';
 import { Symbol } from '../ui/Symbol';
 import { Wochenkopf, type Wochenwahl } from '../ui/Wochenkopf';
 import { Geruest } from './Woche';
 
 const Kasten = ({ an }: { an: boolean }) => (
-  <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 transition ${an ? 'border-kraut bg-kraut text-auf-kraut' : 'border-rand'}`}>
+  <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full border-2 transition ${an ? 'border-kraut bg-kraut text-auf-kraut' : 'border-rand'}`}>
     {an && <Symbol name="haken" className="size-5" />}
   </span>
 );
 
 const Gruppe = ({ titel, rechts, children }: { titel: string; rechts?: string; children: ReactNode }) => (
-  <section className="mt-5">
+  <section className="mt-6">
     <h2 className="flex items-baseline justify-between px-1 text-lg font-bold">{titel}{rechts && <span className="font-sans text-[0.9375rem] font-normal text-grau">{rechts}</span>}</h2>
-    <ul className="mt-1.5 overflow-hidden rounded-2xl bg-blatt">{children}</ul>
+    <ul className="mt-2 overflow-hidden rounded-3xl bg-blatt shadow-karte">{children}</ul>
   </section>
 );
 const REIHE = 'flex items-stretch border-t border-linie first:border-t-0';
@@ -38,7 +38,7 @@ function Posten({ p, imKorb, onHaken, onInfo }: { p: Position; imKorb: number; o
   const nachkauf = !erledigt && imKorb > 0 ? packungstext(position(p.zutat, p.bedarf - imKorb, [], KATALOG)) : null;
   return (
     <li className={REIHE}>
-      <button type="button" role="checkbox" aria-checked={erledigt} onClick={onHaken} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3 text-left active:bg-linie/40">
+      <button type="button" role="checkbox" aria-checked={erledigt} onClick={onHaken} className="flex min-h-16 min-w-0 flex-1 items-center gap-3.5 py-2.5 pl-4 text-left active:bg-linie/40">
         <Kasten an={erledigt} />
         <span className={`min-w-0 ${erledigt ? 'text-grau' : ''}`}>
           <span className={`block text-lg leading-snug font-semibold ${erledigt ? 'line-through' : ''}`}>{p.zutat.name}</span>
@@ -46,9 +46,9 @@ function Posten({ p, imKorb, onHaken, onInfo }: { p: Position; imKorb: number; o
           <span className="block text-[0.9375rem] leading-snug text-grau">{nachkauf && 'Insgesamt '}{packungstext(p)}{rest && <> <span className="whitespace-nowrap">({rest} übrig)</span></>}</span>
         </span>
       </button>
-      <button type="button" onClick={onInfo} aria-label={`${p.ohnePreis ? 'offen ohne Preis' : `${euro(p.cent)} ${p.preis ? QUELLE[p.preis.quelle] : ''}`}: Preis und Verwendung von ${p.zutat.name}`} className="min-h-14 min-w-20 pr-3 pl-2 text-right active:bg-linie/40">
-        <span className={`block font-bon tabular-nums ${erledigt ? 'text-grau' : ''}`}>{p.ohnePreis ? 'offen' : euro(p.cent)}</span>
-        <span className="block text-[0.8125rem] text-grau underline decoration-rand underline-offset-2">{p.preis ? QUELLE[p.preis.quelle] : 'ohne Preis'}</span>
+      <button type="button" onClick={onInfo} className="flex min-h-14 min-w-20 items-center justify-end gap-1.5 pr-3 pl-2 text-right active:bg-linie/40">
+        <span className={`tabular-nums ${erledigt || p.ohnePreis ? 'text-grau' : 'font-semibold'}`}>{p.ohnePreis ? 'ohne Preis' : summe(p.cent, p.preis?.quelle === 'geschaetzt')}<span className="sr-only">: Preis und Verwendung von {p.zutat.name}</span></span>
+        <Symbol name="rechts" className="size-4 text-rand" />
       </button>
     </li>
   );
@@ -113,9 +113,9 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
       </div>
 
       {mahlzeiten.length === 0 && (
-        <div className="mt-2 rounded-2xl bg-blatt p-6 text-center">
+        <div className="mt-2 rounded-3xl bg-blatt p-6 text-center shadow-karte">
           <p className="text-lg">Für diese Woche ist noch nichts geplant.</p>
-          <a href="#/woche" className="mt-3 inline-flex min-h-12 items-center rounded-xl bg-tomate px-5 font-bold text-auf-tomate">Zum Wochenplan</a>
+          <Knopflink href="#/woche" className="mt-3">Zum Wochenplan</Knopflink>
         </div>
       )}
 
@@ -136,7 +136,7 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
       <Gruppe titel="Eigene Artikel" rechts={artikel.length > 0 ? 'nicht in der Summe' : undefined}>
         {artikel.map((a) => (
           <li key={a.id} className={REIHE}>
-            <button type="button" role="checkbox" aria-checked={a.erledigt} onClick={() => speichere(hakeArtikelAb(a.id, !a.erledigt))} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left active:bg-linie/40">
+            <button type="button" role="checkbox" aria-checked={a.erledigt} onClick={() => speichere(hakeArtikelAb(a.id, !a.erledigt))} className="flex min-h-14 min-w-0 flex-1 items-center gap-3.5 py-2 pl-4 text-left active:bg-linie/40">
               <Kasten an={a.erledigt} />
               <span className={`min-w-0 text-lg font-semibold ${a.erledigt ? 'text-grau line-through' : ''}`}>{a.name}</span>
             </button>
@@ -144,18 +144,24 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
           </li>
         ))}
         <li className={REIHE}>
-          <form onSubmit={hinzufuegen} className="flex w-full items-center gap-2 p-2">
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} aria-label="Eigener Artikel" placeholder="z. B. Kaffee" enterKeyHint="done" className="min-h-12 min-w-0 flex-1 rounded-xl border-2 border-rand/60 bg-transparent px-3 placeholder:text-grau focus:border-kraut focus:outline-none" />
+          <form onSubmit={hinzufuegen} className="flex w-full items-center gap-2 p-2.5">
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} aria-label="Eigener Artikel" placeholder="z. B. Zahnpasta" enterKeyHint="done" className="min-h-12 min-w-0 flex-1 rounded-full bg-papier px-4 placeholder:text-grau" />
             <Knopf type="submit" art="zweit" className="!px-4">Dazu</Knopf>
           </form>
         </li>
       </Gruppe>
 
       {liste.grundvorrat.length > 0 && (
-        <section className="mt-7">
-          <h2 className="px-1 text-lg font-bold">Hast du das im Schrank?</h2>
-          <p className="px-1 text-[0.9375rem] text-grau">Öl, Gewürze und Ähnliches zählen erst zur Summe, wenn du sie auf die Liste setzt.</p>
-          <ul className="mt-2 overflow-hidden rounded-2xl bg-blatt">
+        <details className="group mt-6 overflow-hidden rounded-3xl bg-blatt shadow-karte">
+          <summary className="flex min-h-16 list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg leading-snug font-bold">Hast du das im Schrank?</span>
+              <span className="line-clamp-2 text-[0.9375rem] leading-snug text-grau">{liste.grundvorrat.map((p) => p.zutat.name).join(', ')}</span>
+            </span>
+            <Symbol name="rechts" className="size-5 text-grau transition group-open:rotate-90" />
+          </summary>
+          <p className="px-4 pb-2 text-[0.9375rem] text-grau">Tippe auf „Fehlt“, dann kommt es auf die Liste und in die Summe.</p>
+          <ul className="border-t border-linie">
             {liste.grundvorrat.map((p) => {
               const an = fehlt.has(p.zutat.id);
               return (
@@ -163,7 +169,7 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
                   <span className="min-w-0"><span className="font-semibold">{p.zutat.name}</span> <span className="text-[0.9375rem] text-grau">{menge(p.bedarf, p.zutat.einheit)}</span></span>
                   <button
                     type="button" aria-pressed={an} aria-label={`${an ? 'Auf der Liste' : 'Fehlt'}: ${p.zutat.name}`} onClick={() => speichere(setzeFehlt(start, p.zutat.id, !an))}
-                    className={`min-h-11 shrink-0 rounded-xl border-2 px-3 text-[0.9375rem] font-semibold ${an ? 'border-senf bg-senf-hell' : 'border-rand/60'}`}
+                    className={`min-h-11 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold ${an ? 'bg-senf-hell' : 'bg-papier'}`}
                   >
                     {an ? 'Auf der Liste' : 'Fehlt'}
                   </button>
@@ -171,21 +177,22 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
               );
             })}
           </ul>
-        </section>
+        </details>
       )}
 
       {gesamt > 0 && (
-        <Bon>
-          <div role="status" className="font-bon">
+        <Leiste>
+          <div role="status">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span>{offen === 0 ? 'Alles im Korb' : `${offen} von ${gesamt} offen`}</span>
-              <span className="text-xl font-semibold tabular-nums">{summe(liste.summe, liste.geschaetzt)}</span>
+              <span className="font-semibold">{offen === 0 ? 'Alles im Korb' : `Noch ${offen} von ${gesamt}`}</span>
+              <span className="font-titel text-2xl font-bold tabular-nums">{summe(liste.summe, liste.geschaetzt)}</span>
             </p>
-            <p className="mt-0.5 text-[0.8125rem] text-grau">
+            <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linie"><div className="h-full rounded-full bg-kraut transition-[width]" style={{ width: `${((gesamt - offen) / gesamt) * 100}%` }} /></div>
+            <p className="mt-1.5 text-[0.8125rem] text-grau">
               Preise geschätzt, Stand {datumVoll(PREISSTAND)}{liste.anzahlOhnePreis > 0 && `. ${liste.anzahlOhnePreis} ohne Preis`}
             </p>
           </div>
-        </Bon>
+        </Leiste>
       )}
 
       <Blatt titel={infoPos?.zutat.name ?? ''} offen={!!infoPos} onZu={() => setInfo(null)}>{infoPos && <Details p={infoPos} />}</Blatt>

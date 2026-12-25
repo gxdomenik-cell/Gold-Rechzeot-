@@ -6,6 +6,12 @@ import { mischen, zufall } from './zufall';
 
 /** Dieselbe Hauptzutat höchstens so oft pro Woche. */
 export const MAX_GLEICHE_HAUPTZUTAT = 2;
+/** Bei großen Sammlungen rechnet der Planer mit einer Auswahl, sonst dauert es auf dem Handy zu lange. */
+/** Wie stark der Zufall mitredet, damit nicht jede Woche dieselben Gerichte gewinnen. */
+const STREUUNG = 0.6;
+const AUSWAHL_ZUFALL = 200;
+const AUSWAHL_BILLIG = 60;
+const BONUS_FAVORIT = 0.5;
 
 export interface Planauftrag {
   start: Tag;
@@ -19,6 +25,8 @@ export interface Planauftrag {
   zuletzt?: ReadonlyMap<string, number>;
   /** Grundvorrat, der gekauft werden muss. */
   fehltImSchrank?: ReadonlySet<string>;
+  /** Kommen öfter dran. */
+  favoriten?: ReadonlySet<string>;
   versuch?: number;
 }
 
@@ -58,6 +66,7 @@ class Rechner {
 
   constructor(private readonly katalog: Katalog, private readonly fehlt: ReadonlySet<string>) {
     for (const z of katalog.zutaten.values()) {
+      if (z.packungen.length === 0) continue;
       this.index.set(z.id, this.auswahl.length);
       this.auswahl.push({
         packungen: z.packungen.flatMap((p) => {
@@ -73,8 +82,9 @@ class Rechner {
 
   bedarf(rezept: Rezept, portionen: number): [number, number][] {
     return rezept.zutaten.flatMap(({ id, menge }): [number, number][] => {
-      if (this.katalog.zutaten.get(id)?.grundvorrat && !this.fehlt.has(id)) return [];
-      return [[this.index.get(id)!, (menge * portionen) / rezept.portionen]];
+      const i = this.index.get(id);
+      if (i === undefined || menge === 0 || (this.katalog.zutaten.get(id)?.grundvorrat && !this.fehlt.has(id))) return [];
+      return [[i, (menge * portionen) / rezept.portionen]];
     });
   }
 
@@ -147,7 +157,7 @@ export function planeWoche(auftrag: Planauftrag): Planergebnis {
     if (m.tag < abTag || (rezept && passt(rezept, profil, katalog))) behalten.push(m);
     else entfernt.push(m.rezeptId);
   }
-  const alleRezepte = [...katalog.rezepte.values()].filter((r) => passt(r, profil, katalog));
+  const alleRezepte = [...katalog.rezepte.values()].filter((r) => r.planbar && passt(r, profil, katalog));
   const belegt = new Set(behalten.map((m) => m.tag));
   const freieTage = wochentage(start).filter((t) => t >= abTag && profil.kochtage.includes(wochentag(t)) && !belegt.has(t));
 
@@ -164,7 +174,9 @@ export function planeWoche(auftrag: Planauftrag): Planergebnis {
 
   // 2. Bewerten.
   const gewicht = (p: Profil['prioritaeten'][number]) => (profil.prioritaeten.includes(p) ? 1 : 0.25);
-  const kandidaten: Kandidat[] = mischen(alleRezepte.filter((r) => !festIds.has(r.id)), rnd).map((rezept) => {
+  const favoriten = auftrag.favoriten ?? new Set<string>();
+  const engere = engereWahl(mischen(alleRezepte.filter((r) => !festIds.has(r.id)), rnd), favoriten, rechner, profil, freieTage.length);
+  const kandidaten: Kandidat[] = engere.map((rezept) => {
     const her = zuletzt.get(rezept.id);
     return {
       rezept,
@@ -172,10 +184,11 @@ export function planeWoche(auftrag: Planauftrag): Planergebnis {
       form: ernaehrungsform(rezept, katalog),
       bedarf: rechner.bedarf(rezept, profil.personen),
       wert:
-        gewicht('schnell') * (1 - Math.min(rezept.zeit.gesamt, 60) / 60) +
+        gewicht('schnell') * (1 - Math.min(rezept.minuten, 60) / 60) +
         gewicht('wohlfuehl') * (rezept.tags.includes('wohlfuehl') ? 0.5 : 0) -
         (her === undefined ? 0 : her <= 1 ? 1.2 : her === 2 ? 0.6 : 0.2) +
-        rnd() * 0.35,
+        (favoriten.has(rezept.id) ? BONUS_FAVORIT : 0) +
+        rnd() * STREUUNG,
     };
   });
   const budget = profil.budgetCent;
@@ -291,6 +304,74 @@ export function planeWoche(auftrag: Planauftrag): Planergebnis {
     entfernt,
     passend: alleRezepte.length,
   };
+}
+
+/** Zufällige Auswahl und alle Favoriten. Die billigsten kommen nur dazu, wenn gespart werden soll oder muss. Sonst gäbe es jede Woche dasselbe. */
+function engereWahl(gemischt: Rezept[], favoriten: ReadonlySet<string>, rechner: Rechner, profil: Profil, tage: number): Rezept[] {
+  if (gemischt.length <= AUSWAHL_ZUFALL + AUSWAHL_BILLIG) return gemischt;
+  const leer = rechner.basis([]);
+  const wahl = new Set([...gemischt.slice(0, AUSWAHL_ZUFALL), ...gemischt.filter((r) => favoriten.has(r.id))]);
+  const nachPreis = (l: Rezept[]) => l.map((r) => ({ r, cent: rechner.dazu(leer, rechner.bedarf(r, profil.personen)).cent })).sort((a, b) => a.cent - b.cent);
+  const ueblich = nachPreis([...wahl])[Math.floor(wahl.size / 2)]!.cent;
+  if (profil.prioritaeten.includes('guenstig') || ueblich * tage > profil.budgetCent) {
+    for (const { r } of nachPreis(gemischt.filter((r) => !wahl.has(r))).slice(0, AUSWAHL_BILLIG)) wahl.add(r);
+  }
+  return [...wahl];
+}
+
+export interface Tauschauftrag extends Pick<Planauftrag, 'profil' | 'katalog' | 'zuletzt' | 'fehltImSchrank' | 'favoriten'> {
+  /** Alle Gerichte der Woche, auch das zu tauschende. */
+  mahlzeiten: readonly Mahlzeit[];
+  tag: Tag;
+  /** Für „andere Vorschläge“. */
+  runde?: number;
+  anzahl?: number;
+}
+export interface Vorschlag {
+  rezept: Rezept;
+  /** So viel teurer (oder billiger) wird die ganze Einkaufsliste. */
+  unterschied: Cent;
+}
+
+/** Alternativen für einen einzelnen Tag. Der Rest der Woche bleibt, wie er ist. */
+export function vorschlaege(auftrag: Tauschauftrag): Vorschlag[] {
+  const { mahlzeiten, tag, profil, katalog, zuletzt, favoriten, runde = 0, anzahl = 5 } = auftrag;
+  const rnd = zufall(`${tag}|tausch`);
+  const rechner = new Rechner(katalog, auftrag.fehltImSchrank ?? new Set());
+  const bisher = mahlzeiten.find((m) => m.tag === tag);
+  const portionen = bisher?.portionen ?? profil.personen;
+  const bedarf = (m: Mahlzeit) => {
+    const r = katalog.rezepte.get(m.rezeptId);
+    return r && r.zutaten.every((z) => katalog.zutaten.has(z.id)) ? [rechner.bedarf(r, m.portionen)] : [];
+  };
+  const jetzt = rechner.basis(mahlzeiten.flatMap(bedarf)).cent;
+  const andere = mahlzeiten.filter((m) => m.tag !== tag);
+  const grund = rechner.basis(andere.flatMap(bedarf));
+  const belegt = new Set(mahlzeiten.map((m) => m.rezeptId));
+  const haupt = new Map<string, number>();
+  for (const m of andere) {
+    const h = katalog.rezepte.get(m.rezeptId)?.hauptzutat;
+    if (h) haupt.set(h, (haupt.get(h) ?? 0) + 1);
+  }
+  const guenstig = profil.prioritaeten.includes('guenstig') ? 4 : 1.5;
+  const bewertet = [...katalog.rezepte.values()]
+    .filter((r) => r.planbar && !belegt.has(r.id) && (haupt.get(r.hauptzutat) ?? 0) < MAX_GLEICHE_HAUPTZUTAT && passt(r, profil, katalog))
+    .map((rezept) => {
+      const { cent } = rechner.dazu(grund, rechner.bedarf(rezept, portionen));
+      const punkte =
+        rnd() - (guenstig * (cent - grund.cent)) / Math.max(1, profil.budgetCent) - (cent > profil.budgetCent ? 5 : 0) +
+        (profil.prioritaeten.includes('schnell') ? 0.5 * (1 - Math.min(rezept.minuten, 60) / 60) : 0) +
+        (favoriten?.has(rezept.id) ? BONUS_FAVORIT : 0) - (zuletzt?.has(rezept.id) ? 0.5 : 0);
+      return { rezept, unterschied: cent - jetzt, punkte };
+    })
+    .sort((a, b) => b.punkte - a.punkte);
+  // Nicht fünfmal fast dasselbe: jede Hauptzutat zuerst nur einmal.
+  const gesehen = new Set<string>();
+  const erste = bewertet.filter(({ rezept }) => !gesehen.has(rezept.hauptzutat) && gesehen.add(rezept.hauptzutat));
+  const reihe = [...new Set([...erste, ...bewertet])];
+  // Jede Runde blättert weiter. Am Ende geht es wieder von vorn los.
+  const seite = runde % Math.max(1, Math.ceil(reihe.length / anzahl));
+  return reihe.slice(seite * anzahl, (seite + 1) * anzahl).map(({ rezept, unterschied }) => ({ rezept, unterschied }));
 }
 
 /** Schnell Verderbliches zuerst, danach möglichst keine zwei gleichen Gerichtarten hintereinander. */

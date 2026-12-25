@@ -12,49 +12,43 @@
   font-weight: 200 800;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Bon';
-  src: url('@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2') format('woff2');
-  font-weight: 300 700;
-  font-display: swap;
-}
 
-/* Farben. Tomatenrot #D9432F ist für kleine Schrift zu hell und wurde für Text und Knöpfe abgedunkelt. */
+/* Farben. Grün führt, Rot ist nur für Warnungen da. Alle Textpaare erreichen mindestens 4,5:1. */
 :root {
   color-scheme: light dark;
-  --papier: #f7f5ef;
-  --blatt: #fffefa;
-  --tinte: #1f2421;
-  --grau: #58605a;
-  --linie: #d8d3c4;
-  --rand: #857f6d;
-  --tomate: #c23823;
+  --papier: #f6f6f1;
+  --blatt: #ffffff;
+  --tinte: #17201b;
+  --grau: #59625c;
+  --linie: #e4e4db;
+  --rand: #81877e;
+  --tomate: #b93420;
   --auf-tomate: #ffffff;
-  --kraut: #2f6b4f;
-  --auf-kraut: #f7f5ef;
-  --kraut-hell: #e2ecdf;
+  --kraut: #1d6145;
+  --auf-kraut: #ffffff;
+  --kraut-hell: #e3f0e6;
   --senf: #e3a72f;
-  --senf-hell: #fbedca;
-  --tomate-hell: #fbe3dc;
-  --bon: #fffefa;
+  --senf-hell: #fbefcf;
+  --tomate-hell: #fce6df;
+  --schatten: 0 1px 2px rgb(23 32 27 / 0.05), 0 8px 24px rgb(23 32 27 / 0.06);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --papier: #151815;
-    --blatt: #1e231f;
-    --tinte: #f2efe6;
-    --grau: #b0b7ae;
-    --linie: #3a423c;
-    --rand: #858d83;
-    --tomate: #ff8a74;
+    --papier: #101412;
+    --blatt: #1a201d;
+    --tinte: #f1f3ee;
+    --grau: #aeb8b0;
+    --linie: #2f3833;
+    --rand: #7f8a82;
+    --tomate: #ff9780;
     --auf-tomate: #2a0d07;
-    --kraut: #8cc9a7;
-    --auf-kraut: #0d2117;
-    --kraut-hell: #22382c;
+    --kraut: #7fd0a5;
+    --auf-kraut: #08200f;
+    --kraut-hell: #1d3529;
     --senf: #edbb55;
     --senf-hell: #3b2f14;
     --tomate-hell: #43201a;
-    --bon: #2a302b;
+    --schatten: none;
   }
 }
 
@@ -73,15 +67,14 @@
   --color-senf: var(--senf);
   --color-senf-hell: var(--senf-hell);
   --color-tomate-hell: var(--tomate-hell);
-  --color-bon: var(--bon);
+  --shadow-karte: var(--schatten);
   --font-sans: 'Atkinson', system-ui, sans-serif;
   --font-titel: 'Bricolage', 'Atkinson', sans-serif;
-  --font-bon: 'Bon', ui-monospace, monospace;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding: 5rem 0 11rem; }
-  body { @apply bg-papier font-sans text-tinte antialiased; font-size: 1.0625rem; line-height: 1.45; overflow-wrap: break-word; }
+  body { @apply bg-papier font-sans text-tinte antialiased; font-size: 1.0625rem; line-height: 1.45; overflow-wrap: anywhere; }
   h1, h2, h3 { @apply font-titel; text-wrap: balance; }
   button, a, [role='button'], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), label, summary { cursor: pointer; }
@@ -89,19 +82,10 @@
   dialog::backdrop { background: rgb(15 18 15 / 0.5); }
 }
 
-/* Gezackte Abrisskante des Kassenbons. */
-@utility abriss-oben {
-  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
-}
 /* Wenig Höhe (Querformat, sehr große Schrift): Leisten verdecken nichts, sondern stehen am Ende. */
 @media (max-height: 28em) {
   .leiste { position: static; margin-top: 1rem; }
 }
-/* Schwalbenschwanz am Ende des Wochenbands. */
-@utility bandende {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%);
-}
-
 /* Erscheint erst nach kurzer Zeit, damit bei schnellem Start nichts aufblitzt. */
 .spaet { opacity: 0; animation: da 0s 0.4s forwards !important; }
 @keyframes da { to { opacity: 1; } }
@@ -115,3 +99,5 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+/* Nur lange Wörter trennen, sonst wird der Text unruhig („et-was“). */
+.hyphens-auto { hyphenate-limit-chars: 12 5 4; }

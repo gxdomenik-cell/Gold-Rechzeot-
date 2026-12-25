@@ -27,3 +27,17 @@
 | 24.12.2026 | Hartkäse heißt im Katalog „Vegetarischer Hartkäse“, Parmesan und Grana Padano sind keine Synonyme mehr. | Beide entstehen mit tierischem Lab und passen nicht zu einem vegetarischen Gericht. |
 | 24.12.2026 | Sind Artikel schon abgehakt, fragt die App vor dem Neuplanen nach. Danach gibt es „Rückgängig“. | Sonst kauft man doppelt ein, ohne es zu merken. |
 | 24.12.2026 | Wer den ersten Wochentag ändert, behält Haken und eigene Artikel. | Sie ziehen in die Woche um, die die meisten Tage der alten enthält. |
+| 25.12.2026 | Rezepte kommen aus dem Internet statt aus eigener Feder. Die 20 eigenen aus Phase 1 sind nur noch Testdaten. | Dein Wunsch. Er ersetzt an dieser Stelle die Vorgabe im Bauplan. |
+| 25.12.2026 | Quellen sind Koch-Wiki (11.056 Rezepte) und Wikibooks-Kochbuch (679). | Beide erlauben die Weitergabe unter CC BY-SA mit Nennung der Quelle. Das Koch-Wiki wurde über seine offizielle Schnittstelle geladen, mit Pausen und einer Anfrage gleichzeitig, Wikibooks über den offiziellen Datenauszug. |
+| 25.12.2026 | Chefkoch, Lecker, Küchengötter und ähnliche Seiten bleiben draußen. | Ihre Rezepte sind geschützt, massenhaftes Kopieren ist dort nicht erlaubt. Dieses Repo ist außerdem öffentlich. |
+| 25.12.2026 | RezepteWiki bleibt draußen, obwohl du es freigegeben hast. | Der Server brach jede Verbindung ab. Sperren werden nicht umgangen. |
+| 25.12.2026 | TheMealDB bleibt draußen. | Nur auf Englisch, und viele Texte stammen ihrerseits von fremden Seiten. |
+| 25.12.2026 | Automatisch geplant werden nur Abendessen, deren Zutaten alle geprüft sind, mit Zeit, Portionen, üblichen Mengen und etwas Sättigendem. Alles andere lässt sich suchen und selbst einplanen. | Sonst stünden Soßen, Kuchen oder Gerichte ohne Preis im Plan. |
+| 25.12.2026 | Eine nicht erkannte Zutat gilt als „ungeprüft“ und schließt das Rezept bei jeder Allergie und Ernährungsweise aus. | Allergene werden nie geraten. |
+| 25.12.2026 | Eine zweite Kontrolle liest den ganzen Rezepttext. Was nur dort vorkommt, zählt für Allergien und Ernährung, nicht für den Einkauf. | In manchen Rezepten steht die Butter erst im letzten Schritt. |
+| 25.12.2026 | Bei „Butter oder Margarine“ wird das Erste gekauft, das Zweite zählt trotzdem für Allergien. | Sicherer Filter ohne doppelten Einkauf. |
+| 25.12.2026 | Die Übersicht aller Rezepte lädt beim Start (rund 0,6 MB), die Texte in Paketen zu 100 Stück bei Bedarf. Die Texte geplanter Gerichte lädt die App gleich mit. | Schneller Start, und die geplanten Gerichte gehen auch ohne Internet. |
+| 25.12.2026 | Einrichtung auf einer Seite statt auf vier. Markt, Küche und Vorlieben stehen im Profil. | Weniger Tippen bis zum ersten Plan. Der Markt ändert noch keinen Preis. |
+| 25.12.2026 | Kein Kassenbon-Aussehen mehr, dafür Karten, größere Schrift und ein großes Bild für das nächste Gericht. | Dein Wunsch nach einem komplett neuen Design. |
+| 25.12.2026 | Mengen in den Zutaten rechnet die App um. Steht eine Menge mitten im Text, bleibt sie und ist mit „nicht umgerechnet“ markiert. Schritte bleiben wie im Original. | Eine falsch umgerechnete Zahl wäre schlimmer als eine ehrliche Lücke. |
+| 25.12.2026 | Die billigsten Gerichte kommen nur dazu, wenn du „günstig“ wählst oder das Budget knapp ist. | Sonst gäbe es jede Woche dieselben Kartoffelgerichte. |

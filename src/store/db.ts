@@ -28,8 +28,10 @@ export const db = new Dexie(APP.datenbank) as Dexie & {
   mahlzeiten: EntityTable<Mahlzeit, 'tag'>;
   wochen: EntityTable<Wochenstand, 'start'>;
   artikel: EntityTable<EigenerArtikel, 'id'>;
+  favoriten: EntityTable<{ rezeptId: string }, 'rezeptId'>;
 };
 db.version(1).stores({ profil: 'id', mahlzeiten: 'tag', wochen: 'start', artikel: '++id, start' });
+db.version(2).stores({ favoriten: 'rezeptId' });
 
 export const leererStand = (start: Tag): Wochenstand => ({
   start, versuch: -1, erledigt: {}, fehlt: [], loesungen: [], leereTage: [], entfernt: [],

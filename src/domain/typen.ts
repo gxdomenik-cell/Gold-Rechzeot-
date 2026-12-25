@@ -12,7 +12,7 @@ export const ALLERGENE = [
 export type Allergen = (typeof ALLERGENE)[number];
 
 export const ABTEILUNGEN = [
-  'obst_gemuese', 'brot', 'kuehlregal', 'fleisch_fisch', 'tiefkuehl', 'vorrat', 'gewuerze',
+  'obst_gemuese', 'brot', 'kuehlregal', 'fleisch_fisch', 'tiefkuehl', 'vorrat', 'gewuerze', 'sonstiges',
 ] as const;
 export type Abteilung = (typeof ABTEILUNGEN)[number];
 
@@ -21,7 +21,7 @@ export type Herkunft = 'pflanzlich' | 'vegetarisch' | 'fisch' | 'fleisch';
 
 export type Gruppe =
   | 'schwein' | 'rind' | 'gefluegel' | 'hack' | 'fisch' | 'ei' | 'reis'
-  | 'huelsenfruechte' | 'tofu' | 'kokos' | 'scharf' | 'kohl' | 'kaese';
+  | 'huelsenfruechte' | 'tofu' | 'kokos' | 'scharf' | 'kohl' | 'kaese' | 'alkohol';
 
 export interface Packung {
   /** Inhalt in der Grundeinheit der Zutat, bei Konserven das Abtropfgewicht. */
@@ -49,6 +49,8 @@ export interface Zutat {
   packungen: Packung[];
   /** Mengen sind Abtropfgewicht. */
   abtropf?: boolean;
+  /** Herkunft und Allergene sind nicht geprüft. */
+  ungeprueft?: boolean;
   /** Hat man meist zu Hause. Wird nicht automatisch gekauft. */
   grundvorrat?: boolean;
   /** So lange hält die rohe Zutat gekühlt ungefähr. Fehlt bei haltbaren Dingen. */
@@ -60,37 +62,42 @@ export type Geraet = (typeof GERAETE)[number];
 
 export type Bildtyp = 'pasta' | 'suppe' | 'curry' | 'pfanne' | 'blech' | 'topf' | 'wrap' | 'teller';
 
+export const ARTEN = ['haupt', 'suppe', 'salat', 'beilage', 'vorspeise', 'suess', 'backen', 'basis', 'getraenk'] as const;
+export type Art = (typeof ARTEN)[number];
+
 export interface RezeptZutat {
   id: string;
-  /** Menge in der Grundeinheit für `Rezept.portionen` Portionen. */
+  /** 0: Alternative oder nur im Text genannt. Zählt für Allergien, wird aber nicht gekauft.
+   * Sonst Menge in der Grundeinheit für `Rezept.portionen` Portionen. */
   menge: number;
-  /** Küchenmaß zur Anzeige, z. B. [2, 'EL']. Rechnet sich mit um. */
-  mass?: [menge: number, wort: string];
-  /** z. B. „fein gewürfelt“ */
-  form?: string;
-}
-
-export interface Schritt {
-  /** `{600 ml}` rechnet sich auf die Personenzahl um. */
-  text: string;
-  timerMin?: number;
 }
 
 export interface Rezept {
   id: string;
   titel: string;
-  kurz: string;
   portionen: number;
-  zeit: { aktiv: number; gesamt: number };
+  /** 0: Die Quelle nennt keine Zeit. */
+  minuten: number;
   /** Alle Einträge werden gebraucht. Eine Liste im Eintrag heißt: eines davon genügt. */
   geraete: (Geraet | Geraet[])[];
   hauptzutat: string;
   zutaten: RezeptZutat[];
-  schritte: Schritt[];
-  tags: ('wohlfuehl' | 'mealprep')[];
-  haltbarTage: number;
-  einfrierbar: boolean;
+  tags: 'wohlfuehl'[];
   bild: { typ: Bildtyp; grund: string; akzente: string[] };
+  art: Art;
+  /** `false`: nur zum Stöbern und Selbst-Einplanen, der Planer nimmt es nie von allein. */
+  planbar: boolean;
+  /** Herkunft. Wird auf der Rezeptseite genannt. */
+  quelle: { name: string; url: string; lizenz: string };
+  /** Datei mit Zutatentexten und Schritten, wird erst beim Öffnen geladen. */
+  paket: number;
+}
+
+/** Texte eines übernommenen Rezepts, wie sie in der Quelle stehen. */
+export interface Rezeptdetail {
+  zutaten: string[];
+  schritte: string[];
+  tipps: string[];
 }
 
 export const ERNAEHRUNGEN = ['alles', 'vegetarisch', 'vegan', 'pescetarisch'] as const;

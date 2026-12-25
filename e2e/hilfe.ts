@@ -12,16 +12,17 @@ export async function oeffne(page: Page) {
   return fehler;
 }
 
-export async function richteEin(page: Page, o: { essen?: (string | RegExp)[]; budgetRunter?: number } = {}) {
-  await page.getByRole('button', { name: 'Los geht’s' }).click();
+export async function richteEin(page: Page, o: { essen?: RegExp; allergien?: (string | RegExp)[]; budgetRunter?: number } = {}) {
   for (let i = 0; i < (o.budgetRunter ?? 0); i++) await page.getByRole('button', { name: 'Budget: weniger' }).click();
-  await page.getByRole('button', { name: 'Weiter' }).click();
-  await page.getByRole('button', { name: 'Weiter' }).click();
-  for (const name of o.essen ?? []) await page.getByRole('button', { name }).click();
-  await page.getByRole('button', { name: 'Weiter' }).click();
+  if (o.essen) await page.getByRole('button', { name: o.essen }).click();
+  if (o.allergien) await page.getByRole('button', { name: 'Ja', exact: true }).click();
+  for (const name of o.allergien ?? []) await page.getByRole('button', { name }).click();
   await page.getByRole('button', { name: 'Woche planen' }).click();
-  await expect(page.getByRole('heading', { name: 'Diese Woche' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Diese Woche', exact: true })).toBeVisible();
 }
 
-export const titel = (page: Page) => page.locator('ol a[href^="#/rezepte/"] .font-titel').allTextContents();
+export const titel = (page: Page) => page.locator('ol [data-titel]').allTextContents();
 export const gehe = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name }).click();
+/** Öffnet „Ändern“ für ein Gericht. */
+export const aendere = (page: Page, gericht: string) => page.getByRole('button', { name: `Ändern: ${gericht}`, exact: true }).click();
+export const schliesse = (page: Page) => page.getByRole('button', { name: 'Schließen' }).click();

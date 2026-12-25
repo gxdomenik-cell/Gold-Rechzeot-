@@ -1,0 +1,21 @@
+Rezepte im Ordner „rezepte“
+
+Die Rezepte stammen aus zwei freien Sammlungen und wurden am 24. und 25.12.2026 übernommen:
+
+  Koch-Wiki, https://www.kochwiki.org
+  Lizenz: Creative Commons BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/deed.de
+  Kennung der Rezepte: kw-<Seitennummer>
+  Seite öffnen: https://www.kochwiki.org/w/index.php?curid=<Seitennummer>
+
+  Wikibooks, Kochbuch, https://de.wikibooks.org/wiki/Kochbuch
+  Lizenz: Creative Commons BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/deed.de
+  Kennung der Rezepte: wb-<Seitennummer>
+  Seite öffnen: https://de.wikibooks.org/w/index.php?curid=<Seitennummer>
+
+Autoren: die Mitwirkenden der jeweiligen Seite. Sie stehen dort unter „Versionsgeschichte“.
+
+Geändert wurde: Wiki-Schreibweise entfernt, Abschnitte gekürzt und neu geordnet, lange Schritte geteilt.
+Dazu kamen Angaben, die ein Programm aus den Zutaten ableitet (Art, Mengen, Farben des Bildes).
+Fotos wurden nicht übernommen.
+
+Die bearbeiteten Rezepte stehen unter derselben Lizenz wie ihre Quelle.

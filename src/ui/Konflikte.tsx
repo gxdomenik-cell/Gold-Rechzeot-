@@ -7,6 +7,7 @@ import type { Mahlzeit, Profil, Tag } from '../domain/typen';
 import { Hinweis } from './bausteine';
 
 export function grundText(a: Ausschluss): string {
+  if ('zutat' in a && a.zutat.ungeprueft && a.art !== 'abgelehnt') return `hat eine ungeprüfte Zutat (${a.zutat.name})`;
   switch (a.art) {
     case 'allergen': return `${a.sicher ? 'enthält' : 'kann je nach Hersteller enthalten:'} ${ALLERGEN[a.allergen].replace(/ \(.*/, '')} (${a.zutat.name})`;
     case 'ernaehrung': return `passt nicht zu deiner Ernährung (${a.zutat.name})`;
@@ -16,11 +17,14 @@ export function grundText(a: Ausschluss): string {
   }
 }
 
+/** Der wichtigste Grund: Sicheres vor „je nach Hersteller“ und vor Ungeprüftem. */
+export const hauptgrund = (alle: Ausschluss[]) => alle.find((a) => !('zutat' in a && a.zutat.ungeprueft) && !(a.art === 'allergen' && !a.sicher)) ?? alle[0];
+
 /** Geplante Gerichte ab heute, die gegen das Profil verstoßen, zum Beispiel nach einer neuen Allergie. */
 export const konflikte = (mahlzeiten: readonly Mahlzeit[], profil: Profil, heute: Tag) =>
   mahlzeiten.filter((m) => m.tag >= heute).flatMap((m) => {
     const rezept = KATALOG.rezepte.get(m.rezeptId);
-    const grund = rezept && ausschluesse(rezept, profil, KATALOG)[0];
+    const grund = rezept && hauptgrund(ausschluesse(rezept, profil, KATALOG));
     return rezept && grund ? [{ tag: m.tag, titel: rezept.titel, grund: grundText(grund) }] : [];
   });
 

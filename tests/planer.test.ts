@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { KATALOG } from '../src/data/katalog';
+import { KATALOG as ALLES } from '../src/data/katalog';
 import { plusTage, wochentag, wochentage } from '../src/domain/datum';
 import { einkaufsliste } from '../src/domain/einkauf';
 import { allergeneImRezept, ausschluesse, ernaehrungsform, passt } from '../src/domain/filter';
-import { MAX_GLEICHE_HAUPTZUTAT, planeWoche, verschiebe } from '../src/domain/planer';
+import { MAX_GLEICHE_HAUPTZUTAT, planeWoche, verschiebe, vorschlaege } from '../src/domain/planer';
 import type { Mahlzeit, Profil, Rezept } from '../src/domain/typen';
 import { zufall } from '../src/domain/zufall';
-import { miniKatalog, PROFIL, zufallsprofil } from './hilfe';
+import { miniKatalog, PROFIL, TESTKATALOG as KATALOG, zufallsprofil } from './hilfe';
 
 const START = '2026-12-28'; // Montag
 const plane = (p: Partial<Profil> = {}, extra: Partial<Parameters<typeof planeWoche>[0]> = {}) =>
@@ -229,5 +229,84 @@ describe('Datum', () => {
   it('kommt mit Monatswechsel und Zeitumstellung zurecht', () => {
     expect(wochentage('2026-12-28').at(-1)).toBe('2027-01-03');
     expect(plusTage('2027-03-27', 2)).toBe('2027-03-29');
+  });
+});
+
+describe('Mit der ganzen Sammlung', () => {
+  it('300 zufällige Pläne ohne Verstoß, immer nur aus geprüften Abendessen', { timeout: 60_000 }, () => {
+    const rnd = zufall('sammlung');
+    let geplant = 0;
+    for (let i = 0; i < 300; i++) {
+      const profil = zufallsprofil(rnd);
+      for (const m of planeWoche({ start: START, profil, katalog: ALLES, versuch: i }).mahlzeiten) {
+        geplant++;
+        const r = ALLES.rezepte.get(m.rezeptId)!;
+        expect(r.planbar, r.titel).toBe(true);
+        expect(r.zutaten.some((z) => z.id.startsWith('?')), r.titel).toBe(false);
+        const verboten = r.zutaten.flatMap(({ id }) => [...ALLES.zutaten.get(id)!.allergene, ...(ALLES.zutaten.get(id)!.allergeneUnklar ?? [])]).filter((a) => profil.allergien.includes(a));
+        expect(verboten, r.titel).toEqual([]);
+      }
+    }
+    expect(geplant).toBeGreaterThan(500);
+  });
+  it('bleibt im üblichen Budget und wechselt ab', () => {
+    const gesehen = new Set<string>();
+    for (let versuch = 0; versuch < 8; versuch++) {
+      const e = planeWoche({ start: START, profil: { ...PROFIL, prioritaeten: [], budgetCent: 5000 }, katalog: ALLES, versuch });
+      expect(e.mahlzeiten).toHaveLength(5);
+      expect(e.fehlbetrag).toBe(0);
+      for (const m of e.mahlzeiten) gesehen.add(m.rezeptId);
+    }
+    // 40 Plätze, darunter mindestens 25 verschiedene Gerichte.
+    expect(gesehen.size).toBeGreaterThanOrEqual(25);
+  });
+  it('findet auch für ein kleines Budget günstige Gerichte', () => {
+    const e = planeWoche({ start: START, profil: { ...PROFIL, personen: 4, budgetCent: 2500, prioritaeten: [] }, katalog: ALLES });
+    expect(e.mahlzeiten).toHaveLength(5);
+    expect(e.fehlbetrag).toBe(0);
+  });
+  it('plant in weniger als einer halben Sekunde', () => {
+    const zeiten = [0, 1, 2, 3, 4].map((versuch) => {
+      const t = performance.now();
+      planeWoche({ start: START, profil: { ...PROFIL, kochtage: [0, 1, 2, 3, 4, 5, 6] }, katalog: ALLES, versuch });
+      return performance.now() - t;
+    }).sort((a, b) => a - b);
+    expect(zeiten[2]).toBeLessThan(500);
+  });
+});
+
+describe('Vorschläge zum Tauschen', () => {
+  const woche = planeWoche({ start: START, profil: PROFIL, katalog: ALLES }).mahlzeiten;
+  const auftrag = { mahlzeiten: woche, tag: woche[1]!.tag, profil: PROFIL, katalog: ALLES };
+  it('nennen fünf neue, passende Gerichte mit dem richtigen Preisunterschied', () => {
+    const liste = vorschlaege(auftrag);
+    expect(liste).toHaveLength(5);
+    const summe = (m: Mahlzeit[]) => einkaufsliste(m, ALLES).summe;
+    for (const v of liste) {
+      expect(woche.some((m) => m.rezeptId === v.rezept.id)).toBe(false);
+      expect(passt(v.rezept, PROFIL, ALLES)).toBe(true);
+      const neu = woche.map((m) => (m.tag === auftrag.tag ? { ...m, rezeptId: v.rezept.id } : m));
+      expect(v.unterschied, v.rezept.titel).toBe(summe(neu) - summe(woche));
+    }
+  });
+  it('sind in der nächsten Runde andere', () => {
+    const erste = new Set(vorschlaege(auftrag).map((v) => v.rezept.id));
+    expect(vorschlaege({ ...auftrag, runde: 1 }).some((v) => erste.has(v.rezept.id))).toBe(false);
+  });
+  it('halten Allergien ein', () => {
+    const profil = { ...PROFIL, allergien: ['milch', 'gluten'] as Profil['allergien'] };
+    for (const v of vorschlaege({ ...auftrag, profil })) expect(passt(v.rezept, profil, ALLES)).toBe(true);
+  });
+});
+
+describe('Favoriten', () => {
+  it('kommen öfter vor als andere', () => {
+    const lieblinge = new Set([...ALLES.rezepte.values()].filter((r) => r.planbar).slice(100, 110).map((r) => r.id));
+    const zaehle = (favoriten: ReadonlySet<string>) => {
+      let n = 0;
+      for (let versuch = 0; versuch < 20; versuch++) n += planeWoche({ start: START, profil: { ...PROFIL, prioritaeten: [] }, katalog: ALLES, versuch, favoriten }).mahlzeiten.filter((m) => lieblinge.has(m.rezeptId)).length;
+      return n;
+    };
+    expect(zaehle(lieblinge)).toBeGreaterThan(zaehle(new Set()) + 5);
   });
 });

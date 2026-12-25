@@ -1,4 +1,4 @@
-import type { Cent, Einheit, Preisquelle, RezeptZutat, Tag, Zutat } from './typen';
+import type { Cent, Einheit, Preisquelle, Tag } from './typen';
 import type { Position } from './einkauf';
 import { datumVoll } from './datum';
 
@@ -29,27 +29,20 @@ export function menge(n: number, einheit: Einheit, genau = false): string {
   return `${ZAHL.format(r)}\u00a0${einheit}`;
 }
 
-/** Menge einer Zutat im Rezept, umgerechnet mit `faktor`. */
-export function rezeptmenge(rz: RezeptZutat, zutat: Zutat, faktor: number): { menge: string; name: string } {
-  const n = rz.menge * faktor;
-  if (rz.mass) {
-    const [m, wort] = rz.mass;
-    if (m === 0) return { menge: wort, name: zutat.name };
-    return { menge: `${bruch(m * faktor)} ${wort === 'Prise' && m * faktor > 1.12 ? 'Prisen' : wort}`, name: zutat.name };
-  }
-  if (zutat.stueckwort) return { menge: `${bruch(n)} ${zutat.stueckwort[n > 1.12 ? 1 : 0]}`, name: zutat.name };
-  return { menge: menge(n, zutat.einheit), name: zutat.einheit === 'stk' && n <= 1.12 ? zutat.einzahl ?? zutat.name : zutat.name };
+/** 95 → „1 Std. 35 Min.“ */
+export function dauer(min: number): string {
+  if (min === 0) return 'Zeit steht im Rezept';
+  if (min >= 2880) return `${Math.round(min / 1440)} Tage`;
+  const std = Math.floor(min / 60);
+  return [std > 0 && min >= 90 ? `${std} Std.` : '', min >= 90 ? (min % 60 > 0 ? `${min % 60} Min.` : '') : `${min} Min.`].filter(Boolean).join(' ');
 }
-
-/** `{600 ml}` im Text eines Schritts umrechnen. */
-export const schrittText = (text: string, faktor: number) =>
-  text.replace(/\{(\d+) (ml|g)\}/g, (_, n: string, e: 'ml' | 'g') => menge(Number(n) * faktor, e));
 
 export function packungstext(p: Pick<Position, 'zutat' | 'packungen'>): string {
   const { einheit, abtropf } = p.zutat;
+  if (p.packungen.length === 0) return 'Menge steht im Rezept';
   return p.packungen.map(({ anzahl, art, menge: m }) => {
     if (einheit === 'stk' && (art === 'lose' || art === 'Stück')) return `${anzahl * m} Stück`;
-    if (einheit === 'stk' || art.includes('etwa')) return `${anzahl} × ${art}`;
+    if (einheit === 'stk' || /\d/.test(art)) return `${anzahl} × ${art}`;
     return `${anzahl} × ${art}, ${menge(m, einheit, true)}${abtropf ? ' abgetropft' : ''}`;
   }).join(' + ');
 }
@@ -58,6 +51,7 @@ export function packungstext(p: Pick<Position, 'zutat' | 'packungen'>): string {
 export function resttext(p: Position): string | null {
   if (p.rest <= p.gekauft * 0.02) return null;
   const { einheit, stueckwort } = p.zutat;
+  if (einheit === 'stk' && p.rest < 0.5) return null;
   return einheit === 'stk' ? `${bruch(p.rest)}${stueckwort ? ` ${stueckwort[p.rest > 1.12 ? 1 : 0]}` : ' Stück'}` : menge(p.rest, einheit);
 }
 
@@ -65,3 +59,31 @@ export const QUELLE: Record<Preisquelle, string> = {
   eigen: 'dein Preis', angebot: 'Angebot', markt: 'Marktpreis', community: 'Community', geschaetzt: 'geschätzt',
 };
 export const stand = (t: Tag) => `Stand ${datumVoll(t)}`;
+
+const ZEICHEN: Record<string, number> = { '⅛': 0.125, '¼': 0.25, '⅓': 1 / 3, '½': 0.5, '⅔': 2 / 3, '¾': 0.75, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4 };
+const BRUCH: Record<string, string> = { '0.13': '⅛', '0.25': '¼', '0.33': '⅓', '0.5': '½', '0.67': '⅔', '0.75': '¾' };
+function zahl(n: number): string {
+  if (n >= 20) return String(Math.round(n / 5) * 5);
+  const ganz = Math.floor(n + 0.02);
+  const rest = BRUCH[String(Math.round((n - ganz) * 100) / 100)];
+  if (rest) return ganz > 0 ? `${ganz} ${rest}` : rest;
+  return String(Math.round(n * 10) / 10).replace('.', ',');
+}
+const stueck = (n: number) => (n >= 10 ? String(Math.round(n)) : n >= 4 ? bruch(Math.round(n * 2) / 2) : bruch(n));
+const N = '\\d+(?:,\\d+)?|[¼⅓½⅔¾⅛]';
+/** Zahl am Zeilenanfang, auch „500g“, „je 2 rote“ und „eine Zwiebel“. */
+const MENGE = new RegExp(`^((?:ca\\.|etwa|je|jeweils) )?(${N}|(?:ein|eine|einen|zwei|drei|vier)(?= ))(?:([–-])(${N}))?(?!\\s[¼⅓½⅔¾⅛])(?=\\s|$|(?:g|kg|ml|cl|dl|l|EL|TL)(?![a-zäöüß]))`, 'i');
+/** Enthält die Zeile eine Menge, die nicht vorn steht? Dann bleibt sie beim Umrechnen, wie sie ist. */
+export const nichtUmgerechnet = (text: string) => !MENGE.test(text) && /\d|[¼⅓½⅔¾⅛]/.test(text);
+
+/** Rechnet die Menge am Zeilenanfang um: „2–3 EL Öl“ mal 2 → „4–6 EL Öl“. Text ohne Menge bleibt gleich. */
+export function skaliereZeile(text: string, faktor: number): string {
+  const m = MENGE.exec(text);
+  if (!m || faktor === 1) return text;
+  const rest = text.slice(m[0].length);
+  // Gramm und Liter genau, alles andere so, wie man es abmessen kann: „1¼ Zwiebeln“ statt „1,2“.
+  const schreibe = /^\s?(?:g|kg|ml|cl|dl|l|cm|Gramm|Liter)(?![a-zäöüß])/i.test(rest) ? zahl : stueck;
+  const z = (s: string) => schreibe((ZEICHEN[s.toLowerCase()] ?? Number(s.replace(',', '.'))) * faktor);
+  const von = z(m[2]!), bis = m[4] && z(m[4]);
+  return `${m[1] ?? ''}${von}${bis && bis !== von ? `–${bis}` : ''}${rest}`;
+}

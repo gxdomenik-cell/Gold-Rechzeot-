@@ -26,6 +26,7 @@ export function bedarfe(mahlzeiten: readonly Pick<Mahlzeit, 'rezeptId' | 'portio
     const rezept = katalog.rezepte.get(rezeptId);
     if (!rezept) continue;
     for (const { id, menge } of rezept.zutaten) {
+      if (menge === 0) continue;
       const b = bedarf.get(id) ?? { menge: 0, fuer: [] };
       b.menge += (menge * portionen) / rezept.portionen;
       b.fuer.push({ tag, rezeptId });
@@ -46,7 +47,8 @@ export function position(zutat: Zutat, menge: number, fuer: Position['fuer'], ka
     return { zutat, bedarf: menge, fuer, ohnePreis: false, preis: erste ? katalog.preis(zutat.id, erste.menge) ?? null : null, ...kauf };
   }
   // Ohne Preis wird mit der kleinsten Packung gerechnet, damit die Menge trotzdem stimmt.
-  const klein = [...zutat.packungen].sort((a, b) => a.menge - b.menge)[0]!;
+  const klein = [...zutat.packungen].sort((a, b) => a.menge - b.menge)[0];
+  if (!klein) return { zutat, bedarf: menge, fuer, ohnePreis: true, preis: null, packungen: [], cent: 0, gekauft: menge || 1, rest: 0 };
   const menge0 = guenstigstePackungen(menge, [{ ...klein, cent: 0 }])!;
   return { zutat, bedarf: menge, fuer, ohnePreis: true, preis: null, ...menge0 };
 }
