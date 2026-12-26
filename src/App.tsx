@@ -18,18 +18,19 @@ import { istBereich, ProfilBearbeiten, ProfilSeite } from './views/Profil';
 import { Kochen } from './views/Kochen';
 import { Rezeptliste, Rezeptseite } from './views/Rezepte';
 import { Woche } from './views/Woche';
+import { Wochen } from './views/Wochen';
 
 const REITER: [string, string, Symbolname][] = [
   ['woche', 'Woche', 'woche'], ['rezepte', 'Rezepte', 'rezepte'], ['einkauf', 'Einkauf', 'einkauf'], ['profil', 'Profil', 'profil'],
 ];
 
 const Navigation = ({ aktiv }: { aktiv: string }) => (
-  <nav aria-label="Hauptbereiche" className="fixed inset-x-0 bottom-0 z-20 border-t border-linie bg-blatt pb-[env(safe-area-inset-bottom)]">
-    <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
+  <nav aria-label="Hauptbereiche" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-linear-to-t from-papier from-50% to-transparent px-4 pt-14 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+    <ul className="pointer-events-auto mx-auto grid h-(--nav) max-w-xl grid-cols-4 rounded-full bg-blatt p-1 shadow-hoch ring-1 ring-linie">
       {REITER.map(([weg, name, symbol]) => (
         <li key={weg}>
-          <a href={`#/${weg}`} onClick={() => setTimeout(() => scrollTo(0, 0))} aria-current={aktiv === weg ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.875rem] font-semibold ${aktiv === weg ? 'text-kraut' : 'text-grau'}`}>
-            <Symbol name={symbol} />{name}
+          <a href={`#/${weg}`} onClick={() => setTimeout(() => scrollTo(0, 0))} aria-current={aktiv === weg ? 'page' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[min(0.8125rem,4vw)] leading-tight font-semibold ${aktiv === weg ? 'bg-limette-hell' : 'text-grau'}`}>
+            <Symbol name={symbol} className="size-[min(1.5rem,7vw)]" />{name}
           </a>
         </li>
       ))}
@@ -46,9 +47,9 @@ function NeueVersion() {
   });
   if (!neu) return null;
   return (
-    <div role="status" className="fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-tinte p-3 pl-4 text-papier shadow-lg">
+    <div role="status" className="fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-full bg-tinte p-1.5 pl-5 text-papier shadow-hoch">
       <span className="font-semibold">Neue Version verfügbar</span>
-      <button type="button" onClick={() => void updateServiceWorker(true)} className="min-h-11 rounded-xl bg-papier px-4 font-bold text-tinte">Neu laden</button>
+      <button type="button" onClick={() => void updateServiceWorker(true)} className="min-h-11 rounded-full bg-papier px-4 font-bold text-tinte">Neu laden</button>
     </div>
   );
 }
@@ -82,6 +83,12 @@ function Speicherfehler() {
   );
 }
 
+/** Färbt den Rand des Browsers und die Leiste mit Uhr und Akku. */
+function faerbeRand(name: '--papier' | '--wald') {
+  const farbe = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => { m.content = farbe; });
+}
+
 function Inhalt({ profil }: { profil: Profil }) {
   const heute = useHeute();
   const weg = useWeg();
@@ -89,7 +96,10 @@ function Inhalt({ profil }: { profil: Profil }) {
   const [gewaehlt, setGewaehlt] = useState<Tag | null>(null);
   const [bereich = 'woche', id, zusatz, fuer] = weg;
   const pfad = weg.join('/');
-  useEffect(() => { if (id) scrollTo(0, 0); }, [pfad, id]);
+  useEffect(() => { if (id || bereich === 'wochen') scrollTo(0, 0); }, [pfad, id, bereich]);
+  // Die Leiste des Handys nimmt die Farbe des Seitenkopfs an.
+  const oben = (['wochen', 'rezepte', 'kochen', 'auswahl', 'profil'].includes(bereich)) ? '--papier' : '--wald';
+  useEffect(() => faerbeRand(oben), [oben]);
 
   const start = gewaehlt ? wochenstart(gewaehlt, profil.ersterTag) : startwoche(profil, heute);
   const wahl = { start, heute, ersterTag: profil.ersterTag, blaettere: (n: number) => setGewaehlt(plusTage(start, 7 * n + 3)) };
@@ -104,6 +114,7 @@ function Inhalt({ profil }: { profil: Profil }) {
   else if (bereich === 'auswahl' && ziel) seite = <Rezeptliste profil={profil} ziel={ziel} />;
   else if (bereich === 'rezepte') seite = <Rezeptliste profil={profil} />;
   else if (bereich === 'einkauf') seite = <Einkauf profil={profil} wahl={wahl} />;
+  else if (bereich === 'wochen') seite = <Wochen profil={profil} heute={heute} onWoche={(s) => { setGewaehlt(plusTage(s, 3)); gehe('woche'); scrollTo(0, 0); }} />;
   else if (bereich === 'profil') seite = id && istBereich(id) ? <ProfilBearbeiten key={id} profil={profil} id={id} /> : <ProfilSeite profil={profil} gespeichert={id === 'gespeichert'} />;
   else seite = <Woche profil={profil} wahl={wahl} />;
   return <>{seite}<Speicherfehler /><Navigation aktiv={bereich === 'auswahl' ? 'rezepte' : REITER.some(([w]) => w === bereich) ? bereich : 'woche'} /></>;

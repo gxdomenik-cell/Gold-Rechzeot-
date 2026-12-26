@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import richtpreise from '../data/richtpreise.json' with { type: 'json' };
 import { APP } from '../src/config/app';
-import { aendere, gehe, JETZT, oeffne, richteEin, schliesse, titel } from './hilfe';
+import { aendere, gehe, JETZT, oeffne, richteEin, schliesse, titel, zurFrage, zurZubereitung } from './hilfe';
 
 const STAND = richtpreise.stand.split('-').reverse().join('.');
 
@@ -117,7 +117,9 @@ test('Rezepte: suchen, Favorit, einplanen, Portionen umrechnen', async ({ page }
   await expect(page.getByText(/^1\d\.\d{3} Rezepte$/)).toBeVisible();
   await page.getByRole('searchbox').fill('Spaghetti Himmel und Erde');
   await page.getByRole('link', { name: /Spaghetti Himmel und Erde/ }).click();
-  await expect(page.getByRole('heading', { name: 'So geht’s' })).toBeVisible();
+  await zurZubereitung(page);
+  await expect(page.locator('ol > li').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Zutaten', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Koch-Wiki' })).toHaveAttribute('href', /^https:\/\/www\.kochwiki\.org\/wiki\//);
 
   // Doppelte Portionen, doppelte Menge.
@@ -239,7 +241,7 @@ test('Einkaufen und Kochen ohne Internet', async ({ page, context }) => {
   await page.reload();
   for (const nr of [0, 1, 2, 3]) {
     await page.locator('ol > li:has([data-titel])').nth(nr).getByRole('link').first().click();
-    await expect(page.getByRole('heading', { name: 'So geht’s' })).toBeVisible();
+    await zurZubereitung(page);
     await expect(page.locator('ol > li').first()).toBeVisible();
     await expect(page.getByText('ließ sich nicht laden')).toHaveCount(0);
     await page.getByRole('button', { name: 'Zurück', exact: true }).click();
@@ -302,6 +304,7 @@ test('Neue Allergie: Plan warnt und ersetzt', async ({ page }) => {
 
 test('Allergien in der Einrichtung wirken sofort', async ({ page }) => {
   await oeffne(page);
+  await zurFrage(page, 'allergien');
   const anzahl = async () => Number((await page.getByRole('status').filter({ hasText: 'passen zu dir' }).innerText()).replace(/\D/g, ''));
   const alle = await anzahl();
   await page.getByRole('button', { name: 'Ja', exact: true }).click();
@@ -315,6 +318,7 @@ test('Allergien in der Einrichtung wirken sofort', async ({ page }) => {
 
 test('Zu kleines Budget: Hinweis und Lösungen helfen', async ({ page }) => {
   await oeffne(page);
+  await zurFrage(page, 'budget');
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Personen: mehr' }).click();
   await richteEin(page, { budgetRunter: 8 });
   const hinweis = page.getByRole('alert');
@@ -338,4 +342,71 @@ test('Alle Daten löschen führt zurück zur Einrichtung', async ({ page }) => {
   await page.getByRole('button', { name: 'Alle Daten löschen' }).click();
   await page.getByRole('button', { name: 'Alles löschen' }).click();
   await expect(page.getByRole('heading', { name: 'Was gibt es diese Woche zu essen?' })).toBeVisible();
+});
+
+test('Alle Wochen: nächste Woche planen und zurückfinden', async ({ page }) => {
+  const fehler = await oeffne(page);
+  await richteEin(page);
+  await expect.poll(() => titel(page)).toHaveLength(4);
+  const diese = await titel(page);
+  await page.getByRole('link', { name: 'Alle Wochen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Alle Wochen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Nächste Woche planen' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Nächste Woche' })).toBeVisible();
+  await expect.poll(() => titel(page)).toHaveLength(5);
+  await page.getByRole('link', { name: 'Alle Wochen' }).click();
+  await expect(page.getByRole('button', { name: /^Nächste Woche.*5 Gerichte/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Diese Woche.*4 Gerichte/ }).click();
+  await expect.poll(() => titel(page)).toEqual(diese);
+
+  // Eine Woche später steht die alte unter „Schon gegessen“ und lässt sich noch ansehen.
+  await page.clock.setFixedTime(new Date(JETZT.getTime() + 7 * 86_400_000));
+  await page.reload();
+  await page.getByRole('link', { name: 'Alle Wochen' }).click();
+  await expect(page.getByRole('heading', { name: 'Schon gegessen' })).toBeVisible();
+  await page.getByRole('button', { name: /^Letzte Woche.*4 Gerichte/ }).click();
+  await expect.poll(() => titel(page)).toEqual(diese);
+  expect(fehler).toEqual([]);
+});
+
+test('Tagesleiste springt zum Tag', async ({ page }) => {
+  await oeffne(page);
+  await richteEin(page);
+  await expect.poll(() => titel(page)).toHaveLength(4);
+  await expect(page.getByRole('button', { name: 'Zu Montag, 28. Dezember' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Zu Freitag, 1. Januar' }).click();
+  await expect(page.getByRole('heading', { name: /^Freitag/ })).toBeInViewport();
+});
+
+test('Liste teilen: nur was noch fehlt', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: (d: { text: string }) => { document.title = d.text; return Promise.resolve(); } }); });
+  await oeffne(page);
+  await richteEin(page);
+  await gehe(page, 'Einkauf');
+  const erste = page.getByRole('checkbox').first();
+  const zeile = async (nr: number) => (await page.getByRole('checkbox').nth(nr).innerText()).split('\n')[0]!;
+  const [weg, da] = [await zeile(0), await zeile(1)];
+  await erste.click();
+  await expect(erste).toBeChecked();
+  await page.getByRole('textbox', { name: 'Eigener Artikel' }).fill('Zahnpasta');
+  await page.getByRole('button', { name: 'Dazu' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Zahnpasta' })).toBeVisible();
+  await page.getByRole('button', { name: 'Liste teilen' }).click();
+  await expect.poll(() => page.title()).toContain('Einkaufsliste, 28. Dez. bis 3. Jan.');
+  const text = await page.title();
+  expect(text).toContain(`- ${da}: `);
+  expect(text).toContain('- Zahnpasta');
+  expect(text).not.toContain(`- ${weg}: `);
+});
+
+test('Liste teilen ohne Teilen-Menü: landet in der Zwischenablage', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } });
+  });
+  await oeffne(page);
+  await richteEin(page);
+  await gehe(page, 'Einkauf');
+  await page.getByRole('button', { name: 'Liste teilen' }).click();
+  await expect(page.getByText('Liste kopiert.')).toBeVisible();
 });

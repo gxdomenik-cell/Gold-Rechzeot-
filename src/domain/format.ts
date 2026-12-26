@@ -5,6 +5,8 @@ import { datumVoll } from './datum';
 const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const ZAHL = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 export const euro = (c: Cent) => EURO.format(c / 100);
+/** Runde Beträge ohne Nachkommastellen: „50 €“ */
+export const euroKurz = (c: Cent) => (c % 100 === 0 ? `${c / 100}\u00a0€` : euro(c));
 /** Summen mit geschätzten Anteilen beginnen mit „ca.“ */
 export const summe = (c: Cent, geschaetzt: boolean) => (geschaetzt && c > 0 ? `ca. ${euro(c)}` : euro(c));
 

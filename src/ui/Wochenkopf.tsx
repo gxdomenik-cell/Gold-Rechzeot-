@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react';
 import { plusTage, wochenstart, zeitraum } from '../domain/datum';
 import type { Tag, Wochentag } from '../domain/typen';
 import { SymbolKnopf } from './bausteine';
+import { Schriftzug } from './Logo';
+import { Symbol } from './Symbol';
 
 export interface Wochenwahl { start: Tag; heute: Tag; ersterTag: Wochentag; blaettere: (wochen: number) => void }
 
@@ -12,15 +15,25 @@ export function wochenname({ start, heute, ersterTag }: Omit<Wochenwahl, 'blaett
   return start > diese ? 'Spätere Woche' : 'Frühere Woche';
 }
 
-export function Wochenkopf({ titel, ...w }: Wochenwahl & { titel?: string }) {
+/** Dunkler Kopf mit Wochenwechsel. `offen` lässt die Rundung weg, wenn darunter noch eine dunkle Leiste folgt. */
+export function Wochenkopf({ titel, offen = false, children, ...w }: Wochenwahl & { titel?: string; offen?: boolean; children?: ReactNode }) {
   return (
-    <header className="flex items-center gap-1 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-3">
-      <div className="min-w-0 flex-1">
-        <h1 className="text-[2rem] font-extrabold leading-none tracking-tight">{titel ?? wochenname(w)}</h1>
-        <p className="mt-1.5 text-grau">{titel && `${wochenname(w)}, `}{zeitraum(w.start)}</p>
+    <header className={`dunkel bg-wald text-auf-wald ${offen ? '' : 'rounded-b-[2rem]'}`}>
+      <div className={`mx-auto max-w-xl px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] ${offen ? '' : 'pb-4'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <Schriftzug />
+          <a href="#/wochen" aria-label="Alle Wochen" className="grid size-[max(44px,min(2.75rem,13vw))] place-items-center rounded-full bg-white/12 active:bg-white/20"><Symbol name="kalender" className="size-[min(1.25rem,6vw)]" /></a>
+        </div>
+        <div className="mt-3 flex items-center gap-1">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[1.75rem] leading-none font-extrabold">{titel ?? wochenname(w)}</h1>
+            <p className="mt-1.5 text-[0.9375rem] text-wald-grau">{titel && `${wochenname(w)}, `}{zeitraum(w.start)}</p>
+          </div>
+          <SymbolKnopf symbol="links" titel="Eine Woche zurück" onClick={() => w.blaettere(-1)} />
+          <SymbolKnopf symbol="rechts" titel="Eine Woche vor" onClick={() => w.blaettere(1)} className="-mr-2" />
+        </div>
+        {children}
       </div>
-      <SymbolKnopf symbol="links" titel="Eine Woche zurück" onClick={() => w.blaettere(-1)} />
-      <SymbolKnopf symbol="rechts" titel="Eine Woche vor" onClick={() => w.blaettere(1)} />
     </header>
   );
 }

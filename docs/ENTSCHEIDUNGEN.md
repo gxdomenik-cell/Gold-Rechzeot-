@@ -45,3 +45,9 @@
 | 25.12.2026 | Kein Kassenbon-Aussehen mehr, dafür Karten, größere Schrift und ein großes Bild für das nächste Gericht. | Dein Wunsch nach einem komplett neuen Design. |
 | 25.12.2026 | Mengen in den Zutaten rechnet die App um. Steht eine Menge mitten im Text, bleibt sie und ist mit „nicht umgerechnet“ markiert. Schritte bleiben wie im Original. | Eine falsch umgerechnete Zahl wäre schlimmer als eine ehrliche Lücke. |
 | 25.12.2026 | Die billigsten Gerichte kommen nur dazu, wenn du „günstig“ wählst oder das Budget knapp ist. | Sonst gäbe es jede Woche dieselben Kartoffelgerichte. |
+| 26.12.2026 | Das Aussehen folgt dem Stil von Whipp: dunkles Grün, Limette, heller Hintergrund, runde weiße Karten, große Knöpfe. | Dein Wunsch. Er ersetzt an dieser Stelle die Vorgabe im Bauplan. Logo, Zeichnungen, Texte und Code sind eigen. |
+| 26.12.2026 | Einrichtung wieder in einzelnen Schritten, eine Frage pro Seite. | Gehört zum gewünschten Stil. Ersetzt die Entscheidung vom 25.12. |
+| 26.12.2026 | Supermärkte stehen als Name da, ohne Logo. | Die Logos sind geschützte Marken. |
+| 26.12.2026 | Der Preis pro Portion zählt nur die verbrauchte Menge, ohne Grundvorrat. Fehlt ein Preis, steht keiner da. | So lassen sich Gerichte vergleichen. Die Wochensumme zählt weiter ganze Packungen. |
+| 26.12.2026 | „Günstig“ heißt höchstens 1,50 € pro Portion, „Schnell“ höchstens 30 Minuten. | Von 728 planbaren Gerichten liegen 120 unter diesem Preis. |
+| 26.12.2026 | Schrift Inter statt Bricolage Grotesque und Atkinson. | Passt zum gewünschten Stil, ist frei nutzbar und liegt in der App. |

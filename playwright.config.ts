@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const PORT = 4180;
+/** Über PORT laufen mehrere Durchgänge nebeneinander. */
+const PORT = Number(process.env.PORT ?? 4180);
 /** Läuft gegen den fertigen Build in einem Unterordner, genau wie später auf GitHub Pages. */
 export default defineConfig({
   testDir: 'e2e',

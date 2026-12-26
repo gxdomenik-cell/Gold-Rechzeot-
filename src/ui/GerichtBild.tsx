@@ -142,3 +142,37 @@ export function GerichtBild({ rezept, className = '' }: { rezept: Pick<Rezept, '
   }
   return <svg viewBox="0 0 100 100" aria-hidden className={className}>{bild}</svg>;
 }
+
+/** Zeichnung auf einer Kachel in der Farbe des Gerichts. */
+export const Bildkachel = ({ rezept, className = '', bild = 'size-[90%]' }: { rezept: Pick<Rezept, 'id' | 'bild'>; className?: string; bild?: string }) => (
+  <span className={`grid shrink-0 place-items-center overflow-hidden ${className}`} style={{ background: `color-mix(in oklab, ${rezept.bild.grund} 34%, var(--blatt))` }}>
+    <GerichtBild rezept={rezept} className={bild} />
+  </span>
+);
+
+/** Einfache Zeichnungen für Herd und Ofen. Gewählt leuchten sie. */
+export function Geraetebild({ art, an }: { art: 'herd' | 'ofen'; an: boolean }) {
+  const glut = an ? '#D8F654' : '#5C6A62';
+  return (
+    <svg viewBox="0 0 120 100" aria-hidden className="h-24 w-auto max-w-full">
+      <rect x={8} y={4} width={104} height={92} rx={12} fill={RAND} />
+      {art === 'herd' ? (
+        <>
+          <rect x={14} y={10} width={92} height={64} rx={8} fill="#143426" />
+          {[[37, 28, 12], [83, 28, 9], [37, 56, 9], [83, 56, 12]].map(([x, y, r]) => <g key={`${x}${y}`} fill="none" stroke={glut} strokeWidth={2.5}><circle cx={x} cy={y} r={r} /><circle cx={x} cy={y} r={r! - 5} /></g>)}
+          {[30, 50, 70, 90].map((x) => <circle key={x} cx={x} cy={85} r={4.5} fill="#143426" />)}
+        </>
+      ) : (
+        <>
+          {[28, 48].map((x) => <circle key={x} cx={x} cy={16} r={4.5} fill="#143426" />)}
+          <rect x={66} y={11} width={36} height={10} rx={4} fill="#143426" />
+          <rect x={14} y={28} width={92} height={62} rx={8} fill="#143426" />
+          <rect x={26} y={33} width={68} height={5} rx={2.5} fill={TELLER} />
+          <rect x={24} y={45} width={72} height={38} rx={5} fill={an ? '#D8F654' : '#33483E'} />
+          <path d="M28 70h64" stroke="#143426" strokeWidth={3} strokeLinecap="round" />
+          <path d="M42 68c0-12 36-12 36 0Z" fill={an ? '#C8803A' : '#5C6A62'} />
+        </>
+      )}
+    </svg>
+  );
+}

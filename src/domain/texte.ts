@@ -1,4 +1,4 @@
-import type { Abteilung, Allergen, Art, Ernaehrung, Geraet, Gruppe, Herkunft, Markt, Prioritaet, Rezept, Katalog } from './typen';
+import type { Abteilung, Allergen, Art, Cent, Ernaehrung, Geraet, Gruppe, Herkunft, Markt, Prioritaet, Rezept, Katalog } from './typen';
 import { ernaehrungsform } from './filter';
 
 export const ALLERGEN: Record<Allergen, string> = {
@@ -38,12 +38,30 @@ export const ABLEHNBAR: [Gruppe, string][] = [
   ['huelsenfruechte', 'Hülsenfrüchte'], ['kohl', 'Kohl und Brokkoli'], ['kokos', 'Kokos'], ['scharf', 'Scharfes'], ['alkohol', 'Alkohol'],
 ];
 
+/** Kleine Zeichen vor Auswahl und Überschriften, nur zur Zierde. */
+export const ZEICHEN: Record<Abteilung | Prioritaet, string> & Partial<Record<Gruppe, string>> = {
+  obst_gemuese: '🥦', brot: '🍞', kuehlregal: '🧀', fleisch_fisch: '🥩', tiefkuehl: '❄️', vorrat: '🥫', gewuerze: '🧂', sonstiges: '🧺',
+  guenstig: '💶', schnell: '⏱️', wohlfuehl: '🍲', abwechslung: '🌈',
+  schwein: '🐷', rind: '🐮', gefluegel: '🐔', fisch: '🐟', tofu: '🥢', huelsenfruechte: '🫘', kohl: '🥬', kokos: '🥥', scharf: '🌶️', alkohol: '🍷',
+};
+
 const FORM = { vegan: 'vegan', vegetarisch: 'vegetarisch', fisch: 'mit Fisch', fleisch: 'mit Fleisch' } as const;
 /** Ohne geprüfte Angaben behauptet die App nichts: Eine unbekannte Zutat ist nicht „mit Fleisch“. */
 export function formText(r: Rezept, k: Katalog): string {
   const geprueft = r.zutaten.filter(({ id }) => k.zutaten.get(id)?.ungeprueft !== true);
   const form = ernaehrungsform({ ...r, zutaten: geprueft }, k);
   return geprueft.length < r.zutaten.length && form !== 'fleisch' ? 'Zutat ungeprüft' : FORM[form];
+}
+
+/** Kurze Merkmale für die Karten, das Wichtigste zuerst. */
+export function merkmale(r: Rezept, k: Katalog, jePortion: Cent | null): string[] {
+  const form = formText(r, k);
+  return [
+    form.charAt(0).toLocaleUpperCase('de') + form.slice(1),
+    ...(r.minuten > 0 && r.minuten <= 30 ? ['Schnell'] : []),
+    ...(jePortion !== null && jePortion <= 150 ? ['Günstig'] : []),
+    ...(r.tags.includes('wohlfuehl') ? ['Wohlfühlessen'] : []),
+  ];
 }
 
 /** Das Gericht wird mit rohem Fleisch oder Fisch gegessen. So ein Rezept schlägt die App nie von selbst vor. */

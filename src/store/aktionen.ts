@@ -9,6 +9,8 @@ import { vergissKochstaende } from './kochstand';
 const gespeicherte = (start: Tag) => db.mahlzeiten.where('tag').between(start, plusTage(start, 6), true, true).sortBy('tag');
 /** Nur Gerichte, die es in der Sammlung noch gibt. Die übrigen verschwinden beim nächsten Planen. */
 export const mahlzeitenDerWoche = async (start: Tag) => (await gespeicherte(start)).filter((m) => KATALOG.rezepte.has(m.rezeptId));
+/** Alle Gerichte aller Wochen, für die Übersicht. */
+export const alleMahlzeiten = async () => (await db.mahlzeiten.orderBy('tag').toArray()).filter((m) => KATALOG.rezepte.has(m.rezeptId));
 /** Wie viele geplante Gerichte ab heute nach einer Aktualisierung der Sammlung fehlen. */
 export const verschwundene = async (start: Tag, abTag: Tag) => (await gespeicherte(start)).filter((m) => m.tag >= abTag && !KATALOG.rezepte.has(m.rezeptId)).length;
 

@@ -26,7 +26,7 @@ export default defineConfig({
       manifest: {
         id: APP.datenbank, name: APP.name, short_name: APP.kurzname, description: APP.beschreibung, lang: 'de',
         start_url: '.', scope: '.', display: 'standalone', orientation: 'portrait',
-        background_color: '#F6F6F1', theme_color: '#F6F6F1', categories: ['food', 'lifestyle'],
+        background_color: '#F5F4EE', theme_color: '#143426', categories: ['food', 'lifestyle'],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

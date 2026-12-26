@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { APP } from '../config/app';
 import { KATALOG } from '../data/katalog';
 import { ZUTATEN } from '../data/zutaten';
 import { WOCHENTAGE } from '../domain/datum';
 import { passt } from '../domain/filter';
-import { euro } from '../domain/format';
-import { ABLEHNBAR, ALLERGEN, ERNAEHRUNG, GERAET, MARKT, PRIORITAET } from '../domain/texte';
-import { ALLERGENE, ERNAEHRUNGEN, MAERKTE, PRIORITAETEN, type Gruppe, type Profil } from '../domain/typen';
-import { Hinweis, Knopf, Wahl, Zaehler } from '../ui/bausteine';
-import { Logo } from '../ui/Logo';
+import { euroKurz } from '../domain/format';
+import { ABLEHNBAR, ALLERGEN, ERNAEHRUNG, GERAET, MARKT, PRIORITAET, ZEICHEN } from '../domain/texte';
+import { ALLERGENE, ERNAEHRUNGEN, MAERKTE, PRIORITAETEN, type Profil, type Rezept } from '../domain/typen';
+import { gehe, useWeg } from '../store/haken';
+import { Etappen, Hinweis, Knopf, Pille, SymbolKnopf, Wahl, Zaehler } from '../ui/bausteine';
+import { Geraetebild, GerichtBild } from '../ui/GerichtBild';
+import { Schriftzug } from '../ui/Logo';
 import { Symbol } from '../ui/Symbol';
 
 export const VORGABE: Profil = {
@@ -19,96 +21,82 @@ export const VORGABE: Profil = {
 const umschalten = <T,>(liste: readonly T[], x: T): T[] => (liste.includes(x) ? liste.filter((y) => y !== x) : [...liste, x]);
 
 interface Teil { profil: Profil; setze: (p: Partial<Profil>) => void }
+/** Eine Frage. In der Einrichtung füllt sie eine Seite, im Profil ist sie ein Abschnitt. */
+interface Frage { titel: string; text?: string; Antwort: (t: Teil) => ReactNode }
 
-const Abschnitt = ({ titel, text, children }: { titel: string; text?: string; children: ReactNode }) => (
-  <fieldset className="min-w-0">
-    <legend className="font-titel text-xl font-bold hyphens-auto">{titel}</legend>
-    {text && <p className="mt-0.5 text-grau">{text}</p>}
-    <div className="mt-3">{children}</div>
-  </fieldset>
-);
+const KACHELN = 'grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2.5';
+const PILLEN = 'flex flex-wrap gap-2';
 
-const Personen = ({ profil, setze }: Teil) => (
-  <Abschnitt titel="Für wie viele Personen?">
-    <Zaehler name="Personen" wert={profil.personen} min={1} max={8} onChange={(personen) => setze({ personen })} anzeige={String(profil.personen)} />
-  </Abschnitt>
-);
-const Budget = ({ profil, setze }: Teil) => (
-  <Abschnitt titel="Budget pro Woche" text="Nur für die geplanten Abendessen.">
-    <Zaehler name="Budget" wert={profil.budgetCent} min={1000} max={30000} schritt={500} onChange={(budgetCent) => setze({ budgetCent })} anzeige={euro(profil.budgetCent)} />
-  </Abschnitt>
-);
+const MIN = 1000, MAX = 30000, SCHRITT = 500;
+function Budget({ profil, setze }: Teil) {
+  const { budgetCent } = profil;
+  const knopf = (n: number, wort: string, zeichen: 'minus' | 'plus') => (
+    <button type="button" aria-label={`Budget: ${wort}`} disabled={n < MIN || n > MAX} onClick={() => setze({ budgetCent: n })} className="grid size-[max(44px,min(3.25rem,15vw))] shrink-0 place-items-center rounded-full bg-blatt shadow-karte ring-1 ring-linie transition ring-inset active:brightness-95 disabled:opacity-40"><Symbol name={zeichen} className="size-[min(1.5rem,7vw)]" /></button>
+  );
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        {knopf(budgetCent - SCHRITT, 'weniger', 'minus')}
+        <output className="schein grid min-h-44 min-w-0 flex-1 place-content-center text-center">
+          <span className="text-[min(4rem,17vw)] leading-none font-extrabold tracking-[-0.05em] whitespace-nowrap tabular-nums">{euroKurz(budgetCent)}</span>
+          <span className="mt-1.5 font-semibold text-grau">pro Woche</span>
+        </output>
+        {knopf(budgetCent + SCHRITT, 'mehr', 'plus')}
+      </div>
+      <input
+        type="range" aria-label="Budget pro Woche" aria-valuetext={euroKurz(budgetCent)} min={MIN} max={MAX} step={SCHRITT} value={budgetCent} onChange={(e) => setze({ budgetCent: Number(e.target.value) })}
+        className="regler" style={{ '--wert': `${((budgetCent - MIN) / (MAX - MIN)) * 100}%` } as CSSProperties}
+      />
+      <div aria-hidden className="flex justify-between text-[0.9375rem] text-grau"><span>{euroKurz(MIN)}</span><span>{euroKurz(MAX)}</span></div>
+      <div className="mt-6"><Zaehler name="Personen" titel="Personen am Tisch" symbol="leute" wert={profil.personen} min={1} max={8} onChange={(personen) => setze({ personen })} anzeige={String(profil.personen)} /></div>
+    </>
+  );
+}
+
 const Kochtage = ({ profil, setze }: Teil) => (
-  <Abschnitt titel="An welchen Tagen kochst du?">
+  <>
     <div className="grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] gap-1">
       {WOCHENTAGE.map(({ nr, kurz, lang }) => {
         const an = profil.kochtage.includes(nr);
         return (
           <button
             key={nr} type="button" aria-pressed={an} onClick={() => setze({ kochtage: umschalten(profil.kochtage, nr) })}
-            className={`h-13 rounded-2xl font-titel text-lg font-bold transition ${an ? 'bg-kraut text-auf-kraut' : 'bg-blatt shadow-karte'}`}
+            className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl font-bold transition ${an ? 'bg-wahl text-auf-wahl' : 'bg-blatt shadow-karte'}`}
           >
             <span aria-hidden>{kurz}</span>
             <span className="sr-only">{lang}</span>
+            <span aria-hidden className={`grid size-6 place-items-center rounded-full ${an ? 'bg-marke text-auf-marke' : 'border-2 border-rand/50'}`}>{an && <Symbol name="haken" className="size-4 stroke-3" />}</span>
           </button>
         );
       })}
     </div>
     {profil.kochtage.length === 0 && <p role="alert" className="mt-3 font-semibold text-tomate">Wähle mindestens einen Tag.</p>}
-  </Abschnitt>
+  </>
 );
-const Ernaehrungsweise = ({ profil, setze }: Teil) => (
-  <Abschnitt titel="Wie isst du?">
-    <div className="grid grid-cols-2 gap-2">
-      {ERNAEHRUNGEN.map((e) => <Wahl key={e} an={profil.ernaehrung === e} onClick={() => setze({ ernaehrung: e })} {...ERNAEHRUNG[e]} />)}
-    </div>
-  </Abschnitt>
-);
+
 function Allergien({ profil, setze }: Teil) {
   const [offen, setOffen] = useState(profil.allergien.length > 0);
   return (
-    <Abschnitt titel="Allergien oder Unverträglichkeiten?">
-      <div className="grid grid-cols-2 gap-2">
+    <>
+      <div className="grid grid-cols-2 gap-2.5">
         <Wahl an={!offen} onClick={() => { setOffen(false); setze({ allergien: [] }); }} titel="Nein" />
         <Wahl an={offen} onClick={() => setOffen(true)} titel="Ja" />
       </div>
       {offen && (
         <>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {ALLERGENE.map((a) => <Wahl key={a} an={profil.allergien.includes(a)} onClick={() => setze({ allergien: umschalten(profil.allergien, a) })} titel={ALLERGEN[a]} />)}
+          <div className={`mt-4 ${PILLEN}`}>
+            {ALLERGENE.map((a) => <Pille key={a} an={profil.allergien.includes(a)} onClick={() => setze({ allergien: umschalten(profil.allergien, a) })}>{ALLERGEN[a]}</Pille>)}
           </div>
-          <div className="mt-3">
+          <div className="mt-4">
             <Hinweis art="achtung" titel="Es zählt immer die Packung.">
               <p>Solche Gerichte schlägt die App nie vor. Spuren („kann … enthalten“) kennt sie aber nicht. Lies jede Zutatenliste.</p>
             </Hinweis>
           </div>
         </>
       )}
-    </Abschnitt>
+    </>
   );
 }
-
-const Haushalt = (t: Teil) => (
-  <>
-    <Personen {...t} />
-    <Budget {...t} />
-    <Abschnitt titel="Wo kaufst du ein?" text="Die Preise sind noch geschätzt und für alle Märkte gleich.">
-      <div className="grid grid-cols-2 gap-2">
-        {MAERKTE.map((m) => <Wahl key={m} an={t.profil.markt === m} onClick={() => t.setze({ markt: m })} titel={MARKT[m]} />)}
-      </div>
-    </Abschnitt>
-  </>
-);
-const Tage = (t: Teil) => (
-  <>
-    <Kochtage {...t} />
-    <Abschnitt titel="Womit beginnt deine Woche?" text="Am besten mit dem Tag, an dem du einkaufst.">
-      <div className="grid grid-cols-2 gap-2">
-        {WOCHENTAGE.map(({ nr, lang }) => <Wahl key={nr} an={t.profil.ersterTag === nr} onClick={() => t.setze({ ersterTag: nr })} titel={lang} />)}
-      </div>
-    </Abschnitt>
-  </>
-);
 
 function Abgelehnt({ profil, setze }: Teil) {
   const [suche, setSuche] = useState('');
@@ -124,49 +112,87 @@ function Abgelehnt({ profil, setze }: Teil) {
   const einzelne = profil.abgelehnt.filter((id) => !id.startsWith('gruppe:'));
   const lehneAb = (id: string) => setze({ abgelehnt: umschalten(profil.abgelehnt, id) });
   return (
-    <Abschnitt titel="Was magst du nicht?">
-      <div className="flex flex-wrap gap-2">
-        {ABLEHNBAR.map(([g, name]: [Gruppe, string]) => <Wahl key={g} an={profil.abgelehnt.includes(`gruppe:${g}`)} onClick={() => lehneAb(`gruppe:${g}`)} titel={name} />)}
-        {einzelne.map((id) => <Wahl key={id} an onClick={() => lehneAb(id)} titel={KATALOG.zutaten.get(id)?.name ?? id} />)}
+    <>
+      <div className={PILLEN}>
+        {ABLEHNBAR.map(([g, name]) => <Pille key={g} zeichen={ZEICHEN[g]} an={profil.abgelehnt.includes(`gruppe:${g}`)} onClick={() => lehneAb(`gruppe:${g}`)}>{name}</Pille>)}
+        {einzelne.map((id) => <Pille key={id} an onClick={() => lehneAb(id)}>{KATALOG.zutaten.get(id)?.name ?? id}</Pille>)}
       </div>
-      <label className="mt-3 flex min-h-13 items-center gap-2.5 rounded-full bg-blatt px-5 shadow-karte focus-within:outline-3 focus-within:outline-kraut">
-        <Symbol name="suche" className="size-5 text-grau" />
+      <label className="mt-4 flex min-h-13 items-center gap-2.5 rounded-full bg-blatt px-5 shadow-karte focus-within:outline-3 focus-within:outline-kraut">
+        <Symbol name="suche" className="size-5" />
         <span className="sr-only">Einzelne Zutat suchen</span>
         <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Einzelne Zutat suchen" className="min-h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-grau" />
       </label>
       {treffer.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {treffer.map((z) => <Wahl key={z.id} an={profil.abgelehnt.includes(z.id)} onClick={() => lehneAb(z.id)} titel={z.name} />)}
+        <div className={`mt-3 ${PILLEN}`}>
+          {treffer.map((z) => <Pille key={z.id} an={profil.abgelehnt.includes(z.id)} onClick={() => lehneAb(z.id)}>{z.name}</Pille>)}
         </div>
       )}
       {suche.trim().length >= 2 && treffer.length === 0 && <p className="mt-2 text-grau">Diese Zutat kennt die App nicht.</p>}
-    </Abschnitt>
+    </>
   );
 }
-const Essen = (t: Teil) => <><Ernaehrungsweise {...t} /><Allergien {...t} /><Abgelehnt {...t} /></>;
 
-const Kueche = ({ profil, setze }: Teil) => (
-  <>
-    <Abschnitt titel="Was steht in deiner Küche?">
-      <div className="grid grid-cols-2 gap-2">
-        {(['herd', 'ofen'] as const).map((g) => <Wahl key={g} an={profil.geraete.includes(g)} onClick={() => setze({ geraete: umschalten(profil.geraete, g) })} titel={GERAET[g]} />)}
+const FRAGEN = {
+  markt: {
+    titel: 'Wo kaufst du ein?', text: 'Die Preise sind noch geschätzt und für alle Märkte gleich.',
+    Antwort: ({ profil, setze }) => <div className={KACHELN}>{MAERKTE.map((m) => <Wahl key={m} an={profil.markt === m} onClick={() => setze({ markt: m })} titel={MARKT[m]} />)}</div>,
+  },
+  budget: { titel: 'Was darf die Woche kosten?', text: 'Nur für die geplanten Abendessen.', Antwort: Budget },
+  tage: { titel: 'An welchen Tagen kochst du?', Antwort: Kochtage },
+  ersterTag: {
+    titel: 'Womit beginnt deine Woche?', text: 'Am besten mit dem Tag, an dem du einkaufst.',
+    Antwort: ({ profil, setze }) => <div className={KACHELN}>{WOCHENTAGE.map(({ nr, lang }) => <Wahl key={nr} an={profil.ersterTag === nr} onClick={() => setze({ ersterTag: nr })} titel={lang} />)}</div>,
+  },
+  ernaehrung: {
+    titel: 'Wie isst du?',
+    Antwort: ({ profil, setze }) => <div className="grid gap-2.5">{ERNAEHRUNGEN.map((e) => <Wahl key={e} an={profil.ernaehrung === e} onClick={() => setze({ ernaehrung: e })} {...ERNAEHRUNG[e]} />)}</div>,
+  },
+  allergien: { titel: 'Allergien oder Unverträglichkeiten?', Antwort: Allergien },
+  abgelehnt: { titel: 'Was magst du nicht?', text: 'Das plant die App nie ein.', Antwort: Abgelehnt },
+  wichtig: {
+    titel: 'Was ist dir wichtig?', text: 'Du kannst mehreres wählen.',
+    Antwort: ({ profil, setze }) => <div className={PILLEN}>{PRIORITAETEN.map((p) => <Pille key={p} zeichen={ZEICHEN[p]} an={profil.prioritaeten.includes(p)} onClick={() => setze({ prioritaeten: umschalten(profil.prioritaeten, p) })}>{PRIORITAET[p].titel}</Pille>)}</div>,
+  },
+  kueche: {
+    titel: 'Was steht in deiner Küche?', text: 'Tippe an, was du benutzen willst.',
+    Antwort: ({ profil, setze }) => (
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+        {(['herd', 'ofen'] as const).map((g) => {
+          const an = profil.geraete.includes(g);
+          return (
+            <button key={g} type="button" aria-pressed={an} onClick={() => setze({ geraete: umschalten(profil.geraete, g) })} className={`relative grid justify-items-center gap-3 rounded-3xl bg-blatt p-4 pt-5 text-lg font-bold shadow-karte ring-inset transition ${an ? 'ring-2 ring-tinte' : 'ring-1 ring-linie'}`}>
+              <Geraetebild art={g} an={an} />
+              {GERAET[g]}
+              {an && <span aria-hidden className="absolute top-3 right-3 grid size-6 place-items-center rounded-full bg-wahl text-marke"><Symbol name="haken" className="size-4 stroke-3" /></span>}
+            </button>
+          );
+        })}
       </div>
-    </Abschnitt>
-    <Abschnitt titel="Was ist dir wichtig?" text="Du kannst mehreres wählen.">
-      <div className="grid gap-2">
-        {PRIORITAETEN.map((p) => <Wahl key={p} an={profil.prioritaeten.includes(p)} onClick={() => setze({ prioritaeten: umschalten(profil.prioritaeten, p) })} {...PRIORITAET[p]} />)}
-      </div>
-    </Abschnitt>
-  </>
-);
+    ),
+  },
+} satisfies Record<string, Frage>;
+type Fragename = keyof typeof FRAGEN;
 
-/** Bereiche im Profil. Die Einrichtung zeigt daraus nur das Wichtigste auf einer Seite. */
+const SCHRITTE: Fragename[] = ['markt', 'budget', 'tage', 'ernaehrung', 'allergien', 'abgelehnt', 'wichtig', 'kueche'];
+
+/** Bereiche im Profil: dieselben Fragen, nach Thema gebündelt. */
 export const BEREICHE = [
-  { id: 'haushalt', titel: 'Haushalt und Budget', Teil: Haushalt },
-  { id: 'tage', titel: 'Kochtage', Teil: Tage },
-  { id: 'essen', titel: 'Essen und Allergien', Teil: Essen },
-  { id: 'kueche', titel: 'Küche und Vorlieben', Teil: Kueche },
-] as const;
+  { id: 'haushalt', titel: 'Haushalt und Budget', fragen: ['budget', 'markt'] },
+  { id: 'tage', titel: 'Kochtage', fragen: ['tage', 'ersterTag'] },
+  { id: 'essen', titel: 'Essen und Allergien', fragen: ['ernaehrung', 'allergien', 'abgelehnt'] },
+  { id: 'kueche', titel: 'Küche und Vorlieben', fragen: ['kueche', 'wichtig'] },
+] as const satisfies { id: string; titel: string; fragen: Fragename[] }[];
+
+export function Abschnitt({ frage, ...teil }: Teil & { frage: Fragename }) {
+  const { titel, text, Antwort }: Frage = FRAGEN[frage];
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-xl font-bold tracking-tight hyphens-auto">{titel}</legend>
+      {text && <p className="mt-0.5 text-grau">{text}</p>}
+      <div className="mt-3"><Antwort {...teil} /></div>
+    </fieldset>
+  );
+}
 
 const passende = (p: Profil) => {
   let n = 0;
@@ -208,34 +234,65 @@ export function vergissEntwurf() {
 // iPhone: Safari und die installierte App speichern getrennt.
 const imSafariTab = 'standalone' in navigator && !(navigator as { standalone?: boolean }).standalone;
 
+const BEISPIELE: { id: string; bild: Rezept['bild'] }[] = [
+  { id: 'start-a', bild: { typ: 'curry', grund: '#E0A03C', akzente: ['#C8452E', '#5E9151', '#F1E3B8'] } },
+  { id: 'start-b', bild: { typ: 'pasta', grund: '#EBCB7A', akzente: ['#C8452E', '#F4EEDC', '#5E9151'] } },
+  { id: 'start-c', bild: { typ: 'pfanne', grund: '#8DA653', akzente: ['#E3A72F', '#C8452E', '#F4EEDC'] } },
+];
+
+function Willkommen() {
+  return (
+    <main className="dunkel flex min-h-dvh flex-col bg-wald text-auf-wald">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <Schriftzug />
+        <div aria-hidden className="my-auto flex items-center justify-center py-8">
+          {BEISPIELE.map((b, i) => <GerichtBild key={b.id} rezept={b} className={i === 1 ? 'relative z-1 -mx-7 size-44' : 'size-32'} />)}
+        </div>
+        <h1 className="text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.04em]">Was gibt es diese Woche zu essen?</h1>
+        <p className="mt-3 text-lg text-wald-grau">{APP.name} plant deine Abendessen und schreibt die Einkaufsliste. Acht kurze Fragen, dann steht deine Woche.</p>
+        {imSafariTab && (
+          <div className="mt-5 text-tinte">
+            <Hinweis titel="Zuerst auf den Home-Bildschirm legen">
+              <p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Öffne die App von dort. Was du hier in Safari eingibst, fehlt sonst in der App.</p>
+            </Hinweis>
+          </div>
+        )}
+        <Knopf className="fest mt-6 w-full" onClick={() => gehe('start/1')}>Los geht’s</Knopf>
+        <p className="mt-3 text-center text-[0.9375rem] text-wald-grau">Deine Angaben bleiben auf diesem Gerät.</p>
+      </div>
+    </main>
+  );
+}
+
+/** Eine Frage je Seite. Alles ist vorbelegt, man kann also einfach weitertippen. */
 export function Einrichtung({ onFertig, laeuft }: { onFertig: (p: Profil) => void; laeuft: boolean }) {
   const [profil, setProfil] = useState(ladeEntwurf);
   useEffect(() => { merkeEntwurf(profil); }, [profil]);
-  const teil = { profil, setze: (p: Partial<Profil>) => setProfil((alt) => ({ ...alt, ...p })) };
+  const [ort, nummer] = useWeg();
+  const nr = ort === 'start' ? Math.min(SCHRITTE.length, Math.max(0, Math.floor(Number(nummer)) || 0)) : 0;
+  const ueberschrift = useRef<HTMLHeadingElement>(null);
+  // Nach dem Blättern oben anfangen. Ein Screenreader liest die neue Frage vor.
+  useEffect(() => { scrollTo(0, 0); ueberschrift.current?.focus({ preventScroll: true }); }, [nr]);
+  if (nr === 0) return <Willkommen />;
+
+  const letzte = nr === SCHRITTE.length;
+  const { titel, text, Antwort }: Frage = FRAGEN[SCHRITTE[nr - 1]!];
   return (
-    <main className="mx-auto max-w-xl px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-44">
-      <Logo className="h-16 w-auto" />
-      <h1 className="mt-5 text-[2.25rem] leading-[1.05] font-extrabold tracking-tight">Was gibt es diese Woche zu essen?</h1>
-      <p className="mt-3 text-lg">{APP.name} plant deine Abendessen und schreibt die Einkaufsliste. Fünf kurze Fragen, dann steht deine Woche.</p>
-      {imSafariTab && (
-        <div className="mt-5">
-          <Hinweis titel="Zuerst auf den Home-Bildschirm legen">
-            <p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Öffne die App von dort. Was du hier in Safari eingibst, fehlt sonst in der App.</p>
-          </Hinweis>
-        </div>
-      )}
-      <div className="mt-8 space-y-9">
-        <Personen {...teil} />
-        <Budget {...teil} />
-        <Kochtage {...teil} />
-        <Ernaehrungsweise {...teil} />
-        <Allergien {...teil} />
+    <main className="mx-auto max-w-xl px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-44">
+      <div className="flex items-center gap-3">
+        <SymbolKnopf symbol="links" titel="Zurück" onClick={() => gehe(`start/${nr - 1}`)} className="bg-blatt shadow-karte" />
+        <Etappen nr={nr} von={SCHRITTE.length} />
+        <span className="text-[0.9375rem] font-semibold text-grau tabular-nums"><span className="sr-only">Frage </span>{nr}<span aria-hidden>/</span><span className="sr-only"> von </span>{SCHRITTE.length}</span>
       </div>
-      <p className="mt-8 text-[0.9375rem] text-grau">Alles andere kannst du später im Profil ändern. Deine Angaben bleiben auf diesem Gerät.</p>
-      <div className="leiste fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-papier from-75% to-transparent px-5 pt-8 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-w-xl space-y-2">
-          <Passend profil={profil} />
-          <Knopf className="w-full text-lg" disabled={laeuft || profil.kochtage.length === 0 || passende(profil) === 0} onClick={() => onFertig(profil)}>Woche planen</Knopf>
+      <h1 ref={ueberschrift} tabIndex={-1} className="mt-7 text-[1.875rem] leading-[1.12] font-extrabold outline-none hyphens-auto">{titel}</h1>
+      {text && <p className="mt-1.5 text-lg text-grau">{text}</p>}
+      <div key={nr} role="group" aria-label={titel} className="neu mt-6"><Antwort profil={profil} setze={(p) => setProfil((alt) => ({ ...alt, ...p }))} /></div>
+      <div className="leiste fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-papier from-75% to-transparent px-4 pt-8 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="mx-auto max-w-xl space-y-2.5">
+          {nr >= 4 && <Passend profil={profil} />}
+          {letzte
+            ? <Knopf className="fest w-full" disabled={laeuft || profil.kochtage.length === 0 || passende(profil) === 0} onClick={() => onFertig(profil)}>Woche planen</Knopf>
+            : <Knopf className="fest w-full" disabled={profil.kochtage.length === 0} onClick={() => gehe(`start/${nr + 1}`)}>Weiter</Knopf>}
         </div>
       </div>
     </main>

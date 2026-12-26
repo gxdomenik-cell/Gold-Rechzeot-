@@ -1,5 +1,5 @@
 import { guenstigstePackungen, type Einkaufsmenge } from './packungen';
-import { ABTEILUNGEN, type Abteilung, type Cent, type Katalog, type Mahlzeit, type Preis, type Tag, type Zutat } from './typen';
+import { ABTEILUNGEN, type Abteilung, type Cent, type Katalog, type Mahlzeit, type Preis, type Rezept, type Tag, type Zutat } from './typen';
 
 export interface Position extends Einkaufsmenge {
   zutat: Zutat;
@@ -76,4 +76,19 @@ export function einkaufsliste(
     geschaetzt: kaufen.some((p) => p.preis?.quelle === 'geschaetzt'),
     anzahlOhnePreis: kaufen.filter((p) => p.ohnePreis).length,
   };
+}
+
+/**
+ * Anteiliger Preis je Portion: nur was in den Topf kommt, ohne Reste und Grundvorrat.
+ * `null`, wenn eine Zutat keinen Preis hat. Eine zu kleine Zahl wäre irreführend.
+ */
+export function preisJePortion(rezept: Rezept, portionen: number, katalog: Katalog): Cent | null {
+  if (rezept.zutaten.some(({ id }) => katalog.zutaten.get(id)?.ungeprueft)) return null;
+  const { gruppen } = einkaufsliste([{ tag: '', rezeptId: rezept.id, portionen, fest: false }], katalog);
+  let summe = 0;
+  for (const p of gruppen.flatMap((g) => g.positionen)) {
+    if (p.ohnePreis) return null;
+    summe += p.cent * Math.min(1, p.bedarf / p.gekauft);
+  }
+  return summe > 0 ? Math.round(summe / portionen) : null;
 }

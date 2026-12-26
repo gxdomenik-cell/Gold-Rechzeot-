@@ -2,111 +2,113 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { KATALOG } from '../data/katalog';
 import { ladeDetail } from '../data/sammlung';
-import { plusTage, tagImMonat, tagKurz, tagLang, tagUndMonat, wochentag, wochentage } from '../domain/datum';
-import { einkaufsliste } from '../domain/einkauf';
+import { plusTage, tagImMonat, tagKurz, tagLang, tagUndMonat, tagUndMonatKurz, wochentag, wochentage } from '../domain/datum';
+import { einkaufsliste, preisJePortion } from '../domain/einkauf';
 import { passt } from '../domain/filter';
-import { dauer, euro, summe } from '../domain/format';
-import { formText } from '../domain/texte';
+import { dauer, euro, euroKurz, summe } from '../domain/format';
+import { MARKT, merkmale } from '../domain/texte';
 import type { Mahlzeit, Profil, Tag } from '../domain/typen';
 import { ladeFavoriten, legeAuf, mahlzeitenDerWoche, offenerRueckweg, plane, speichereProfil, stelleWiederHer, vergissRueckweg, verschwundene, zuletztGekocht, type Rueckweg, type Sicherung } from '../store/aktionen';
 import { db, leererStand } from '../store/db';
 import { useAktion } from '../store/haken';
-import { Blatt, Hinweis, Knopf, Knopflink, Meldung } from '../ui/bausteine';
-import { GerichtBild } from '../ui/GerichtBild';
+import { Blatt, Hinweis, Knopf, Knopflink, Meldung, Merkmale } from '../ui/bausteine';
+import { Bildkachel } from '../ui/GerichtBild';
 import { konflikte, Konflikthinweis } from '../ui/Konflikte';
+import { Leiste } from '../ui/Leiste';
 import { Symbol } from '../ui/Symbol';
 import { Wochenkopf, type Wochenwahl } from '../ui/Wochenkopf';
 import { Tagesblatt } from './Tagesblatt';
 
 const tagName = (tag: Tag, heute: Tag) => (tag === heute ? 'Heute' : tag === plusTage(heute, 1) ? 'Morgen' : tagLang(tag));
 
-function Angaben({ gericht, personen }: { gericht: Mahlzeit; personen: number }) {
-  const rezept = KATALOG.rezepte.get(gericht.rezeptId)!;
-  return (
-    <span className="text-[0.9375rem] leading-snug text-grau">
-      {dauer(rezept.minuten)}, {formText(rezept, KATALOG)}
-      {gericht.portionen !== personen && <>, <b className="whitespace-nowrap">{gericht.portionen === 1 ? '1 Portion' : `${gericht.portionen} Portionen`}</b></>}
-      {gericht.fest && <>, <span className="whitespace-nowrap text-kraut"><Symbol name="fest" className="mr-0.5 inline size-4 align-[-0.15em]" />festgehalten</span></>}
-    </span>
-  );
-}
+const PILLE = 'inline-flex items-center gap-1 rounded-full bg-flaeche px-2 py-0.5 text-[0.8125rem] font-semibold whitespace-nowrap';
 
-/** Das nächste Gericht, groß. */
-function Grosskarte({ gericht, heute, personen, onAendern }: { gericht: Mahlzeit; heute: Tag; personen: number; onAendern: () => void }) {
+/** Ein Tag mit Gericht. Das nächste Gericht hat zusätzlich „Jetzt kochen“. */
+function Tageskarte({ gericht, heute, personen, naechstes, onAendern }: { gericht: Mahlzeit; heute: Tag; personen: number; naechstes: boolean; onAendern: () => void }) {
   const rezept = KATALOG.rezepte.get(gericht.rezeptId)!;
-  const weg = `${rezept.id}/${gericht.portionen}`;
+  const { tag, portionen } = gericht;
+  const preis = preisJePortion(rezept, portionen, KATALOG);
+  const weg = `${rezept.id}/${portionen}`;
+  const name = tagName(tag, heute);
   return (
-    <li className="neu overflow-hidden rounded-3xl bg-blatt shadow-karte">
-      <a href={`#/rezepte/${weg}`} className="block">
-        <span className="grid place-items-center py-5" style={{ background: `color-mix(in oklab, ${rezept.bild.grund} 26%, var(--blatt))` }}>
-          <GerichtBild rezept={rezept} className="size-40 max-w-full" />
-        </span>
-        <span className="block px-5 pt-4">
-          <span className="block font-bold text-kraut">{tagName(gericht.tag, heute)}<span className="sr-only">, {tagUndMonat(gericht.tag)}</span></span>
-          <span data-titel className="mt-0.5 mb-1 block font-titel text-2xl leading-[1.15] font-bold text-balance hyphens-auto">{rezept.titel}</span>
-          <Angaben gericht={gericht} personen={personen} />
-        </span>
-      </a>
-      <div className="flex flex-wrap gap-2 p-5 pt-4">
-        <Knopflink href={`#/kochen/${weg}`} symbol="kochen" className="grow">Kochen</Knopflink>
-        <Knopf art="zweit" symbol="tausch" className="grow" aria-label={`Ändern: ${rezept.titel}`} onClick={onAendern}>Ändern</Knopf>
+    <li id={`tag-${tag}`} className="neu scroll-mt-4">
+      <h2 className="flex flex-wrap items-baseline gap-x-2 px-1 text-lg font-bold">{name}<span className="text-[0.9375rem] font-normal tracking-normal text-grau">{name !== tagLang(tag) && `${tagLang(tag)}, `}{tagUndMonatKurz(tag)}</span></h2>
+      <div className="relative mt-2 overflow-hidden rounded-3xl bg-blatt shadow-karte">
+        <a href={`#/rezepte/${weg}`} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 p-3 active:bg-linie/40">
+          <Bildkachel rezept={rezept} className="size-[min(6.25rem,27vw)] rounded-2xl" />
+          <span className="min-w-0 flex-[1_1_9rem]">
+            <span className={`flex min-h-6 flex-wrap items-center gap-1 ${tag >= heute ? 'pr-[min(2.5rem,12vw)]' : ''}`}>
+              {gericht.fest && <span className={PILLE}><Symbol name="fest" className="size-3.5" />festgehalten</span>}
+              {portionen !== personen && <span className={PILLE}>{portionen === 1 ? '1 Portion' : `${portionen} Portionen`}</span>}
+              <Merkmale liste={merkmale(rezept, KATALOG, preis).slice(0, 2)} />
+            </span>
+            <span data-titel className="mt-1.5 block text-[1.0625rem] leading-snug font-bold tracking-tight hyphens-auto">{rezept.titel}</span>
+            <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-[0.9375rem]">
+              <span className="text-grau">{dauer(rezept.minuten)}</span>
+              {preis !== null && <span className="font-bold tabular-nums">ca. {euro(preis)} p. P.</span>}
+            </span>
+          </span>
+        </a>
+        {tag >= heute && (
+          <button type="button" aria-label={`Ändern: ${rezept.titel}`} onClick={onAendern} className="absolute top-1 right-1 grid size-[max(44px,min(2.75rem,12vw))] place-items-center rounded-full text-grau active:bg-flaeche">
+            <Symbol name="tausch" className="size-[min(1.25rem,6vw)]" />
+          </button>
+        )}
+        {naechstes && (
+          <a href={`#/kochen/${weg}`} className="flex min-h-14 items-center gap-3 border-t border-linie px-3.5 py-2 font-bold active:bg-linie/40">
+            <span aria-hidden className="grid size-9 place-items-center rounded-full bg-limette text-auf-limette"><Symbol name="start" className="size-4" /></span>
+            Jetzt kochen
+            <Symbol name="rechts" className="ml-auto size-5 text-grau" />
+          </a>
+        )}
       </div>
     </li>
   );
 }
 
-function Tagzeile({ tag, heute, gericht, personen, leer, onAendern }: { tag: Tag; heute: Tag; gericht?: Mahlzeit; personen: number; leer: string; onAendern: () => void }) {
-  const rezept = gericht && KATALOG.rezepte.get(gericht.rezeptId);
-  const vorbei = tag < heute;
-  const datum = (
-    <>
-      <span className="sr-only">{tagLang(tag)}, {tagUndMonat(tag)}{tag === heute && ', heute'}</span>
-      <span aria-hidden className={`w-9 shrink-0 text-center leading-none ${tag === heute ? 'text-kraut' : ''}`}>
-        <span className="block font-titel font-bold">{tagKurz(tag)}</span>
-        <span className={`mt-1 block text-[0.9375rem] tabular-nums ${tag === heute ? '' : 'text-grau'}`}>{tagImMonat(tag)}</span>
-      </span>
-    </>
-  );
+/** Ein Tag ohne Gericht. */
+const Leertag = ({ tag, heute, text, onAendern }: { tag: Tag; heute: Tag; text: string; onAendern: () => void }) => (
+  <li id={`tag-${tag}`} className="flex scroll-mt-4 items-center gap-2 rounded-3xl border-2 border-dashed border-rand/35 py-1.5 pr-1.5 pl-4">
+    <div className="min-w-0 flex-1">
+      <h2 className="text-base leading-tight font-bold">{tagName(tag, heute)} <span className="font-normal tracking-normal text-grau">{tagUndMonatKurz(tag)}</span></h2>
+      <p className="text-[0.9375rem] leading-snug text-grau">{text}</p>
+    </div>
+    {tag >= heute && (
+      <button type="button" aria-label={`Gericht für ${tagLang(tag)} aussuchen`} onClick={onAendern} className="grid size-12 shrink-0 place-items-center rounded-full bg-flaeche active:brightness-95"><Symbol name="plus" className="size-5" /></button>
+    )}
+  </li>
+);
+
+/** Kosten und Budget im dunklen Kopf. */
+function Kosten({ kosten, geschaetzt, profil }: { kosten: number; geschaetzt: boolean; profil: Profil }) {
+  const rest = profil.budgetCent - kosten;
   return (
-    <li className={`flex items-center rounded-3xl ${rezept ? 'bg-blatt shadow-karte' : 'border-2 border-dashed border-linie'}`}>
-      {rezept ? (
-        <a href={`#/rezepte/${rezept.id}/${gericht.portionen}`} className="flex min-h-20 min-w-0 flex-1 items-center gap-3 rounded-3xl py-2.5 pl-3">
-          {datum}
-          <GerichtBild rezept={rezept} className="size-14 shrink-0" />
-          <span className="min-w-0">
-            <span data-titel className="block leading-snug font-bold hyphens-auto">{rezept.titel}</span>
-            <Angaben gericht={gericht} personen={personen} />
-          </span>
-        </a>
-      ) : (
-        <p className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-grau">{datum}<span className="text-[0.9375rem] leading-snug">{leer}</span></p>
-      )}
-      {!vorbei && (
-        <button type="button" aria-label={rezept ? `Ändern: ${rezept.titel}` : `Gericht für ${tagLang(tag)} aussuchen`} onClick={onAendern} className="mx-1.5 grid size-12 shrink-0 place-items-center rounded-full text-grau active:bg-kraut-hell">
-          <Symbol name={rezept ? 'tausch' : 'plus'} />
-        </button>
-      )}
-    </li>
+    <div className="mt-4">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums">{summe(kosten, geschaetzt)}</span>
+        <span className={rest < 0 ? 'font-bold text-wald-rot' : 'text-wald-grau'}>{rest < 0 ? `${euro(-rest)} zu viel` : `von ${euroKurz(profil.budgetCent)}`}</span>
+        <span className="ml-auto flex items-center gap-1.5 self-center text-[0.9375rem] text-wald-grau"><Symbol name="laden" className="size-4" />{MARKT[profil.markt].split(' Marken')[0]}</span>
+      </p>
+      <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
+        <div className={`h-full rounded-full transition-[width] duration-300 ${rest < 0 ? 'bg-wald-rot' : 'bg-limette'}`} style={{ width: `${Math.min(100, (kosten / Math.max(1, profil.budgetCent)) * 100)}%` }} />
+      </div>
+    </div>
   );
 }
 
-function Budget({ kosten, geschaetzt, budget, offen }: { kosten: number; geschaetzt: boolean; budget: number; offen: number }) {
-  const rest = budget - kosten;
-  return (
-    <a href="#/einkauf" className="block rounded-3xl bg-blatt px-5 py-4 shadow-karte active:brightness-95">
-      <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-titel text-2xl font-bold tabular-nums">{summe(kosten, geschaetzt)}</span>
-        <span className={`tabular-nums ${rest < 0 ? 'font-bold text-tomate' : 'text-grau'}`}>{rest < 0 ? `${euro(-rest)} zu viel` : `${euro(rest)} übrig`}</span>
-      </span>
-      <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-linie">
-        <span className={`block h-full rounded-full transition-[width] duration-300 ${rest < 0 ? 'bg-tomate' : 'bg-kraut'}`} style={{ width: `${Math.min(100, (kosten / Math.max(1, budget)) * 100)}%` }} />
-      </span>
-      <span className="mt-2.5 flex items-center justify-between font-semibold">
-        {offen === 0 ? 'Alles eingekauft' : `Einkaufsliste, ${offen} offen`}<Symbol name="rechts" className="size-5 text-grau" />
-      </span>
-    </a>
-  );
-}
+/** Die sieben Tage im Kopf. Ein Tipp springt zum Tag, ein Punkt heißt: Hier ist etwas geplant. */
+const Tagesleiste = ({ tage, heute, geplant, gewaehlt, onTag }: { tage: Tag[]; heute: Tag; geplant: (t: Tag) => boolean; gewaehlt: Tag | undefined; onTag: (t: Tag) => void }) => (
+  <div role="group" aria-label="Tage" className="-mx-1 mt-4 grid grid-cols-7">
+    {tage.map((t) => (
+      <button key={t} type="button" disabled={t < heute && !geplant(t)} onClick={() => onTag(t)} className="flex min-w-0 flex-col items-center gap-1 pb-1 disabled:opacity-45">
+        <span className="sr-only">Zu {tagLang(t)}, {tagUndMonat(t)}{t === heute && ', heute'}</span>
+        <span aria-hidden className={`text-[min(0.8125rem,4.5vw)] font-semibold ${t === gewaehlt ? 'text-limette' : 'text-wald-grau'}`}>{tagKurz(t)}</span>
+        <span aria-hidden className={`grid size-[min(2.25rem,11.5vw)] place-items-center rounded-full text-[min(1rem,5.5vw)] font-bold tabular-nums transition ${t === gewaehlt ? 'bg-limette text-auf-limette' : ''}`}>{tagImMonat(t)}</span>
+        <span className={`size-1 rounded-full ${geplant(t) ? 'bg-limette' : ''}`} />
+      </button>
+    ))}
+  </div>
+);
 
 export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   const { start, heute } = wahl;
@@ -121,6 +123,8 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   }), [start, heute]);
   const [blattTag, setBlattTag] = useState<Tag | null>(null);
   const [nachfrage, setNachfrage] = useState(false);
+  const [gewaehlt, setGewaehlt] = useState<Tag | null>(null);
+  const [zeigeVorbei, setZeigeVorbei] = useState(false);
   const [vorher, setVorher] = useState<Rueckweg | null>(offenerRueckweg);
   useEffect(() => vergissRueckweg, []);
   const { tu, fehler, laeuft } = useAktion();
@@ -165,14 +169,29 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
     return profil.kochtage.includes(wochentag(t)) ? 'Noch nichts geplant' : 'Kein Kochtag';
   };
   const gerichtAm = (t: Tag) => mahlzeiten.find((m) => m.tag === t);
-  const zeile = (t: Tag) => <Tagzeile key={`${t}${gerichtAm(t)?.rezeptId}`} tag={t} heute={heute} gericht={gerichtAm(t)} personen={profil.personen} leer={leer(t)} onAendern={() => setBlattTag(t)} />;
   const kommende = tage.filter((t) => t >= heute);
   const vergangene = tage.filter((t) => t < heute && gerichtAm(t));
-  const gross = kommende.find(gerichtAm);
+  const naechster = kommende.find(gerichtAm);
+  const zeile = (t: Tag) => {
+    const gericht = gerichtAm(t);
+    return gericht
+      ? <Tageskarte key={`${t}${gericht.rezeptId}`} gericht={gericht} heute={heute} personen={profil.personen} naechstes={t === naechster} onAendern={() => setBlattTag(t)} />
+      : <Leertag key={t} tag={t} heute={heute} text={leer(t)} onAendern={() => setBlattTag(t)} />;
+  };
+  const zuTag = (t: Tag) => {
+    setGewaehlt(t);
+    if (t < heute) setZeigeVorbei(true);
+    // Erst nach dem Zeichnen, damit auch eben Aufgeklapptes schon da ist.
+    setTimeout(() => document.getElementById(`tag-${t}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
 
   return (
-    <main className="mx-auto max-w-xl px-4 pb-40">
-      <Wochenkopf {...wahl} />
+    <main className="pb-52">
+      <Wochenkopf {...wahl}>
+        {mahlzeiten.length > 0 && <Kosten kosten={liste.summe} geschaetzt={liste.geschaetzt} profil={profil} />}
+        <Tagesleiste tage={tage} heute={heute} geplant={(t) => !!gerichtAm(t)} gewaehlt={gewaehlt && tage.includes(gewaehlt) ? gewaehlt : tage.find((t) => t === heute)} onTag={zuTag} />
+      </Wochenkopf>
+      <div className="mx-auto max-w-xl px-4 pt-4">
       <div className="space-y-3">
         {fehler && <Hinweis art="fehler" role="alert" titel="Das hat nicht geklappt."><p>Dein bisheriger Plan ist unverändert. Versuch es noch einmal.</p></Hinweis>}
         {nichtsPasst && !vorbei && (
@@ -209,7 +228,7 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
 
       {mahlzeiten.length === 0 ? (
         <div className="mt-3 rounded-3xl bg-blatt px-6 py-10 text-center shadow-karte">
-          <Symbol name="woche" className="mx-auto size-12 text-kraut" />
+          <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-limette text-auf-limette"><Symbol name="woche" className="size-8" /></span>
           <p className="mx-auto mt-4 max-w-xs text-lg">
             {vorbei ? 'In dieser Woche war nichts geplant.' : kannPlanen ? 'Diese Woche ist noch leer.' : 'In dieser Woche ist kein Kochtag mehr übrig.'}
           </p>
@@ -219,23 +238,26 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
         </div>
       ) : (
         <>
-          <ol aria-label="Wochenplan" aria-busy={laeuft} className={`mt-3 grid grid-cols-1 gap-2.5 transition-opacity ${laeuft ? 'opacity-50' : ''}`}>
-            {(vorbei ? tage : kommende).map((t) => (t === gross
-              ? <Grosskarte key={`${t}${gerichtAm(t)!.rezeptId}`} gericht={gerichtAm(t)!} heute={heute} personen={profil.personen} onAendern={() => setBlattTag(t)} />
-              : zeile(t)))}
+          <ol aria-label="Wochenplan" aria-busy={laeuft} className={`mt-1 grid grid-cols-1 gap-4 transition-opacity ${laeuft ? 'opacity-50' : ''}`}>
+            {(vorbei ? tage : kommende).map(zeile)}
           </ol>
-          <div className="mt-4 space-y-3">
-            <Budget kosten={liste.summe} geschaetzt={liste.geschaetzt} budget={profil.budgetCent} offen={offen} />
-            {kannPlanen && <Knopf art="zweit" symbol="neu" className="w-full" disabled={laeuft} onClick={() => (abgehakt > 0 ? setNachfrage(true) : planen())}>Neu planen</Knopf>}
-          </div>
           {!vorbei && vergangene.length > 0 && (
-            <details className="mt-5">
+            <details open={zeigeVorbei} onToggle={(e) => setZeigeVorbei(e.currentTarget.open)} className="mt-5">
               <summary className="flex min-h-11 items-center px-1 font-semibold text-grau underline decoration-rand underline-offset-4">Schon vorbei ({vergangene.length})</summary>
-              <ul className="mt-2 grid grid-cols-1 gap-2.5">{vergangene.map(zeile)}</ul>
+              <ul className="mt-2 grid grid-cols-1 gap-4">{vergangene.map(zeile)}</ul>
             </details>
           )}
+          <Leiste>
+            {kannPlanen && (
+              <button type="button" aria-label="Neu planen" title="Neu planen" disabled={laeuft} onClick={() => (abgehakt > 0 ? setNachfrage(true) : planen())} className="grid size-(--knopf) shrink-0 place-items-center rounded-full bg-blatt shadow-hoch ring-1 ring-linie active:brightness-95 disabled:opacity-60">
+                <Symbol name="neu" className="size-[min(1.5rem,7vw)]" />
+              </button>
+            )}
+            <Knopflink href="#/einkauf" symbol="liste" className="fest grow !shadow-hoch">Einkaufsliste <span className="text-[0.83em] font-medium">{offen === 0 ? 'alles da' : `${offen} offen`}</span></Knopflink>
+          </Leiste>
         </>
       )}
+      </div>
       {zurueck && <Meldung text={zurueck.text} knopf="Rückgängig" disabled={laeuft} onClick={() => void tu(() => stelleWiederHer(start, zurueck.sicherung))} />}
 
       <Blatt titel="Trotzdem neu planen?" offen={nachfrage} onZu={() => setNachfrage(false)}>
@@ -262,11 +284,11 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
 
 export function Geruest({ wahl, titel }: { wahl: Wochenwahl; titel?: string }) {
   return (
-    <main aria-busy className="mx-auto max-w-xl px-4 pb-56">
+    <main aria-busy className="pb-56">
       <Wochenkopf {...wahl} titel={titel} />
-      <div role="status" className="mt-3 grid gap-2.5">
+      <div role="status" className="mx-auto mt-4 grid max-w-xl gap-4 px-4">
         <span className="sr-only">Lädt …</span>
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-24 rounded-3xl bg-blatt" />)}
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-32 rounded-3xl bg-blatt" />)}
       </div>
     </main>
   );

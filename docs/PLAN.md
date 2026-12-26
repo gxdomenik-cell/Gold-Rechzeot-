@@ -14,13 +14,15 @@ Stand: 25.12.2026. Vollständiger Auftrag: [BAUPLAN.md](../BAUPLAN.md)
 
 ## Was die App jetzt kann
 
-- Einrichtung auf einer Seite, danach steht sofort ein Wochenplan
+- Einrichtung mit acht kurzen Fragen, eine pro Seite, danach steht sofort ein Wochenplan
 - Woche: Gesamtpreis und Restbudget, Tausch mit fünf Vorschlägen und Preisunterschied, selbst suchen, festhalten, verschieben, Personenzahl je Gericht, Rückgängig
+- Preis pro Portion, Zeit und Merkmale wie „Schnell“ oder „Vegetarisch“ an jedem geprüften Gericht
+- Übersicht aller Wochen, auch der vergangenen
 - Reicht das Budget nicht, zeigt die App den Fehlbetrag und Lösungen zum Antippen
 - 11.775 Rezepte mit Suche, Filtern, umrechenbaren Mengen, Allergenen, Quelle und Hinweisen zu Garen und Lagern
 - Kochmodus mit einem Schritt je Bildschirm und Timer, der sich beim Verlassen beides merkt
 - Favoriten, die öfter geplant werden
-- Einkaufsliste nach Abteilungen in ganzen Packungen, mit Resten, Preisen, eigenen Artikeln und Abhaken ohne Internet
+- Einkaufsliste nach Abteilungen in ganzen Packungen, mit Resten, Preisen, eigenen Artikeln, Teilen und Abhaken ohne Internet
 - Profil ändern, Daten herunterladen, alles löschen
 
 ## Die Rezepte in Zahlen
@@ -48,6 +50,8 @@ Mehr planbare Gerichte gibt es, sobald die App mehr Zutaten kennt. Bei etwa 1.70
 
 - „Löffelplan“ ist ein Arbeitstitel. Ob der Name schon vergeben ist, wurde nicht geprüft.
 - Der Repo-Name steckt in der Adresse der App. Nach dem Installieren sollte er sich nicht mehr ändern, sonst muss die App neu installiert werden.
+- Kalorien und Nährwerte fehlen noch. Sie sind der nächste sinnvolle Schritt.
+- Statt Fotos gibt es gezeichnete Bilder. Sie zeigen nicht das echte Gericht.
 - Alle Preise sind geschätzt. Echte Preise kommen in Phase 3.
 - Die Rezepte sind nicht nachgekocht. Ein Programm hat sie übernommen, Stichproben wurden gegengelesen.
 - Für vegane Küche gibt es bisher nur 27 automatisch planbare Abendessen, bei Verzicht auf Milch 94 und auf Gluten 116.

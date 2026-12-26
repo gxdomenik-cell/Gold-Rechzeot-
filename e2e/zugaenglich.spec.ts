@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { gehe, oeffne, richteEin, schliesse } from './hilfe';
+import { ALLE_FRAGEN, gehe, oeffne, richteEin, schliesse, zurFrage, zurZubereitung } from './hilfe';
 
 async function pruefe(page: Page, ort: string) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -25,21 +25,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test('Kontraste, Beschriftungen und Tippflächen', async ({ page }) => {
       test.setTimeout(60_000);
       await oeffne(page);
-      await page.getByRole('button', { name: 'Ja', exact: true }).click();
-      await pruefe(page, 'Start');
-      await page.getByRole('button', { name: 'Nein', exact: true }).click();
-      for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Personen: mehr' }).click();
-      await richteEin(page, { budgetRunter: 8 });
+      for (const frage of ALLE_FRAGEN) {
+        await zurFrage(page, frage);
+        if (frage === 'budget') {
+          for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Personen: mehr' }).click();
+          for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'Budget: weniger' }).click();
+        }
+        if (frage === 'allergien') await page.getByRole('button', { name: 'Ja', exact: true }).click();
+        if (frage === 'abgelehnt') await page.getByRole('button', { name: 'Tofu' }).click();
+        await pruefe(page, `Einrichtung ${frage}`);
+      }
+      await richteEin(page);
       await page.getByRole('button', { name: /^Ändern/ }).nth(1).click();
       await page.getByRole('button', { name: /^Festhalten/ }).click();
       await pruefe(page, 'Tagesblatt');
       await schliesse(page);
       await pruefe(page, 'Woche');
+      await page.getByRole('link', { name: 'Alle Wochen' }).click();
+      await expect(page.getByRole('button', { name: /^Diese Woche/ })).toBeVisible();
+      await pruefe(page, 'Alle Wochen');
+      await page.getByRole('button', { name: /^Diese Woche/ }).click();
       await page.locator('ol > li').first().getByRole('link').first().click();
-      await expect(page.getByRole('heading', { name: 'So geht’s' })).toBeVisible();
-      await expect(page.locator('ol > li').first()).toBeVisible();
       await page.getByRole('button', { name: 'Favorit' }).click();
-      await pruefe(page, 'Rezept');
+      await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
+      await pruefe(page, 'Rezept, Zutaten');
+      await zurZubereitung(page);
+      await expect(page.locator('ol > li').first()).toBeVisible();
+      await pruefe(page, 'Rezept, Zubereitung');
       await page.getByRole('button', { name: 'Einplanen' }).click();
       await pruefe(page, 'Einplanen');
       await schliesse(page);
@@ -69,9 +81,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('Große Schrift: nichts wird abgeschnitten', async ({ page }) => {
   await oeffne(page);
   await page.addStyleTag({ content: 'html{font-size:200%}' });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'Start').toBeLessThanOrEqual(0);
+  /** Wie viele Pixel die Seite, ein fester Knopf oder ein Merkmal zu breit ist. Feste Knöpfe zählt der Browser nicht zur Seitenbreite. */
+  const zuBreit = () => page.evaluate(() => Math.max(
+    document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ...[...document.querySelectorAll('.leiste a, .leiste button')].map((e) => e.getBoundingClientRect().right - innerWidth),
+    ...[...document.querySelectorAll('ol > li')].flatMap((li) => {
+      const knopf = li.querySelector('button')?.getBoundingClientRect();
+      const text = [...li.querySelectorAll('[data-titel], .rounded-full.whitespace-nowrap')].map((e) => e.getBoundingClientRect());
+      return knopf ? text.filter((t) => t.right > knopf.left && t.left < knopf.right && t.bottom > knopf.top && t.top < knopf.bottom).map((t) => t.right - knopf.left) : [];
+    }),
+  ));
+  for (const frage of ALLE_FRAGEN) {
+    await zurFrage(page, frage);
+    expect(await zuBreit(), frage).toBeLessThanOrEqual(0);
+  }
   await richteEin(page);
-  const zuBreit = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   for (const ort of ['Woche', 'Einkauf', 'Rezepte', 'Profil']) {
     await gehe(page, ort);
     await expect(page.locator('h1')).toBeVisible();
@@ -82,9 +106,13 @@ test('Große Schrift: nichts wird abgeschnitten', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Speichern', exact: true })).toBeVisible();
     expect(await zuBreit(), weg).toBeLessThanOrEqual(0);
   }
+  await page.evaluate(() => { location.hash = '#/wochen'; });
+  await expect(page.getByRole('heading', { level: 1, name: 'Alle Wochen' })).toBeVisible();
+  expect(await zuBreit(), 'Alle Wochen').toBeLessThanOrEqual(0);
   await gehe(page, 'Woche');
   await page.locator('ol > li').first().getByRole('link').first().click();
-  await expect(page.getByRole('heading', { name: 'So geht’s' })).toBeVisible();
+  expect(await zuBreit(), 'Zutaten').toBeLessThanOrEqual(0);
+  await zurZubereitung(page);
   await expect(page.locator('ol > li').first()).toBeVisible();
   expect(await zuBreit(), 'Rezept').toBeLessThanOrEqual(0);
 });

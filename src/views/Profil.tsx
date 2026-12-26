@@ -8,8 +8,8 @@ import type { Profil } from '../domain/typen';
 import { exportiere, loescheAlles, speichereProfil } from '../store/aktionen';
 import { gehe, useAktion } from '../store/haken';
 import { Blatt, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
-import { Symbol } from '../ui/Symbol';
-import { Passend, BEREICHE } from './Einrichtung';
+import { Symbol, type Symbolname } from '../ui/Symbol';
+import { Abschnitt, BEREICHE, Passend } from './Einrichtung';
 
 const UEBERSICHT: Record<(typeof BEREICHE)[number]['id'], (p: Profil) => string> = {
   haushalt: (p) => `${p.personen === 1 ? '1 Person' : `${p.personen} Personen`}, ${euro(p.budgetCent)} pro Woche, ${MARKT[p.markt]}`,
@@ -18,6 +18,8 @@ const UEBERSICHT: Record<(typeof BEREICHE)[number]['id'], (p: Profil) => string>
   kueche: (p) => [...p.geraete.map((g) => GERAET[g]), ...p.prioritaeten.map((x) => PRIORITAET[x].titel.toLocaleLowerCase('de'))].join(', ') || 'nichts gewählt',
 };
 
+const SYMBOL: Record<(typeof BEREICHE)[number]['id'], Symbolname> = { haushalt: 'leute', tage: 'kalender', essen: 'rezepte', kueche: 'kochen' };
+
 export const istBereich = (id: string | undefined) => BEREICHE.some((s) => s.id === id);
 
 export function ProfilBearbeiten({ profil, id }: { profil: Profil; id: string }) {
@@ -25,18 +27,18 @@ export function ProfilBearbeiten({ profil, id }: { profil: Profil; id: string })
   const { tu, fehler, laeuft } = useAktion();
   const bereich = BEREICHE.find((s) => s.id === id);
   if (!bereich) return null;
-  const { Teil, titel } = bereich;
+  const { fragen, titel } = bereich;
   return (
-    <main className="mx-auto max-w-xl px-5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-56">
-      <SymbolKnopf symbol="links" titel="Zurück ohne Speichern" onClick={() => gehe('profil')} className="-ml-3" />
-      <h1 className="text-3xl font-extrabold leading-tight">{titel}</h1>
-      <div className="mt-6 space-y-8"><Teil profil={entwurf} setze={(p) => setEntwurf((alt) => ({ ...alt, ...p }))} /></div>
-      <div className="leiste fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] border-t border-linie bg-papier px-5 py-3">
-        <div className="mx-auto max-w-xl space-y-3">
+    <main className="mx-auto max-w-xl px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-60">
+      <SymbolKnopf symbol="links" titel="Zurück ohne Speichern" onClick={() => gehe('profil')} className="bg-blatt shadow-karte" />
+      <h1 className="mt-4 text-3xl font-extrabold leading-tight">{titel}</h1>
+      <div className="mt-6 space-y-9">{fragen.map((f) => <Abschnitt key={f} frage={f} profil={entwurf} setze={(p) => setEntwurf((alt) => ({ ...alt, ...p }))} />)}</div>
+      <div className="leiste fixed inset-x-0 bottom-[calc(var(--nav)+0.75rem+env(safe-area-inset-bottom))] z-30 bg-linear-to-t from-papier from-70% to-transparent px-4 pt-8 pb-2">
+        <div className="mx-auto max-w-xl space-y-2">
           {fehler && <p role="alert" className="font-semibold text-tomate">Speichern hat nicht geklappt. Versuch es noch einmal.</p>}
           <Passend profil={entwurf} />
           <Knopf
-            className="w-full" disabled={laeuft || entwurf.kochtage.length === 0}
+            className="fest w-full" disabled={laeuft || entwurf.kochtage.length === 0}
             onClick={() => void tu(() => speichereProfil(entwurf)).then((ok) => ok && gehe('profil/gespeichert'))}
           >
             Speichern
@@ -57,8 +59,8 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   };
   return (
-    <main className="mx-auto max-w-xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-28">
-      <h1 className="text-[2rem] leading-none font-extrabold tracking-tight">Profil</h1>
+    <main className="mx-auto max-w-xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-32">
+      <h1 className="text-[2rem] leading-none font-extrabold">Profil</h1>
       {gespeichert && (
         <div className="mt-3">
           <Hinweis role="status" titel="Gespeichert.">
@@ -71,8 +73,9 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
         {BEREICHE.map((s) => (
           <li key={s.id} className="border-t border-linie first:border-t-0">
             <a href={`#/profil/${s.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-linie/40">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-limette text-auf-limette"><Symbol name={SYMBOL[s.id]} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block font-titel text-lg font-bold">{s.titel}</span>
+                <span className="block text-[1.0625rem] font-bold tracking-tight">{s.titel}</span>
                 <span className="block text-[0.9375rem] leading-snug text-grau">{UEBERSICHT[s.id](profil)}</span>
               </span>
               <Symbol name="rechts" className="size-5 text-grau" />
@@ -94,9 +97,9 @@ export function ProfilSeite({ profil, gespeichert }: { profil: Profil; gespeiche
         <p>Alle Preise sind eigene Schätzungen, Stand {datumVoll(PREISSTAND)}. Sie gelten für alle Märkte gleich und stammen nicht aus Prospekten oder Kassen.</p>
         <p>{KATALOG.rezepte.size.toLocaleString('de-DE')} Rezepte aus dem <a href="https://www.kochwiki.org" target="_blank" rel="noreferrer" className="underline underline-offset-2">Koch-Wiki</a> (CC BY-SA 3.0) und dem <a href="https://de.wikibooks.org/wiki/Kochbuch" target="_blank" rel="noreferrer" className="underline underline-offset-2">Wikibooks-Kochbuch</a> (CC BY-SA 4.0). Jedes Rezept nennt seine Quelle. Die Bilder sind gezeichnet und zeigen nicht das echte Gericht.</p>
         <p>Hinweise zu Garen und Lagern wurden bei BfR und BZfE nachgelesen.</p>
-        <p>Schriften: Bricolage Grotesque und Atkinson Hyperlegible Next unter der SIL Open Font License.</p>
+        <p>Schrift: Inter, unter der SIL Open Font License.</p>
         <a href="./rezepte-lizenz.txt" target="_blank" rel="noreferrer" className="mr-6 inline-flex min-h-11 items-center underline underline-offset-4">Lizenz der Rezepte</a>
-        <a href="./schriften-lizenz.txt" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">Lizenztext der Schriften</a>
+        <a href="./schriften-lizenz.txt" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">Lizenztext der Schrift</a>
         <p className="text-grau">Version {APP.version}. Kein Konto, keine Werbung, kein Tracking.</p>
         <a href={`${APP.repo}/issues`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">Fehler melden (öffnet GitHub)</a>
       </div>

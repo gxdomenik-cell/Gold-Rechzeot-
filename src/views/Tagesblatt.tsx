@@ -9,7 +9,7 @@ import { setzeFest, setzePortionen, streiche, verschiebeGericht } from '../store
 import { gehe } from '../store/haken';
 import { speichere } from '../store/melden';
 import { Knopf, Wahl, Zaehler, Zeile } from '../ui/bausteine';
-import { GerichtBild } from '../ui/GerichtBild';
+import { Bildkachel } from '../ui/GerichtBild';
 
 export const preisunterschied = (cent: Cent) =>
   Math.abs(cent) < 10 ? 'etwa gleicher Preis' : `${euro(Math.abs(cent))} ${cent < 0 ? 'günstiger' : 'teurer'}`;
@@ -50,8 +50,8 @@ export function Tagesblatt({ tag, start, heute, tage, profil, mahlzeiten, fehlt,
         <ul className="-mx-2">
           {liste.map(({ rezept, unterschied }) => (
             <li key={rezept.id}>
-              <button type="button" onClick={() => onWahl(rezept.id, portionen)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl p-2 text-left active:bg-kraut-hell">
-                <GerichtBild rezept={rezept} className="size-14 shrink-0" />
+              <button type="button" onClick={() => onWahl(rezept.id, portionen)} className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl p-2 text-left active:bg-flaeche">
+                <Bildkachel rezept={rezept} className="size-16 rounded-2xl" />
                 <span className="min-w-0">
                   <span className="block leading-snug font-bold">{rezept.titel}</span>
                   <span className="block text-[0.9375rem] leading-snug text-grau">{dauer(rezept.minuten)}, {formText(rezept, KATALOG)}, {preisunterschied(unterschied)}</span>
@@ -63,12 +63,11 @@ export function Tagesblatt({ tag, start, heute, tage, profil, mahlzeiten, fehlt,
       )}
       <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2">
         {liste.length > 0 && <Knopf art="zweit" symbol="neu" onClick={() => setRunde(runde + 1)}>Andere</Knopf>}
-        <Knopf art="zweit" symbol="suche" onClick={() => gehe(`auswahl/${tag}`)}>Selbst suchen</Knopf>
+        <Knopf art="zweit" symbol="suche" className="!px-3" onClick={() => gehe(`auswahl/${tag}`)}>Selbst suchen</Knopf>
       </div>
       {gericht && (
         <div className="mt-6 border-t border-linie pt-4">
-          <p className="mb-2 font-semibold">Für wie viele Personen?</p>
-          <Zaehler name="Portionen" wert={portionen} min={1} max={12} anzeige={String(portionen)} onChange={(n) => speichere(setzePortionen(start, tag, n))} />
+          <Zaehler name="Portionen" titel="Für wie viele?" symbol="leute" wert={portionen} min={1} max={12} anzeige={String(portionen)} onChange={(n) => speichere(setzePortionen(start, tag, n))} />
           <div className="mt-3">
             <Zeile symbol="fest" titel={gericht.fest ? 'Nicht mehr festhalten' : 'Festhalten'} text={gericht.fest ? 'Darf beim Neuplanen wieder wechseln.' : 'Bleibt stehen, wenn du die Woche neu planst.'} onClick={() => speichere(setzeFest(start, tag, !gericht.fest))} />
             <Zeile symbol="tausch" titel="Auf einen anderen Tag legen" onClick={() => setVerschieben(true)} />

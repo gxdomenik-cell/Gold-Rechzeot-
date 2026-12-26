@@ -2,7 +2,7 @@
 
 Plant deine Abendessen für eine Woche, bleibt im Budget und schreibt die Einkaufsliste. Kostenlos, ohne Konto, ohne Werbung und ohne Tracking. „Löffelplan“ ist ein Arbeitstitel.
 
-**Stand: Version 0.2.** 11.775 Rezepte aus dem Koch-Wiki und dem Wikibooks-Kochbuch, davon 728 geprüfte Abendessen für den automatischen Wochenplan. Alle Preise sind geschätzt. Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
+**Stand: Version 0.3.** 11.775 Rezepte aus dem Koch-Wiki und dem Wikibooks-Kochbuch, davon 728 geprüfte Abendessen für den automatischen Wochenplan. Alle Preise sind geschätzt. Was noch kommt, steht in [docs/PLAN.md](docs/PLAN.md).
 
 ## App benutzen
 
@@ -12,15 +12,16 @@ Die Adresse lautet `https://gxdomenik-cell.github.io/NAME-DES-REPOS/`.
 
 **Auf Android installieren:** Adresse in Chrome öffnen, oben auf die drei Punkte tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.
 
-1. Beim ersten Start beantwortest du fünf kurze Fragen auf einer Seite und tippst auf „Woche planen“.
-2. Unter **Woche** steht dein Plan. „Ändern“ zeigt fünf andere Gerichte mit Preisunterschied. Dort kannst du auch selbst suchen, verschieben, festhalten oder die Personenzahl ändern. „Neu planen“ ersetzt alles, was nicht festgehalten ist, und lässt sich rückgängig machen.
+1. Beim ersten Start tippst du auf „Los geht’s“ und beantwortest acht kurze Fragen, eine pro Seite. Zum Schluss tippst du auf „Woche planen“.
+2. Unter **Woche** steht dein Plan. Die zwei Pfeile an einem Gericht zeigen fünf andere Gerichte mit Preisunterschied. Dort kannst du auch selbst suchen, verschieben, festhalten oder die Personenzahl ändern. Der runde Knopf unten links plant neu und ersetzt alles, was nicht festgehalten ist. Das lässt sich rückgängig machen. Der Kalender oben rechts zeigt alle Wochen.
 3. Unter **Rezepte** durchsuchst du die ganze Sammlung. Mit dem Herz merkst du dir Favoriten, sie kommen öfter in den Plan.
 4. **Kochen** führt dich Schritt für Schritt mit großer Schrift und Timer durchs Rezept. Verlässt du es zwischendurch, geht es später beim selben Schritt weiter. Der Timer klingelt nur, solange die Ansicht offen ist.
-5. Unter **Einkauf** hakst du ab. Das klappt auch ohne Internet. Fehlt dir Öl oder ein Gewürz, tippe unten auf „Fehlt“.
+5. Unter **Einkauf** hakst du ab. Das klappt auch ohne Internet. Fehlt dir Öl oder ein Gewürz, tippe unten auf „Fehlt“. „Liste teilen“ verschickt, was noch offen ist.
 
 ### Gut zu wissen
 
 - **Preise:** Alle Preise sind eigene Schätzungen und für jeden Markt gleich. An der Kasse kann es mehr oder weniger werden.
+- **Preis pro Portion:** Er zählt nur, was in den Topf kommt. Die Summe der Woche zählt ganze Packungen und ist deshalb höher.
 - **Rezepte:** Sie stammen von Freiwilligen und sind nicht nachgekocht. Jedes Rezept nennt seine Quelle. Die Bilder sind gezeichnet und zeigen nicht das echte Gericht.
 - **Nur geprüfte Gerichte landen von allein im Plan.** Kennt die App eine Zutat nicht, steht das im Rezept. Du kannst es trotzdem selbst einplanen. Diese Zutat steht dann ohne Preis auf der Einkaufsliste und fehlt in der Summe.
 - **Allergien:** Die App schließt Gerichte mit den gewählten Allergenen aus, ebenso alle Gerichte mit ungeprüften Zutaten. Verbindlich ist immer die Packung. Spuren kennt die App nicht.
@@ -67,4 +68,4 @@ Die Wikibooks-Datei gibt es unter `dumps.wikimedia.org/dewikibooks/latest/`. Der
 - [Bauplan](BAUPLAN.md), [Plan und Stand](docs/PLAN.md), [Entscheidungen](docs/ENTSCHEIDUNGEN.md)
 - [Kosten](docs/KOSTEN.md), [Preisquellen](docs/PREISQUELLEN.md), [Garen und Lagern](docs/KOCHSICHERHEIT.md)
 
-**Rezepte:** aus dem [Koch-Wiki](https://www.kochwiki.org) (CC BY-SA 3.0) und dem [Wikibooks-Kochbuch](https://de.wikibooks.org/wiki/Kochbuch) (CC BY-SA 4.0), gekürzt und umformatiert. Für die Dateien in `public/rezepte/` gelten diese Lizenzen weiter, siehe [Lizenzhinweis](public/rezepte-lizenz.txt). Logo, Bilder und alle anderen Texte sind selbst erstellt. Die Schriften stehen unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).
+**Rezepte:** aus dem [Koch-Wiki](https://www.kochwiki.org) (CC BY-SA 3.0) und dem [Wikibooks-Kochbuch](https://de.wikibooks.org/wiki/Kochbuch) (CC BY-SA 4.0), gekürzt und umformatiert. Für die Dateien in `public/rezepte/` gelten diese Lizenzen weiter, siehe [Lizenzhinweis](public/rezepte-lizenz.txt). Logo, Bilder und alle anderen Texte sind selbst erstellt. Die Schrift Inter steht unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).

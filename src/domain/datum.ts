@@ -32,6 +32,7 @@ const VOLL = fmt({ day: '2-digit', month: '2-digit', year: 'numeric' });
 export const tagLang = (t: Tag) => LANG.format(alsDatum(t));
 export const tagKurz = (t: Tag) => tagLang(t).slice(0, 2);
 export const tagUndMonat = (t: Tag) => TAGMONAT.format(alsDatum(t));
+export const tagUndMonatKurz = (t: Tag) => KURZ.format(alsDatum(t));
 export const datumVoll = (t: Tag) => VOLL.format(alsDatum(t));
 export const tagImMonat = (t: Tag) => String(alsDatum(t).getUTCDate());
 

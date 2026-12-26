@@ -21,6 +21,12 @@ const PFADE = {
   uhr: <><circle cx={12} cy={12} r={8.500} /><path d="M12 7.500V12l3 2" /></>,
   suche: <><circle cx={10.500} cy={10.500} r={6.500} /><path d="m15.500 15.500 5 5" /></>,
   achtung: <><path d="M12 4 2.800 20h18.400Z" /><path d="M12 10v4.500M12 17.400v.1" /></>,
+  kalender: <><rect x={3.5} y={5} width={17} height={15.5} rx={3.5} /><path d="M3.5 10h17M8 2.800v4M16 2.800v4" /></>,
+  laden: <><path d="M4 10v8.500a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10" /><path d="M5 3.500h14l2 5.500a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" /></>,
+  liste: <path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01" />,
+  teilen: <><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500" /><path d="M7 11H5.500v9.500h13V11H17" /></>,
+  leute: <><circle cx={9} cy={8} r={3.5} /><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.600 3.500 5.500" /></>,
+  start: <path d="M8 5.500v13l10.500-6.500Z" fill="currentColor" />,
   info: <><circle cx={12} cy={12} r={9} /><path d="M12 11v5.500M12 7.500v.1" /></>,
 } satisfies Record<string, ReactNode>;
 

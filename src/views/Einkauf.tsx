@@ -1,16 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { KATALOG, PREISSTAND } from '../data/katalog';
 import { datumVoll, tagLang } from '../domain/datum';
 import { einkaufsliste, position, type Position } from '../domain/einkauf';
 import { euro, menge, packungstext, QUELLE, resttext, stand as standText, summe } from '../domain/format';
-import { ABTEILUNG } from '../domain/texte';
+import { listeAlsText } from '../domain/teilen';
+import { ABTEILUNG, ZEICHEN } from '../domain/texte';
 import type { Profil } from '../domain/typen';
 import { hakeAb, hakeArtikelAb, loescheArtikel, mahlzeitenDerWoche, neuerArtikel, setzeFehlt } from '../store/aktionen';
 import { db, leererStand } from '../store/db';
 import { useOnline } from '../store/haken';
 import { speichere } from '../store/melden';
-import { Blatt, Hinweis, Knopf, Knopflink, SymbolKnopf } from '../ui/bausteine';
+import { Blatt, Hinweis, Knopf, Knopflink, Meldung, SymbolKnopf } from '../ui/bausteine';
 import { Leiste } from '../ui/Leiste';
 import { konflikte, Konflikthinweis } from '../ui/Konflikte';
 import { Symbol } from '../ui/Symbol';
@@ -18,14 +19,14 @@ import { Wochenkopf, type Wochenwahl } from '../ui/Wochenkopf';
 import { Geruest } from './Woche';
 
 const Kasten = ({ an }: { an: boolean }) => (
-  <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full border-2 transition ${an ? 'border-kraut bg-kraut text-auf-kraut' : 'border-rand'}`}>
+  <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full transition ${an ? 'bg-limette text-auf-limette' : 'border-2 border-rand/70'}`}>
     {an && <Symbol name="haken" className="size-5" />}
   </span>
 );
 
-const Gruppe = ({ titel, rechts, children }: { titel: string; rechts?: string; children: ReactNode }) => (
+const Gruppe = ({ titel, zeichen, rechts, children }: { titel: string; zeichen: string; rechts?: string; children: ReactNode }) => (
   <section className="mt-6">
-    <h2 className="flex items-baseline justify-between px-1 text-lg font-bold">{titel}{rechts && <span className="font-sans text-[0.9375rem] font-normal text-grau">{rechts}</span>}</h2>
+    <h2 className="flex items-baseline gap-2 px-1 text-lg font-bold"><span aria-hidden>{zeichen}</span>{titel}{rechts && <span className="ml-auto text-[0.9375rem] font-normal tracking-normal text-grau tabular-nums">{rechts}</span>}</h2>
     <ul className="mt-2 overflow-hidden rounded-3xl bg-blatt shadow-karte">{children}</ul>
   </section>
 );
@@ -41,7 +42,7 @@ function Posten({ p, imKorb, onHaken, onInfo }: { p: Position; imKorb: number; o
       <button type="button" role="checkbox" aria-checked={erledigt} onClick={onHaken} className="flex min-h-16 min-w-0 flex-1 items-center gap-3.5 py-2.5 pl-4 text-left active:bg-linie/40">
         <Kasten an={erledigt} />
         <span className={`min-w-0 ${erledigt ? 'text-grau' : ''}`}>
-          <span className={`block text-lg leading-snug font-semibold ${erledigt ? 'line-through' : ''}`}>{p.zutat.name}</span>
+          <span className={`block text-[1.0625rem] leading-snug font-semibold ${erledigt ? 'line-through' : ''}`}>{p.zutat.name}</span>
           {nachkauf && <span className="block text-[0.9375rem] leading-snug font-semibold">Noch {nachkauf}, der Rest ist im Korb</span>}
           <span className="block text-[0.9375rem] leading-snug text-grau">{nachkauf && 'Insgesamt '}{packungstext(p)}{rest && <> <span className="whitespace-nowrap">({rest} übrig)</span></>}</span>
         </span>
@@ -73,6 +74,24 @@ function Details({ p }: { p: Position }) {
   );
 }
 
+/** Teilt über das Menü des Handys. Gibt es das nicht, landet die Liste in der Zwischenablage. */
+async function teile(text: string): Promise<string | null> {
+  try {
+    if ('share' in navigator) {
+      await navigator.share({ text });
+      return null;
+    }
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return null;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return 'Liste kopiert.';
+  } catch {
+    return 'Teilen geht in diesem Browser nicht.';
+  }
+}
+
 export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   const { start } = wahl;
   const daten = useLiveQuery(async () => ({
@@ -82,6 +101,12 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
   }), [start]);
   const [info, setInfo] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [meldung, setMeldung] = useState<string | null>(null);
+  useEffect(() => {
+    if (!meldung) return;
+    const t = setTimeout(() => setMeldung(null), 4000);
+    return () => clearTimeout(t);
+  }, [meldung]);
   const online = useOnline();
   if (!daten) return <Geruest wahl={wahl} titel="Einkauf" />;
 
@@ -102,8 +127,25 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
   };
 
   return (
-    <main className="mx-auto max-w-xl px-4 pb-52">
-      <Wochenkopf {...wahl} titel="Einkauf" />
+    <main className="pb-52">
+      <Wochenkopf {...wahl} titel="Einkauf" offen={gesamt > 0} />
+      {gesamt > 0 && (
+        <div className="dunkel sticky top-0 z-10 rounded-b-[2rem] bg-wald text-auf-wald">
+          <div role="status" className="mx-auto max-w-xl px-4 pt-3 pb-4">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="font-semibold">{offen === 0 ? 'Alles im Korb' : `Noch ${offen} von ${gesamt}`}</span>
+              <span className="text-[1.75rem] leading-tight font-extrabold tracking-tight tabular-nums">{summe(liste.summe, liste.geschaetzt)}</span>
+            </p>
+            <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-limette transition-[width]" style={{ width: `${((gesamt - offen) / gesamt) * 100}%` }} /></div>
+          </div>
+        </div>
+      )}
+      <div className="mx-auto max-w-xl px-4 pt-3">
+      {gesamt > 0 && (
+        <p className="mb-3 px-1 text-[0.9375rem] text-grau">
+          Preise geschätzt, Stand {datumVoll(PREISSTAND)}{liste.anzahlOhnePreis > 0 && `. ${liste.anzahlOhnePreis} ohne Preis`}
+        </p>
+      )}
       <div className="space-y-3">
         {!online && <Hinweis role="status" titel="Du bist offline."><p>Deine Liste funktioniert trotzdem, Haken werden gespeichert.</p></Hinweis>}
         <Konflikthinweis liste={konflikte(mahlzeiten, profil, wahl.heute)}>
@@ -120,9 +162,9 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
       )}
 
       {liste.gruppen.map((g) => {
-        const n = g.positionen.filter((p) => !istErledigt(p)).length;
+        const n = g.positionen.filter(istErledigt).length;
         return (
-          <Gruppe key={g.abteilung} titel={ABTEILUNG[g.abteilung]} rechts={n === 0 ? 'alles da' : `${n} offen`}>
+          <Gruppe key={g.abteilung} titel={ABTEILUNG[g.abteilung]} zeichen={ZEICHEN[g.abteilung]} rechts={n === g.positionen.length ? 'alles da' : `${n} von ${g.positionen.length}`}>
             {g.positionen.map((p) => (
               <Posten
                 key={p.zutat.id} p={p} imKorb={imKorb(p)} onInfo={() => setInfo(p.zutat.id)}
@@ -133,12 +175,12 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
         );
       })}
 
-      <Gruppe titel="Eigene Artikel" rechts={artikel.length > 0 ? 'nicht in der Summe' : undefined}>
+      <Gruppe titel="Eigene Artikel" zeichen="📝" rechts={artikel.length > 0 ? 'nicht in der Summe' : undefined}>
         {artikel.map((a) => (
           <li key={a.id} className={REIHE}>
             <button type="button" role="checkbox" aria-checked={a.erledigt} onClick={() => speichere(hakeArtikelAb(a.id, !a.erledigt))} className="flex min-h-14 min-w-0 flex-1 items-center gap-3.5 py-2 pl-4 text-left active:bg-linie/40">
               <Kasten an={a.erledigt} />
-              <span className={`min-w-0 text-lg font-semibold ${a.erledigt ? 'text-grau line-through' : ''}`}>{a.name}</span>
+              <span className={`min-w-0 text-[1.0625rem] font-semibold ${a.erledigt ? 'text-grau line-through' : ''}`}>{a.name}</span>
             </button>
             <SymbolKnopf symbol="zu" titel={`${a.name} löschen`} onClick={() => speichere(loescheArtikel(a.id))} className="mr-1 self-center text-grau" />
           </li>
@@ -169,7 +211,7 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
                   <span className="min-w-0"><span className="font-semibold">{p.zutat.name}</span> <span className="text-[0.9375rem] text-grau">{menge(p.bedarf, p.zutat.einheit)}</span></span>
                   <button
                     type="button" aria-pressed={an} aria-label={`${an ? 'Auf der Liste' : 'Fehlt'}: ${p.zutat.name}`} onClick={() => speichere(setzeFehlt(start, p.zutat.id, !an))}
-                    className={`min-h-11 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold ${an ? 'bg-senf-hell' : 'bg-papier'}`}
+                    className={`min-h-11 shrink-0 rounded-full px-4 text-[0.9375rem] font-semibold ${an ? 'bg-limette text-auf-limette' : 'bg-flaeche'}`}
                   >
                     {an ? 'Auf der Liste' : 'Fehlt'}
                   </button>
@@ -180,20 +222,13 @@ export function Einkauf({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) 
         </details>
       )}
 
-      {gesamt > 0 && (
+      {offen > 0 && (
         <Leiste>
-          <div role="status">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span className="font-semibold">{offen === 0 ? 'Alles im Korb' : `Noch ${offen} von ${gesamt}`}</span>
-              <span className="font-titel text-2xl font-bold tabular-nums">{summe(liste.summe, liste.geschaetzt)}</span>
-            </p>
-            <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-linie"><div className="h-full rounded-full bg-kraut transition-[width]" style={{ width: `${((gesamt - offen) / gesamt) * 100}%` }} /></div>
-            <p className="mt-1.5 text-[0.8125rem] text-grau">
-              Preise geschätzt, Stand {datumVoll(PREISSTAND)}{liste.anzahlOhnePreis > 0 && `. ${liste.anzahlOhnePreis} ohne Preis`}
-            </p>
-          </div>
+          <Knopf symbol="teilen" className="fest grow !shadow-hoch" onClick={() => void teile(listeAlsText(start, liste, (id, gekauft) => (stand.erledigt[id] ?? 0) >= gekauft, artikel.filter((a) => !a.erledigt).map((a) => a.name))).then(setMeldung)}>Liste teilen</Knopf>
         </Leiste>
       )}
+      {meldung && <Meldung text={meldung} />}
+      </div>
 
       <Blatt titel={infoPos?.zutat.name ?? ''} offen={!!infoPos} onZu={() => setInfo(null)}>{infoPos && <Details p={infoPos} />}</Blatt>
     </main>

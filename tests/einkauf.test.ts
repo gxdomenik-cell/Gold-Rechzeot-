@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { einkaufsliste } from '../src/domain/einkauf';
+import { einkaufsliste, preisJePortion } from '../src/domain/einkauf';
+import { listeAlsText } from '../src/domain/teilen';
 import type { Mahlzeit } from '../src/domain/typen';
 import { miniKatalog } from './hilfe';
 
@@ -52,5 +53,23 @@ describe('Einkaufsliste', () => {
     const l = einkaufsliste([m('a', 3), m('b', 1)], katalog);
     expect(l.summe).toBe(alle(l).reduce((s, p) => s + p.cent, 0));
     expect(Number.isInteger(l.summe)).toBe(true);
+  });
+});
+
+describe('Preis je Portion', () => {
+  const r = (id: string) => katalog.rezepte.get(id)!;
+  it('zählt nur, was in den Topf kommt', () => {
+    // 250 von 500 g Nudeln (95 ct) und eine Paprika (79 ct), Öl ist Grundvorrat.
+    expect(preisJePortion(r('a'), 2, katalog)).toBe(Math.round((95 / 2 + 79) / 2));
+  });
+  it('nennt keinen Preis, wenn eine Zutat keinen hat', () => {
+    expect(preisJePortion(r('c'), 2, katalog)).toBeNull();
+  });
+});
+
+describe('Liste als Text', () => {
+  it('lässt Erledigtes weg und nennt eigene Artikel', () => {
+    const text = listeAlsText('2026-12-28', einkaufsliste([m('a', 2)], katalog), (id) => id === 'paprika', ['Zahnpasta']);
+    expect(text).toBe('Einkaufsliste, 28. Dez. bis 3. Jan.\n\nNudeln, Reis, Konserven\n- nudeln: 1 × Packung, 500\u00a0g\n\nAußerdem\n- Zahnpasta');
   });
 });

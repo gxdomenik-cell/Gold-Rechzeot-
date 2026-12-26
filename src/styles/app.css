@@ -1,86 +1,122 @@
 @import 'tailwindcss';
 
 @font-face {
-  font-family: 'Bricolage';
-  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Atkinson';
-  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 800;
+  font-family: 'Inter';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
 }
 
-/* Farben. Grün führt, Rot ist nur für Warnungen da. Alle Textpaare erreichen mindestens 4,5:1. */
+/* Farben: Waldgrün trägt, Limette führt, Rot ist nur für Warnungen da. Alle Textpaare erreichen mindestens 4,5:1. */
 :root {
   color-scheme: light dark;
-  --papier: #f6f6f1;
+  --papier: #f5f4ee;
   --blatt: #ffffff;
-  --tinte: #17201b;
-  --grau: #59625c;
-  --linie: #e4e4db;
-  --rand: #81877e;
-  --tomate: #b93420;
-  --auf-tomate: #ffffff;
-  --kraut: #1d6145;
-  --auf-kraut: #ffffff;
-  --kraut-hell: #e3f0e6;
-  --senf: #e3a72f;
-  --senf-hell: #fbefcf;
+  --flaeche: #e9e8df;
+  --tinte: #13291e;
+  --grau: #59645c;
+  --linie: #e8e7df;
+  --rand: #7d877f;
+  --wald: #143426;
+  --auf-wald: #ffffff;
+  --wald-grau: #b3c8ba;
+  --wald-rot: #ffb3a0;
+  --limette: #d8f654;
+  --auf-limette: #13291e;
+  --limette-hell: #ecf7c4;
+  /* Gewähltes: dunkel mit heller Marke, im dunklen Schema umgekehrt. */
+  --wahl: #143426;
+  --auf-wahl: #ffffff;
+  --marke: #d8f654;
+  --auf-marke: #13291e;
+  --kraut: #2b6a45;
+  --tomate: #b3321f;
   --tomate-hell: #fce6df;
-  --schatten: 0 1px 2px rgb(23 32 27 / 0.05), 0 8px 24px rgb(23 32 27 / 0.06);
+  --senf-hell: #fbefcf;
+  --schatten: 0 1px 2px rgb(19 41 30 / 0.05), 0 6px 20px rgb(19 41 30 / 0.06);
+  --schatten-hoch: 0 2px 6px rgb(19 41 30 / 0.1), 0 10px 28px rgb(19 41 30 / 0.18);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --papier: #101412;
-    --blatt: #1a201d;
-    --tinte: #f1f3ee;
-    --grau: #aeb8b0;
-    --linie: #2f3833;
-    --rand: #7f8a82;
+    --papier: #0c1410;
+    --blatt: #17211b;
+    --flaeche: #253129;
+    --tinte: #f1f4ec;
+    --grau: #a9b6ac;
+    --linie: #2a362f;
+    --rand: #7f8c83;
+    --wald: #143426;
+    --limette-hell: #313f17;
+    --wahl: #d8f654;
+    --auf-wahl: #13291e;
+    --marke: #13291e;
+    --auf-marke: #d8f654;
+    --kraut: #c3e35a;
     --tomate: #ff9780;
-    --auf-tomate: #2a0d07;
-    --kraut: #7fd0a5;
-    --auf-kraut: #08200f;
-    --kraut-hell: #1d3529;
-    --senf: #edbb55;
-    --senf-hell: #3b2f14;
     --tomate-hell: #43201a;
-    --schatten: none;
+    --senf-hell: #3b2f14;
+    /* Kein „none“: Das würde auch die Rahmen um Gewähltes löschen, die der Browser im selben Schatten zeichnet. */
+    --schatten: 0 0 #0000;
+    --schatten-hoch: 0 2px 6px rgb(0 0 0 / 0.4), 0 10px 28px rgb(0 0 0 / 0.5);
   }
 }
 
 @theme inline {
   --color-papier: var(--papier);
   --color-blatt: var(--blatt);
+  --color-flaeche: var(--flaeche);
   --color-tinte: var(--tinte);
   --color-grau: var(--grau);
   --color-linie: var(--linie);
   --color-rand: var(--rand);
-  --color-tomate: var(--tomate);
-  --color-auf-tomate: var(--auf-tomate);
+  --color-wald: var(--wald);
+  --color-auf-wald: var(--auf-wald);
+  --color-wald-grau: var(--wald-grau);
+  --color-wald-rot: var(--wald-rot);
+  --color-limette: var(--limette);
+  --color-auf-limette: var(--auf-limette);
+  --color-limette-hell: var(--limette-hell);
+  --color-wahl: var(--wahl);
+  --color-auf-wahl: var(--auf-wahl);
+  --color-marke: var(--marke);
+  --color-auf-marke: var(--auf-marke);
   --color-kraut: var(--kraut);
-  --color-auf-kraut: var(--auf-kraut);
-  --color-kraut-hell: var(--kraut-hell);
-  --color-senf: var(--senf);
-  --color-senf-hell: var(--senf-hell);
+  --color-tomate: var(--tomate);
   --color-tomate-hell: var(--tomate-hell);
+  --color-senf-hell: var(--senf-hell);
   --shadow-karte: var(--schatten);
-  --font-sans: 'Atkinson', system-ui, sans-serif;
-  --font-titel: 'Bricolage', 'Atkinson', sans-serif;
+  --shadow-hoch: var(--schatten-hoch);
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding: 5rem 0 11rem; }
-  body { @apply bg-papier font-sans text-tinte antialiased; font-size: 1.0625rem; line-height: 1.45; overflow-wrap: anywhere; }
-  h1, h2, h3 { @apply font-titel; text-wrap: balance; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding: 5rem 0 12rem; }
+  body { @apply bg-papier font-sans text-tinte antialiased; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+  h1, h2, h3 { letter-spacing: -0.022em; text-wrap: balance; }
   button, a, [role='button'], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), label, summary { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--kraut); outline-offset: 2px; border-radius: 4px; }
-  dialog::backdrop { background: rgb(15 18 15 / 0.5); }
+  .dunkel :focus-visible { outline-color: var(--limette); }
+  dialog::backdrop { background: rgb(10 20 14 / 0.55); }
 }
+
+/* Schieberegler für das Budget. `--wert` ist der gefüllte Anteil. */
+.regler { appearance: none; background: transparent; height: 3rem; width: 100%; cursor: pointer; }
+.regler::-webkit-slider-runnable-track { height: 0.875rem; border-radius: 99px; background: linear-gradient(to right, var(--limette) var(--wert), var(--flaeche) var(--wert)); }
+.regler::-moz-range-track { height: 0.875rem; border-radius: 99px; background: linear-gradient(to right, var(--limette) var(--wert), var(--flaeche) var(--wert)); }
+.regler::-webkit-slider-thumb { appearance: none; margin-top: -0.4375rem; width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--limette); border: 4px solid var(--wahl); box-shadow: var(--schatten-hoch); }
+.regler::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--limette); border: 4px solid var(--wahl); box-shadow: var(--schatten-hoch); }
+@media (prefers-color-scheme: dark) {
+  .regler::-webkit-slider-thumb { border-color: var(--tinte); }
+  .regler::-moz-range-thumb { border-color: var(--tinte); }
+}
+.schein { background: radial-gradient(closest-side, color-mix(in oklab, var(--limette) 85%, transparent), transparent); }
+@media (prefers-color-scheme: dark) { .schein { background: radial-gradient(closest-side, color-mix(in oklab, var(--limette) 28%, transparent), transparent); } }
+
+/* Feste Knöpfe unten wachsen mit der Schrift, aber nur bis zu einem Anteil der Breite. Sonst verdecken sie bei großer Schrift die Seite. */
+:root { --nav: min(4rem, 20vw); --knopf: min(3.5rem, 18vw); }
+.fest { min-height: var(--knopf); padding: 0.25rem min(1.25rem, 4vw); font-size: min(1.125rem, 5.5vw); line-height: 1.2; }
+.fest svg { width: min(1.25rem, 6vw); height: min(1.25rem, 6vw); }
 
 /* Wenig Höhe (Querformat, sehr große Schrift): Leisten verdecken nichts, sondern stehen am Ende. */
 @media (max-height: 30em) {

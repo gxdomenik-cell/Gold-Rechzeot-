@@ -4,7 +4,7 @@ import { bleibtRoh, kochhinweise, ROHWARNUNG } from '../domain/texte';
 import type { Rezept } from '../domain/typen';
 import { zurueck } from '../store/haken';
 import { ladeKochstand, merkeKochstand } from '../store/kochstand';
-import { Blatt, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
+import { Blatt, Etappen, Hinweis, Knopf, SymbolKnopf } from '../ui/bausteine';
 import { Symbol } from '../ui/Symbol';
 import { useDetail, Zutatenliste } from './Rezepte';
 
@@ -105,19 +105,17 @@ export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: numbe
   return (
     <main onPointerDown={laeuft ? bereiteTon : undefined} className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <div className="flex items-center gap-3">
-        <SymbolKnopf symbol="zu" titel="Kochen beenden" onClick={() => (laeuft ? setBeenden(true) : zurueck())} className="bg-blatt" />
+        <SymbolKnopf symbol="zu" titel="Kochen beenden" onClick={() => (laeuft ? setBeenden(true) : zurueck())} className="bg-blatt shadow-karte" />
         <p className="min-w-0 flex-1 truncate font-semibold">{rezept.titel}</p>
-        <button type="button" onClick={() => setZutatenOffen(true)} className="min-h-11 rounded-full bg-blatt px-4 font-semibold">Zutaten</button>
+        <button type="button" onClick={() => setZutatenOffen(true)} className="min-h-11 rounded-full bg-blatt px-4 font-semibold shadow-karte">Zutaten</button>
       </div>
-      <div aria-hidden className="mt-4 h-1.5 overflow-hidden rounded-full bg-linie">
-        <div className="h-full rounded-full bg-kraut transition-[width]" style={{ width: `${((nr + 1) / (schritte.length + 1)) * 100}%` }} />
-      </div>
+      <div className="mt-4 flex"><Etappen nr={nr + 1} von={schritte.length} /></div>
       <div className="flex-1 py-8">
         {schritt ? (
           <>
-            <h1 ref={ueberschrift} tabIndex={-1} className="font-sans text-base font-semibold text-kraut outline-none">Schritt {nr + 1} von {schritte.length}</h1>
+            <h1 ref={ueberschrift} tabIndex={-1} className="w-fit rounded-full bg-limette px-3.5 py-1 text-base font-bold tracking-normal text-auf-limette outline-none">Schritt {nr + 1} von {schritte.length}</h1>
             {nr === 0 && bleibtRoh(rezept) && <div className="mt-3 mb-6"><Hinweis art="achtung" titel="Hier bleibt Fleisch oder Fisch roh."><p>{ROHWARNUNG}</p></Hinweis></div>}
-            <p className="mt-3 text-[1.625rem] leading-[1.35] font-medium hyphens-auto">{schritt.text}</p>
+            <p className="mt-5 text-[1.5rem] leading-[1.4] font-medium tracking-tight hyphens-auto">{schritt.text}</p>
             {faktor !== 1 && /\d/.test(schritt.text) && <p className="mt-4 text-[0.9375rem] text-grau">Mengen im Text gelten für {rezept.portionen} Portionen. Umgerechnet stehen sie unter „Zutaten“.</p>}
             {schritt.timerMin && timer?.schritt !== nr && <Knopf art="zweit" symbol="uhr" className="mt-6" onClick={() => starte(schritt.timerMin!)}>Timer: {schritt.timerMin} Minuten</Knopf>}
           </>
@@ -129,13 +127,13 @@ export function Kochen({ rezept, portionen }: { rezept: Rezept; portionen: numbe
         )}
       </div>
       {timer && (
-        <div role={fertig ? 'alert' : undefined} className={`mb-3 flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5 ${fertig ? 'bg-senf-hell' : 'bg-blatt'}`}>
+        <div role={fertig ? 'alert' : undefined} className={`mb-3 flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-5 ${fertig ? 'bg-senf-hell' : 'bg-blatt shadow-karte'}`}>
           <Symbol name="uhr" className="size-5" />
           <span className="flex-1 font-semibold tabular-nums">{fertig ? `Zeit ist um (Schritt ${timer.schritt + 1})` : `${uhr(rest!)} für Schritt ${timer.schritt + 1}`}</span>
           <button type="button" onClick={() => setTimer(null)} className="min-h-11 rounded-full px-4 font-bold underline underline-offset-4">{fertig ? 'Okay' : 'Stopp'}</button>
         </div>
       )}
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2 [&>button]:min-h-14 [&>button]:text-lg">
         <Knopf art="zweit" disabled={nr === 0} onClick={() => setNr(nr - 1)}>Zurück</Knopf>
         {schritt ? <Knopf onClick={() => setNr(nr + 1)}>{nr === schritte.length - 1 ? 'Fertig' : 'Weiter'}</Knopf> : <Knopf onClick={() => { merkeKochstand(rezept.id, null); zurueck(); }}>Schließen</Knopf>}
       </div>

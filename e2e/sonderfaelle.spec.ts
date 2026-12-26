@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Sammlungsdatei } from '../src/data/sammlung';
-import { aendere, gehe, oeffne, richteEin, schliesse, titel } from './hilfe';
+import { aendere, gehe, oeffne, richteEin, schliesse, titel, zurFrage, zurZubereitung } from './hilfe';
 
 for (const [art, code] of Object.entries({
   gesperrt: () => { IDBFactory.prototype.open = () => { throw new DOMException('gesperrt', 'SecurityError'); }; },
@@ -175,13 +175,34 @@ test('Erster Wochentag geändert: Haken und eigene Artikel bleiben', async ({ pa
   await expect(page.getByRole('checkbox', { name: 'Kaffee' })).toBeChecked();
 });
 
-test('Neuladen in der Einrichtung behält die Angaben', async ({ page }) => {
+test('Einrichtung: Neuladen und Zurück behalten die Angaben', async ({ page }) => {
   await oeffne(page);
+  await zurFrage(page, 'budget');
   await page.getByRole('button', { name: 'Personen: mehr' }).click();
+  await page.getByRole('slider', { name: 'Budget pro Woche' }).fill('8000');
+  await zurFrage(page, 'ernaehrung');
   await page.getByRole('button', { name: /^Vegetarisch/ }).click();
   await page.reload();
-  await expect(page.getByRole('group', { name: 'Personen', exact: true })).toContainText('3');
+  // Dieselbe Frage ist wieder offen.
+  await expect(page.getByRole('heading', { level: 1, name: 'Wie isst du?' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Vegetarisch/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Wie isst du?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page.getByRole('group', { name: 'Personen', exact: true })).toContainText('3');
+  await expect(page.getByText('80\u00a0€')).toBeVisible();
+});
+
+test('Einrichtung: Ohne Kochtag geht es nicht weiter', async ({ page }) => {
+  await oeffne(page);
+  await zurFrage(page, 'tage');
+  for (const tag of ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag']) await page.getByRole('button', { name: tag }).click();
+  await expect(page.getByRole('alert')).toContainText('Wähle mindestens einen Tag.');
+  await expect(page.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Sonntag' }).click();
+  await expect(page.getByRole('button', { name: 'Weiter' })).toBeEnabled();
 });
 
 test('Rezepte laden nicht: Meldung und zweiter Versuch', async ({ page }) => {
@@ -191,7 +212,7 @@ test('Rezepte laden nicht: Meldung und zweiter Versuch', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Die Rezepte ließen sich nicht laden.');
   kaputt = false;
   await page.getByRole('button', { name: 'Noch einmal' }).click();
-  await expect(page.getByRole('button', { name: 'Woche planen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Los geht’s' })).toBeVisible();
 });
 
 test('Rezepttext lädt nicht: Meldung und zweiter Versuch', async ({ page }) => {
@@ -205,7 +226,7 @@ test('Rezepttext lädt nicht: Meldung und zweiter Versuch', async ({ page }) => 
   await expect(page.getByRole('alert')).toContainText('Das Rezept ließ sich nicht laden.');
   kaputt = false;
   await page.getByRole('button', { name: 'Noch einmal' }).click();
-  await expect(page.getByRole('heading', { name: 'So geht’s' })).toBeVisible();
+  await zurZubereitung(page);
   await expect(page.locator('ol > li').first()).toBeVisible();
 });
 
