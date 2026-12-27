@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { ARTEN, NUDELN, TYPEN, artAus, bildtyp, farben, hauptzutat, minutenAus, streue, wartezeit, zeitOffen } from './sammlung/einordnen.mjs';
+import { GERAETE, geraeteAus } from './sammlung/geraete.mjs';
 import { gliedere, saeubere, teileLange, vorlagen, zeilen } from './sammlung/text.mjs';
 import { abgedeckt, bleibtRoh, erbe, nurImText } from './sammlung/textkontrolle.mjs';
 import { KAT, gramm, gross, nachName, zutatenAus } from './sammlung/zutaten.mjs';
@@ -126,7 +127,7 @@ function rezept(kuerzel, s, titel, text, kopf, teile, zz, ss) {
   tipps.push(...zeilen(teile.tipps).map((z) => gross(satz(z))).slice(0, 4), ...zeilen(teile.varianten).map((z) => `Variante: ${satz(z)}`).slice(0, 3));
   return {
     id: `${kuerzel}-${s.id}`, streu: streue(s.id), titel, art, portionen: portionen && portionen <= 30 ? portionen : 4, minuten: Math.min(minuten, 99_999), haupt: hauptzutat(mengen), typ: bildtyp(art, titel, mengen), farben: farben(art, mengen),
-    planbar: grund === 'planbar', mengen, verweise, ofen: /backofen|(?<![a-zäöü])ofen(?![a-zäöü])|überback/i.test(ss.map((x) => x.roh).join(' ')),
+    planbar: grund === 'planbar', mengen, verweise, geraete: geraeteAus(text, ss.map((z) => saeubere(z.roh))),
     // `§` vor einer Zeile: Zwischenüberschrift
     detail: [mitTitel(zz, (t, z) => [`§${t}`, z]), mitTitel(ss, (t, z) => [`${t}: ${gross(z)}`]).map(gross), tipps],
   };
@@ -157,14 +158,18 @@ for (let runde = 0, neu = true; neu && runde < 8; runde++) {
 }
 rezepte.sort((a, b) => Number(b.planbar) - Number(a.planbar) || a.streu - b.streu);
 
+// Fotos: data/fotos.json kommt aus scripts/fotos-bauen.py. Der Nachweis steht beim Rezepttext.
+const bilder = JSON.parse(readFileSync('data/fotos.json', 'utf8'));
+const foto = (id) => bilder.fotos[Math.abs(bilder.rezepte[id] ?? 0) - 1];
+for (const r of rezepte) { const f = foto(r.id); if (f) r.detail.push(f.slice(1)); }
 const fassung = createHash('sha256').update(JSON.stringify(rezepte.map((r) => [r.id, r.detail]))).digest('hex').slice(0, 10);
 const index = new Map();
 const nr = (id) => index.get(id) ?? (index.set(id, index.size), index.size - 1);
-const liste = rezepte.map((r) => [r.id, r.titel, ARTEN.indexOf(r.art), r.portionen, r.minuten, nr(r.haupt), TYPEN.indexOf(r.typ), r.farben, r.planbar ? 1 : 0, r.ofen ? 1 : 0, [...r.mengen].flatMap(([id, m]) => [nr(id), m])]);
+const liste = rezepte.map((r) => [r.id, r.titel, ARTEN.indexOf(r.art), r.portionen, r.minuten, nr(r.haupt), TYPEN.indexOf(r.typ), r.farben, r.planbar ? 1 : 0, r.geraete.map((b) => (b.length > 1 ? b.map((g) => GERAETE.indexOf(g)) : GERAETE.indexOf(b[0]))), [...r.mengen].flatMap(([id, m]) => [nr(id), m]), bilder.rezepte[r.id] ?? 0]);
 rmSync(ziel, { recursive: true, force: true });
 mkdirSync(ziel, { recursive: true });
 writeFileSync(`${ziel}/index.json`, JSON.stringify({
-  stand: '2026-12-25', fassung, quellen: Object.fromEntries(Object.entries(QUELLEN).map(([k, { name, basis, lizenz }]) => [k, { name, basis, lizenz }])), zutaten: [...index.keys()], typen: TYPEN, rezepte: liste,
+  stand: '2026-12-27', fassung, quellen: Object.fromEntries(Object.entries(QUELLEN).map(([k, { name, basis, lizenz }]) => [k, { name, basis, lizenz }])), zutaten: [...index.keys()], typen: TYPEN, geraete: GERAETE, fotos: bilder.fotos.map((f) => f[0]), rezepte: liste,
 }));
 for (let i = 0; i < rezepte.length; i += JE_PAKET) writeFileSync(`${ziel}/${i / JE_PAKET}.json`, JSON.stringify(Object.fromEntries(rezepte.slice(i, i + JE_PAKET).map((r) => [r.id, r.detail]))));
 
@@ -177,6 +182,7 @@ if (process.env.ERBE) console.log('Ungeprüfte Unterrezepte:', zeige(Object.entr
 console.log('Arten:', zeige(zaehle(rezepte.map((r) => r.art))));
 console.log('Hauptgerichte und Suppen:', zeige(Object.entries(gruende)));
 console.log('Nur im Text genannt (planbare Rezepte):', zeige(zaehle(rezepte.filter((r) => r.planbar).flatMap((r) => [...r.mengen.keys()].filter((k) => k[0] === '!')))));
+console.log('Geräte:', zeige(zaehle(rezepte.flatMap((r) => r.geraete.map((b) => b.join('/'))))).slice(0, 1800));
 if (process.env.OFFEN) {
   const n = Number(process.env.OFFEN);
   console.log('Einzige offene Zutat:', zeige(Object.entries(einzige).sort((a, b) => b[1] - a[1]).slice(0, n)));

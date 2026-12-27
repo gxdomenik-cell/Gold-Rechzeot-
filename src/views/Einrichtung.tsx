@@ -5,17 +5,19 @@ import { ZUTATEN } from '../data/zutaten';
 import { WOCHENTAGE } from '../domain/datum';
 import { passt } from '../domain/filter';
 import { euroKurz } from '../domain/format';
+import { AUSSTATTUNGEN, GERAETEGRUPPEN } from '../domain/kueche';
 import { ABLEHNBAR, ALLERGEN, ERNAEHRUNG, GERAET, MARKT, PRIORITAET, ZEICHEN } from '../domain/texte';
-import { ALLERGENE, ERNAEHRUNGEN, MAERKTE, PRIORITAETEN, type Profil, type Rezept } from '../domain/typen';
+import { ALLERGENE, ERNAEHRUNGEN, MAERKTE, PRIORITAETEN, type Geraet, type Profil, type Rezept } from '../domain/typen';
 import { gehe, useWeg } from '../store/haken';
 import { Etappen, Hinweis, Knopf, Pille, SymbolKnopf, Wahl, Zaehler } from '../ui/bausteine';
-import { Geraetebild, GerichtBild } from '../ui/GerichtBild';
+import { Geraetebild } from '../ui/Geraetebild';
+import { GerichtBild } from '../ui/GerichtBild';
 import { Schriftzug } from '../ui/Logo';
 import { Symbol } from '../ui/Symbol';
 
 export const VORGABE: Profil = {
   personen: 2, budgetCent: 5000, markt: 'lidl', kochtage: [1, 2, 3, 4, 5], ersterTag: 1, ernaehrung: 'alles',
-  allergien: [], abgelehnt: [], geraete: ['herd', 'ofen'], prioritaeten: [],
+  allergien: [], abgelehnt: [], geraete: AUSSTATTUNGEN.ueblich.geraete, prioritaeten: [],
 };
 
 const umschalten = <T,>(liste: readonly T[], x: T): T[] => (liste.includes(x) ? liste.filter((y) => y !== x) : [...liste, x]);
@@ -132,6 +134,45 @@ function Abgelehnt({ profil, setze }: Teil) {
   );
 }
 
+/** In wie vielen Rezepten ein Gerät genannt wird. */
+let haeufigkeit: Map<Geraet, number> | undefined;
+function wieOft(): Map<Geraet, number> {
+  if (haeufigkeit) return haeufigkeit;
+  haeufigkeit = new Map();
+  for (const r of KATALOG.rezepte.values()) for (const g of new Set(r.geraete.flat())) haeufigkeit.set(g, (haeufigkeit.get(g) ?? 0) + 1);
+  return haeufigkeit;
+}
+
+function Kueche({ profil, setze }: Teil) {
+  const gleich = (liste: readonly Geraet[]) => liste.length === profil.geraete.length && liste.every((g) => profil.geraete.includes(g));
+  return (
+    <>
+      <div role="group" aria-label="Schnellauswahl" className={PILLEN}>
+        {Object.values(AUSSTATTUNGEN).map(({ titel, geraete }) => <Pille key={titel} an={gleich(geraete)} onClick={() => setze({ geraete })}>{titel}</Pille>)}
+      </div>
+      {GERAETEGRUPPEN.map(({ titel, geraete }) => (
+        <section key={titel} className="mt-6">
+          <h2 className="px-1 text-lg font-bold">{titel}</h2>
+          <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-2.5">
+            {geraete.map((g) => {
+              const an = profil.geraete.includes(g);
+              return (
+                <button key={g} type="button" aria-pressed={an} onClick={() => setze({ geraete: umschalten(profil.geraete, g) })} className={`relative flex flex-col items-center gap-1.5 rounded-2xl px-1.5 pt-4 pb-3 text-center shadow-karte ring-inset transition ${an ? 'bg-blatt ring-2 ring-tinte' : 'bg-blatt/60 ring-1 ring-linie'}`}>
+                  <Geraetebild geraet={g} an={an} className={`size-14 transition ${an ? '' : 'opacity-55 grayscale'}`} />
+                  <span className="text-[0.9375rem] leading-tight font-bold hyphens-auto">{GERAET[g]}</span>
+                  <span className="text-[0.8125rem] leading-tight text-grau">{(wieOft().get(g) ?? 0).toLocaleString('de-DE')} Rezepte</span>
+                  {an && <span aria-hidden className="absolute top-1.5 right-1.5 grid size-5.5 place-items-center rounded-full bg-wahl text-marke"><Symbol name="haken" className="size-3.5 stroke-3" /></span>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      <p className="mt-5 px-1 text-[0.9375rem] text-grau">Messer, Schüsseln, Siebe und Kochlöffel setzt die App voraus. Fehlt dir etwas, das sich ersetzen lässt, etwa ein Wok, nimmt sie das passende andere.</p>
+    </>
+  );
+}
+
 const FRAGEN = {
   markt: {
     titel: 'Wo kaufst du ein?', text: 'Die Preise sind noch geschätzt und für alle Märkte gleich.',
@@ -153,23 +194,7 @@ const FRAGEN = {
     titel: 'Was ist dir wichtig?', text: 'Du kannst mehreres wählen.',
     Antwort: ({ profil, setze }) => <div className={PILLEN}>{PRIORITAETEN.map((p) => <Pille key={p} zeichen={ZEICHEN[p]} an={profil.prioritaeten.includes(p)} onClick={() => setze({ prioritaeten: umschalten(profil.prioritaeten, p) })}>{PRIORITAET[p].titel}</Pille>)}</div>,
   },
-  kueche: {
-    titel: 'Was steht in deiner Küche?', text: 'Tippe an, was du benutzen willst.',
-    Antwort: ({ profil, setze }) => (
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
-        {(['herd', 'ofen'] as const).map((g) => {
-          const an = profil.geraete.includes(g);
-          return (
-            <button key={g} type="button" aria-pressed={an} onClick={() => setze({ geraete: umschalten(profil.geraete, g) })} className={`relative grid justify-items-center gap-3 rounded-3xl bg-blatt p-4 pt-5 text-lg font-bold shadow-karte ring-inset transition ${an ? 'ring-2 ring-tinte' : 'ring-1 ring-linie'}`}>
-              <Geraetebild art={g} an={an} />
-              {GERAET[g]}
-              {an && <span aria-hidden className="absolute top-3 right-3 grid size-6 place-items-center rounded-full bg-wahl text-marke"><Symbol name="haken" className="size-4 stroke-3" /></span>}
-            </button>
-          );
-        })}
-      </div>
-    ),
-  },
+  kueche: { titel: 'Was steht in deiner Küche?', text: 'Die App plant nur, was du damit kochen kannst.', Antwort: Kueche },
 } satisfies Record<string, Frage>;
 type Fragename = keyof typeof FRAGEN;
 
@@ -211,7 +236,7 @@ export function Passend({ profil }: { profil: Profil }) {
 }
 
 /** Angefangene Einrichtung. Übersteht Neuladen und die Zurück-Taste, aber nicht das Schließen des Fensters. */
-const ENTWURF = `${APP.datenbank}-entwurf`;
+const ENTWURF = `${APP.datenbank}-entwurf-2`;
 function ladeEntwurf(): Profil {
   try {
     return { ...VORGABE, ...(JSON.parse(sessionStorage.getItem(ENTWURF) ?? '{}') as Partial<Profil>) };

@@ -1,6 +1,6 @@
 # Kurzer Plan
 
-Stand: 25.12.2026. Vollständiger Auftrag: [BAUPLAN.md](../BAUPLAN.md)
+Stand: 27.12.2026. Vollständiger Auftrag: [BAUPLAN.md](../BAUPLAN.md)
 
 | Phase | Inhalt | Status |
 |---|---|---|
@@ -22,6 +22,8 @@ Stand: 25.12.2026. Vollständiger Auftrag: [BAUPLAN.md](../BAUPLAN.md)
 - 11.775 Rezepte mit Suche, Filtern, umrechenbaren Mengen, Allergenen, Quelle und Hinweisen zu Garen und Lagern
 - Kochmodus mit einem Schritt je Bildschirm und Timer, der sich beim Verlassen beides merkt
 - Favoriten, die öfter geplant werden
+- Ein Foto zu jedem Rezept, Beispielfotos sind als solche beschriftet
+- Auswahl aus 34 Küchengeräten mit Schnellauswahl. Im Rezept steht, was du brauchst und was fehlt
 - Einkaufsliste nach Abteilungen in ganzen Packungen, mit Resten, Preisen, eigenen Artikeln, Teilen und Abhaken ohne Internet
 - Profil ändern, Daten herunterladen, alles löschen
 
@@ -51,7 +53,9 @@ Mehr planbare Gerichte gibt es, sobald die App mehr Zutaten kennt. Bei etwa 1.70
 - „Löffelplan“ ist ein Arbeitstitel. Ob der Name schon vergeben ist, wurde nicht geprüft.
 - Der Repo-Name steckt in der Adresse der App. Nach dem Installieren sollte er sich nicht mehr ändern, sonst muss die App neu installiert werden.
 - Kalorien und Nährwerte fehlen noch. Sie sind der nächste sinnvolle Schritt.
-- Statt Fotos gibt es gezeichnete Bilder. Sie zeigen nicht das echte Gericht.
+@@FOTOPUNKT@@
+- Airfryer, Slow Cooker und Thermomix stehen nicht zur Wahl, weil fast kein Rezept sie nennt.
+- Die Geräte liest ein Programm aus der Geräteliste jedes Rezepts. Fehlt sie, zählen die Schritte.
 - Alle Preise sind geschätzt. Echte Preise kommen in Phase 3.
 - Die Rezepte sind nicht nachgekocht. Ein Programm hat sie übernommen, Stichproben wurden gegengelesen.
 - Für vegane Küche gibt es bisher nur 27 automatisch planbare Abendessen, bei Verzicht auf Milch 94 und auf Gluten 116.

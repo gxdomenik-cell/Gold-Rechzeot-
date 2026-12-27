@@ -21,7 +21,11 @@ export const ART: Record<Art, string> = {
   basis: 'Soßen und Basis', getraenk: 'Getränke',
 };
 export const GERAET: Record<Geraet, string> = {
-  herd: 'Herd', ofen: 'Ofen', airfryer: 'Airfryer', mikrowelle: 'Mikrowelle', mixer: 'Mixer', slowcooker: 'Slow Cooker',
+  herd: 'Herd', ofen: 'Backofen', mikrowelle: 'Mikrowelle', grill: 'Grill',
+  topf: 'Topf', pfanne: 'Pfanne', wok: 'Wok', braeter: 'Bräter', schnellkochtopf: 'Schnellkochtopf', daempfer: 'Dämpfeinsatz',
+  backblech: 'Backblech', auflaufform: 'Auflaufform', springform: 'Springform', kastenform: 'Kastenform', muffinform: 'Muffinblech', tarteform: 'Tarteform', gugelhupf: 'Gugelhupfform',
+  stabmixer: 'Stabmixer', handruehr: 'Handrührgerät', kuechenmaschine: 'Küchenmaschine', standmixer: 'Standmixer', toaster: 'Toaster', waffeleisen: 'Waffeleisen', fritteuse: 'Fritteuse', eismaschine: 'Eismaschine',
+  reibe: 'Reibe', zitruspresse: 'Zitruspresse', nudelholz: 'Nudelholz', presse: 'Kartoffelpresse', moerser: 'Mörser', spritzbeutel: 'Spritzbeutel', shaker: 'Cocktailshaker', nudelmaschine: 'Nudelmaschine', fleischwolf: 'Fleischwolf',
 };
 export const PRIORITAET: Record<Prioritaet, { titel: string; text: string }> = {
   guenstig: { titel: 'Günstig', text: 'möglichst wenig ausgeben' },

@@ -5,14 +5,16 @@ import { ladeDetail } from '../data/sammlung';
 import { plusTage, tagLang, tagUndMonat, wochenstart } from '../domain/datum';
 import { einkaufsliste, preisJePortion } from '../domain/einkauf';
 import { allergeneImRezept, ausschluesse, ernaehrungsform, passt } from '../domain/filter';
+import { bedarf } from '../domain/kueche';
 import { dauer, euro, nichtUmgerechnet, skaliereZeile, summe } from '../domain/format';
-import { ALLERGEN, ART, bleibtRoh, kochhinweise, merkmale, ROHWARNUNG } from '../domain/texte';
+import { ALLERGEN, ART, bleibtRoh, GERAET, kochhinweise, merkmale, ROHWARNUNG } from '../domain/texte';
 import { ARTEN, type Art, type Profil, type Rezept, type Rezeptdetail, type Tag } from '../domain/typen';
 import { ladeFavoriten, mahlzeitenDerWoche, planeEin, setzeFavorit } from '../store/aktionen';
 import { zurueck } from '../store/haken';
 import { speichere } from '../store/melden';
 import { Blatt, Hinweis, Knopf, Knopflink, Merkmale, SymbolKnopf, Wahl, Zaehler } from '../ui/bausteine';
-import { Bildkachel, GerichtBild } from '../ui/GerichtBild';
+import { Bildkachel, Gerichtfoto, grundton } from '../ui/GerichtBild';
+import { Geraetebild } from '../ui/Geraetebild';
 import { grundText, hauptgrund } from '../ui/Konflikte';
 import { Leiste } from '../ui/Leiste';
 import { Symbol } from '../ui/Symbol';
@@ -108,7 +110,10 @@ export function Rezeptliste({ profil, ziel }: { profil: Profil; ziel?: Tag }) {
             return (
               <li key={r.id}>
                 <a href={`#/rezepte/${r.id}${ziel ? `/${profil.personen}/${ziel}` : ''}`} className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-blatt shadow-karte active:brightness-95">
-                  <Bildkachel rezept={r} className="h-32" bild="size-36" />
+                  <span className="relative">
+                    <Bildkachel rezept={r} className="h-36" bild="size-40" />
+                    {r.foto?.eigen === false && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-blatt/90 px-2 py-0.5 text-[0.75rem] font-semibold">Beispielfoto</span>}
+                  </span>
                   <span className="flex flex-1 flex-col p-3">
                     <span className="block leading-snug font-bold tracking-tight hyphens-auto">{r.titel}</span>
                     <span className="mt-1.5 flex flex-wrap gap-1"><Merkmale liste={merkmale(r, KATALOG, preis).slice(0, 2)} /></span>
@@ -193,6 +198,7 @@ export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel, onEin
   const faktor = portionen / rezept.portionen;
   const gruende = ausschluesse(rezept, profil, KATALOG);
   const offen = ungeprueft(rezept);
+  const geraete = bedarf(rezept, profil.geraete);
   const allergene = allergeneImRezept(offen.length > 0 ? { ...rezept, zutaten: rezept.zutaten.filter((z) => !offen.includes(z)) } : rezept, KATALOG);
   const einkauf = einkaufsliste([{ tag: heute, rezeptId: rezept.id, portionen, fest: false }], KATALOG);
   const jePortion = preisJePortion(rezept, portionen, KATALOG);
@@ -202,8 +208,9 @@ export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel, onEin
 
   return (
     <main className="pb-48">
-      <div className="relative h-72 overflow-hidden" style={{ background: `color-mix(in oklab, ${rezept.bild.grund} 38%, var(--blatt))` }}>
-        <GerichtBild rezept={rezept} className="absolute top-3 left-1/2 size-80 -translate-x-1/2" />
+      <div className="relative h-80 overflow-hidden" style={grundton(rezept)}>
+        <Gerichtfoto rezept={rezept} eilig alt={rezept.foto?.eigen ? rezept.titel : ''} zeichnung="absolute top-3 left-1/2 size-80 -translate-x-1/2" />
+        {rezept.foto?.eigen === false && <p className="absolute inset-x-0 bottom-12"><span className="mx-auto block max-w-xl px-4"><span className="inline-block max-w-full truncate rounded-full bg-blatt/92 px-3 py-1 text-[0.875rem] font-semibold">Beispielfoto{detail?.foto && `: ${detail.foto.zeigt}`}</span></span></p>}
         <div className="relative mx-auto flex max-w-xl justify-between px-4 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <SymbolKnopf symbol="links" titel="Zurück" onClick={zurueck} className="bg-blatt shadow-hoch" />
           <SymbolKnopf symbol="herz" titel="Favorit" aria-pressed={favorit} onClick={() => speichere(setzeFavorit(rezept.id, !favorit))} className={`bg-blatt shadow-hoch ${favorit ? '[&_svg]:fill-tomate [&_svg]:text-tomate' : ''}`} />
@@ -250,6 +257,28 @@ export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel, onEin
               </p>
             )}
 
+            {geraete.length > 0 && (
+              <>
+                <h2 className="mt-7 text-xl font-bold">Das brauchst du</h2>
+                <ul className={`mt-3 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 py-2 ${KARTE}`}>
+                  {geraete.map(({ genannt, nimm }) => {
+                    const g = nimm && genannt.includes(nimm) ? nimm : genannt[0]!;
+                    return (
+                      <li key={genannt.join()} className="flex items-center gap-2.5 py-2">
+                        <Geraetebild geraet={g} className="size-9 shrink-0" />
+                        <span className="min-w-0 leading-tight">
+                          <span className="block font-semibold hyphens-auto">{GERAET[g]}</span>
+                          {nimm === null
+                            ? <span className="block text-[0.875rem] font-semibold text-tomate">fehlt dir</span>
+                            : nimm !== g && <span className="block text-[0.875rem] text-grau">geht mit: {GERAET[nimm]}</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+
             <h2 className="mt-7 text-xl font-bold">Allergene</h2>
             <div className={`mt-3 py-2 ${KARTE}`}>
               {allergene.length > 0 ? (
@@ -281,6 +310,7 @@ export function Rezeptseite({ rezept, profil, heute, portionenStart, ziel, onEin
         )}
         <p className="mt-7 border-t border-linie px-1 pt-4 text-[0.9375rem] text-grau">
           Rezept: <a href={rezept.quelle.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">{rezept.quelle.name}</a> und seine Autoren, Lizenz <a href={`https://creativecommons.org/licenses/by-sa/${rezept.quelle.lizenz.slice(-3)}/deed.de`} target="_blank" rel="noreferrer" className="underline underline-offset-2">{rezept.quelle.lizenz}</a>. Für die App gekürzt und umformatiert, nicht nachgekocht.
+          {detail?.foto && <> Foto{!rezept.foto?.eigen && ` („${detail.foto.zeigt}“)`}: <a href={detail.foto.seite} target="_blank" rel="noreferrer" className="underline underline-offset-2">{detail.foto.urheber}</a>, {detail.foto.lizenz}, zugeschnitten und verkleinert.</>}
         </p>
       </div>
 

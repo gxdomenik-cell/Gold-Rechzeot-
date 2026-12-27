@@ -21,7 +21,10 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'rezepte/index.json'], maximumFileSizeToCacheInBytes: 4_000_000,
         cleanupOutdatedCaches: true, clientsClaim: true, navigateFallbackDenylist: [/\.txt$/],
         // Rezepttexte: einmal geöffnet oder eingeplant, danach auch ohne Internet da. Die Adresse enthält die Fassung.
-        runtimeCaching: [{ urlPattern: /\/rezepte\/\d+\.json\?v=/, handler: 'CacheFirst', options: { cacheName: 'rezepte', expiration: { maxEntries: 150 } } }],
+        runtimeCaching: [{ urlPattern: /\/rezepte\/\d+\.json\?v=/, handler: 'CacheFirst', options: { cacheName: 'rezepte', expiration: { maxEntries: 150 } } }, {
+          // Der Name eines Fotos ändert sich mit dem Bild. Rund 10 MB auf dem Gerät.
+          urlPattern: /\/fotos\/[0-9a-f]+\.webp$/, handler: 'CacheFirst', options: { cacheName: 'fotos', expiration: { maxEntries: 600 } },
+        }],
       },
       manifest: {
         id: APP.datenbank, name: APP.name, short_name: APP.kurzname, description: APP.beschreibung, lang: 'de',

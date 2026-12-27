@@ -57,7 +57,12 @@ export interface Zutat {
   frischTage?: number;
 }
 
-export const GERAETE = ['herd', 'ofen', 'airfryer', 'mikrowelle', 'mixer', 'slowcooker'] as const;
+export const GERAETE = [
+  'herd', 'ofen', 'mikrowelle', 'grill', 'topf', 'pfanne', 'wok', 'braeter', 'schnellkochtopf', 'daempfer',
+  'backblech', 'auflaufform', 'springform', 'kastenform', 'muffinform', 'tarteform', 'gugelhupf',
+  'stabmixer', 'handruehr', 'kuechenmaschine', 'standmixer', 'toaster', 'waffeleisen', 'fritteuse', 'eismaschine',
+  'reibe', 'zitruspresse', 'nudelholz', 'presse', 'moerser', 'spritzbeutel', 'shaker', 'nudelmaschine', 'fleischwolf',
+] as const;
 export type Geraet = (typeof GERAETE)[number];
 
 export type Bildtyp = 'pasta' | 'suppe' | 'curry' | 'pfanne' | 'blech' | 'topf' | 'wrap' | 'teller';
@@ -91,6 +96,8 @@ export interface Rezept {
   quelle: { name: string; url: string; lizenz: string };
   /** Datei mit Zutatentexten und Schritten, wird erst beim Öffnen geladen. */
   paket: number;
+  /** `eigen: false`: Das Foto zeigt nur ein ähnliches Gericht. Ohne Foto zeichnet die App selbst. */
+  foto?: { datei: string; eigen: boolean };
 }
 
 /** Texte eines übernommenen Rezepts, wie sie in der Quelle stehen. */
@@ -98,6 +105,8 @@ export interface Rezeptdetail {
   zutaten: string[];
   schritte: string[];
   tipps: string[];
+  /** Was das Foto zeigt und wer es gemacht hat. */
+  foto?: { zeigt: string; urheber: string; lizenz: string; seite: string };
 }
 
 export const ERNAEHRUNGEN = ['alles', 'vegetarisch', 'vegan', 'pescetarisch'] as const;

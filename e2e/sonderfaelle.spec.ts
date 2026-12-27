@@ -104,11 +104,12 @@ test('Nach dem Wechsel der Sammlung: Hinweis statt leerer Woche ohne Erklärung'
 
 test('Kein Gericht passt: Hinweis statt Sackgasse', async ({ page }) => {
   await oeffne(page);
-  await richteEin(page);
+  // Ohne Geräte bleiben nur ein Lachsbrot und ein Bohnensalat mit Senf.
+  await richteEin(page, { allergien: [/^Fisch/, /^Senf/] });
   await gehe(page, 'Profil');
   await page.getByRole('link', { name: /Küche und Vorlieben/ }).click();
-  await page.getByRole('button', { name: 'Herd' }).click();
-  await page.getByRole('button', { name: 'Ofen' }).click();
+  await page.getByRole('button', { name: 'Wenig', exact: true }).click();
+  for (const name of [/^Herd/, /^Topf/, /^Pfanne/]) await page.getByRole('button', { name }).click();
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await gehe(page, 'Woche');
   await page.getByRole('button', { name: 'Unpassende entfernen' }).click();
@@ -117,6 +118,63 @@ test('Kein Gericht passt: Hinweis statt Sackgasse', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Woche planen' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Zum Profil' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
+});
+
+test('Küche: Schnellauswahl, einzelne Geräte und Ersatz im Rezept', async ({ page }) => {
+  await oeffne(page);
+  await zurFrage(page, 'kueche');
+  const anzahl = async () => Number((await page.getByText('Abendessen passen zu dir').innerText()).split(' ')[0]);
+  await expect(page.getByRole('button', { name: 'Üblich', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const ueblich = await anzahl();
+  await page.getByRole('button', { name: 'Wenig', exact: true }).click();
+  await expect.poll(anzahl).toBeLessThan(ueblich);
+  await page.getByRole('button', { name: /^Backofen/ }).click();
+  await expect(page.getByRole('button', { name: 'Wenig', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Woche planen' }).click();
+  await expect.poll(() => titel(page)).toHaveLength(4);
+  // Kartoffelgratin: braucht eine Auflaufform, die es in dieser Küche nicht gibt.
+  await page.goto('./#/rezepte/kw-32328/4');
+  await expect(page.getByText('Es braucht: Auflaufform.')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: /^Auflaufformfehlt dir$/ })).toBeVisible();
+});
+
+test('Alte Angaben zu Herd und Ofen werden ergänzt', async ({ page }) => {
+  await page.goto('./icon.svg');
+  await page.evaluate(() => new Promise<void>((fertig, fehler) => {
+    const a = indexedDB.open('loeffelplan', 20);
+    a.onupgradeneeded = () => {
+      a.result.createObjectStore('profil', { keyPath: 'id' }).put({
+        id: 'ich', personen: 2, budgetCent: 5000, markt: 'lidl', kochtage: [1, 2, 3], ersterTag: 1, ernaehrung: 'alles', allergien: [], abgelehnt: [], geraete: ['herd'], prioritaeten: [],
+      });
+      a.result.createObjectStore('mahlzeiten', { keyPath: 'tag' });
+      a.result.createObjectStore('wochen', { keyPath: 'start' });
+      a.result.createObjectStore('artikel', { keyPath: 'id', autoIncrement: true }).createIndex('start', 'start');
+      a.result.createObjectStore('favoriten', { keyPath: 'rezeptId' });
+    };
+    a.onsuccess = () => { a.result.close(); fertig(); };
+    a.onerror = () => fehler(a.error);
+  }));
+  await oeffne(page);
+  await gehe(page, 'Profil');
+  await page.getByRole('link', { name: /Küche und Vorlieben/ }).click();
+  for (const [name, an] of [[/^Herd/, 'true'], [/^Topf/, 'true'], [/^Reibe/, 'true'], [/^Backofen/, 'false'], [/^Backblech/, 'false']] as const) await expect(page.getByRole('button', { name })).toHaveAttribute('aria-pressed', an);
+});
+
+test.describe('Ohne Service Worker, damit der Test Fotos sperren kann', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('Fotos: Das Rezept nennt Motiv und Urheber, fehlt das Bild, steht dort die Zeichnung', async ({ page }) => {
+    await page.route('**/fotos/*.webp', (r) => r.abort());
+    await oeffne(page);
+    await richteEin(page);
+    await expect(page.locator('ol [data-titel]').first()).toBeVisible();
+    await expect(page.locator('ol a svg[viewBox="0 0 100 100"]').first()).toBeVisible();
+    await page.unroute('**/fotos/*.webp');
+    await page.goto('./#/rezepte/kw-32328/4');
+    await expect(page.locator('main img')).toBeVisible();
+    await expect.poll(() => page.locator('main img').evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(200);
+    await expect(page.getByText(/^Beispielfoto: ./)).toBeVisible();
+    await expect(page.getByText(/zugeschnitten und verkleinert/)).toBeVisible();
+  });
 });
 
 test('Gestrichener Tag bleibt frei, wenn nur Unpassendes ersetzt wird', async ({ page }) => {

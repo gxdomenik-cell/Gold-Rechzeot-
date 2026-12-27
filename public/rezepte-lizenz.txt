@@ -16,6 +16,6 @@ Autoren: die Mitwirkenden der jeweiligen Seite. Sie stehen dort unter „Version
 
 Geändert wurde: Wiki-Schreibweise entfernt, Abschnitte gekürzt und neu geordnet, lange Schritte geteilt.
 Dazu kamen Angaben, die ein Programm aus den Zutaten ableitet (Art, Mengen, Farben des Bildes).
-Fotos wurden nicht übernommen.
+Fotos: siehe fotos-lizenz.txt.
 
 Die bearbeiteten Rezepte stehen unter derselben Lizenz wie ihre Quelle.

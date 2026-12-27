@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { KATALOG } from '../data/katalog';
+import { holeFoto } from '../data/fotos';
 import { ladeDetail } from '../data/sammlung';
 import { plusTage, tagImMonat, tagKurz, tagLang, tagUndMonat, tagUndMonatKurz, wochentag, wochentage } from '../domain/datum';
 import { einkaufsliste, preisJePortion } from '../domain/einkauf';
@@ -132,10 +133,16 @@ export function Woche({ profil, wahl }: { profil: Profil; wahl: Wochenwahl }) {
   const fehltListe = daten?.gespeichert?.fehlt;
   const fehlt = useMemo(() => new Set(fehltListe), [fehltListe]);
   const liste = useMemo(() => mahlzeiten && einkaufsliste(mahlzeiten, KATALOG, fehlt), [mahlzeiten, fehlt]);
-  const nichtsPasst = useMemo(() => ![...KATALOG.rezepte.values()].some((r) => passt(r, profil, KATALOG)), [profil]);
+  const nichtsPasst = useMemo(() => ![...KATALOG.rezepte.values()].some((r) => r.planbar && passt(r, profil, KATALOG)), [profil]);
 
   // Lädt die Texte der geplanten Gerichte schon jetzt, damit sie später auch ohne Internet da sind.
-  useEffect(() => { for (const m of mahlzeiten ?? []) ladeDetail(KATALOG.rezepte.get(m.rezeptId)!).catch(() => undefined); }, [mahlzeiten]);
+  useEffect(() => {
+    for (const { rezeptId } of mahlzeiten ?? []) {
+      const rezept = KATALOG.rezepte.get(rezeptId)!;
+      ladeDetail(rezept).catch(() => undefined);
+      holeFoto(rezept);
+    }
+  }, [mahlzeiten]);
   if (!daten || !mahlzeiten || !liste) return <Geruest wahl={wahl} />;
 
   const tage = wochentage(start);

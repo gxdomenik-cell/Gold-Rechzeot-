@@ -4,7 +4,7 @@ import { KATALOG } from '../src/data/katalog';
 import { JE_PAKET } from '../src/data/sammlung';
 import { ZUTATEN } from '../src/data/zutaten';
 import { allergeneImRezept, ausschluesse, ernaehrungsform, passt } from '../src/domain/filter';
-import { ALLERGENE, ARTEN, type Allergen, type Ernaehrung } from '../src/domain/typen';
+import { ALLERGENE, ARTEN, GERAETE, type Allergen, type Ernaehrung } from '../src/domain/typen';
 import { bleibtRoh, formText, kochhinweise } from '../src/domain/texte';
 import { lies, PROFIL, SAMMLUNG, TESTKATALOG } from './hilfe';
 
@@ -120,7 +120,7 @@ describe('Rezeptsammlung', () => {
     let geprueft = 0;
     for (const r of rezepte) {
       const zeilen = pakete[r.paket]![r.id]![0].filter((z) => !/ohne |glutenfrei|pinienkerne|vegan|kein |muschelnudeln/i.test(z)).join(' | ');
-      const gesperrt = new Set(ALLERGENE.filter((a) => !passt(r, { ernaehrung: 'alles', allergien: [a], abgelehnt: [], geraete: ['herd', 'ofen'] }, KATALOG)));
+      const gesperrt = new Set(ALLERGENE.filter((a) => !passt(r, { ernaehrung: 'alles', allergien: [a], abgelehnt: [], geraete: [...GERAETE] }, KATALOG)));
       for (const [muster, allergen] of woerter) {
         if (!muster.test(zeilen)) continue;
         geprueft++;
@@ -131,7 +131,7 @@ describe('Rezeptsammlung', () => {
     expect(fehlt).toEqual([]);
   });
   // Jede Zeile war einmal ein Fehler: Das Gericht ging durch, obwohl es etwas Verbotenes enthielt.
-  const mitRegel = (regeln: Partial<typeof PROFIL>) => (id: string) => passt(KATALOG.rezepte.get(id)!, { ...PROFIL, ernaehrung: 'alles', allergien: [], abgelehnt: [], geraete: ['herd', 'ofen'], ...regeln }, KATALOG);
+  const mitRegel = (regeln: Partial<typeof PROFIL>) => (id: string) => passt(KATALOG.rezepte.get(id)!, { ...PROFIL, ernaehrung: 'alles', allergien: [], abgelehnt: [], geraete: [...GERAETE], ...regeln }, KATALOG);
   it.each([
     ['kw-32571', 'milch', 'Muscheln in Mehlbutter'], ['kw-31110', 'fisch', 'Saiblingsfilet nur im Text'], ['kw-26664', 'milch', 'Butterschmalz'], ['kw-26246', 'schalenfruechte', 'Mandelbutter'],
     ['kw-30745', 'sulfite', 'Weißwein nur im Text'], ['kw-5132', 'eier', 'Mayonnaise aus einem anderen Rezept'], ['kw-46539', 'sulfite', 'Weißwein'],

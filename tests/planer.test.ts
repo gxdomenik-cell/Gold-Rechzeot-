@@ -69,8 +69,8 @@ describe('Harte Regeln', () => {
   it('kennt abgelehnte Gruppen und fehlende Geräte', () => {
     expect(passt(rezept('hack-lauch-topf'), { ...PROFIL, abgelehnt: ['gruppe:schwein'] }, KATALOG)).toBe(false);
     expect(passt(rezept('ofengemuese-feta'), { ...PROFIL, geraete: ['herd'] }, KATALOG)).toBe(false);
-    // Ofen oder Airfryer: eines genügt.
-    expect(passt(rezept('ofenkartoffeln-mais-bohnen-salsa'), { ...PROFIL, geraete: ['airfryer'] }, KATALOG)).toBe(true);
+    // Ofen oder Grill: eines genügt.
+    expect(passt(rezept('ofenkartoffeln-mais-bohnen-salsa'), { ...PROFIL, geraete: ['grill'] }, KATALOG)).toBe(true);
   });
 });
 

@@ -22,7 +22,9 @@ Die Adresse lautet `https://gxdomenik-cell.github.io/NAME-DES-REPOS/`.
 
 - **Preise:** Alle Preise sind eigene Schätzungen und für jeden Markt gleich. An der Kasse kann es mehr oder weniger werden.
 - **Preis pro Portion:** Er zählt nur, was in den Topf kommt. Die Summe der Woche zählt ganze Packungen und ist deshalb höher.
-- **Rezepte:** Sie stammen von Freiwilligen und sind nicht nachgekocht. Jedes Rezept nennt seine Quelle. Die Bilder sind gezeichnet und zeigen nicht das echte Gericht.
+- **Rezepte:** Sie stammen von Freiwilligen und sind nicht nachgekocht. Jedes Rezept nennt seine Quelle.
+- **Fotos:** Steht „Beispielfoto“ am Bild, zeigt es ein ähnliches Gericht. Im Rezept steht, welches. Alle anderen Fotos gehören zum Rezept.
+- **Küche:** Im Profil unter „Küche und Vorlieben“ wählst du deine Geräte. Die App plant nur, was damit geht. Lässt sich etwas ersetzen, etwa ein Wok durch eine Pfanne, zählt es als vorhanden. Im Rezept steht unter „Das brauchst du“, was fehlt.
 - **Nur geprüfte Gerichte landen von allein im Plan.** Kennt die App eine Zutat nicht, steht das im Rezept. Du kannst es trotzdem selbst einplanen. Diese Zutat steht dann ohne Preis auf der Einkaufsliste und fehlt in der Summe.
 - **Allergien:** Die App schließt Gerichte mit den gewählten Allergenen aus, ebenso alle Gerichte mit ungeprüften Zutaten. Verbindlich ist immer die Packung. Spuren kennt die App nicht.
 - **Daten:** Alles liegt nur auf deinem Gerät. Löschst du die Browserdaten, sind Plan und Liste weg. Safari auf dem iPhone kann Daten nach etwa einer Woche ohne Nutzung selbst löschen. Nutze die App dort vom Home-Bildschirm.
@@ -39,6 +41,8 @@ Am einfachsten geht es mit Claude Code: Projekt öffnen und auf Deutsch sagen, w
 |---|---|
 | Name der App | `src/config/app.ts` |
 | Rezepte | `public/rezepte/`, erzeugt mit `scripts/sammlung.mjs` |
+| Fotos | `public/fotos/`, erzeugt mit `scripts/fotos-bauen.py`, aussortierte in `data/quelle/fotos-pruefung.txt` |
+| Küchengeräte und Ersatz | `src/domain/kueche.ts` |
 | Zutaten, Packungen, Allergene | `src/data/zutaten.ts`, neue in `data/quelle/zutaten.txt` und dann `scripts/zutaten.py` |
 | Geschätzte Preise in Cent | `data/richtpreise.json` |
 | Farben und Schriften | `src/styles/app.css` |
@@ -57,6 +61,14 @@ python3 scripts/koch-wiki-laden.py daten/kochwiki          # etwa 10 Minuten, mi
 python3 scripts/wikibooks-lesen.py dewikibooks-latest-pages-articles.xml.bz2 daten/wikibooks/seiten.jsonl
 python3 scripts/zutaten.py                                 # nur nach Änderungen an data/quelle
 node scripts/sammlung.mjs daten
+
+# Fotos, nur bei Bedarf (braucht Python mit Pillow)
+python3 scripts/fotos-liste.py daten                       # Titelbilder, Urheber und Lizenzen suchen
+node scripts/fotos-zuordnen.mjs daten                      # eigenes oder ähnlichstes Foto wählen
+python3 scripts/fotos-laden.py liste.json daten/fotos/roh 0.5
+python3 scripts/fotos-bauen.py daten                       # zuschneiden, schreibt data/fotos.json
+node scripts/sammlung.mjs daten
+
 npm run check
 ```
 
@@ -68,4 +80,8 @@ Die Wikibooks-Datei gibt es unter `dumps.wikimedia.org/dewikibooks/latest/`. Der
 - [Bauplan](BAUPLAN.md), [Plan und Stand](docs/PLAN.md), [Entscheidungen](docs/ENTSCHEIDUNGEN.md)
 - [Kosten](docs/KOSTEN.md), [Preisquellen](docs/PREISQUELLEN.md), [Garen und Lagern](docs/KOCHSICHERHEIT.md)
 
-**Rezepte:** aus dem [Koch-Wiki](https://www.kochwiki.org) (CC BY-SA 3.0) und dem [Wikibooks-Kochbuch](https://de.wikibooks.org/wiki/Kochbuch) (CC BY-SA 4.0), gekürzt und umformatiert. Für die Dateien in `public/rezepte/` gelten diese Lizenzen weiter, siehe [Lizenzhinweis](public/rezepte-lizenz.txt). Logo, Bilder und alle anderen Texte sind selbst erstellt. Die Schrift Inter steht unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).
+**Rezepte:** aus dem [Koch-Wiki](https://www.kochwiki.org) (CC BY-SA 3.0) und dem [Wikibooks-Kochbuch](https://de.wikibooks.org/wiki/Kochbuch) (CC BY-SA 4.0), gekürzt und umformatiert. Für die Dateien in `public/rezepte/` gelten diese Lizenzen weiter, siehe [Lizenzhinweis](public/rezepte-lizenz.txt). 
+
+**Fotos:** ebenfalls von dort, zugeschnitten und verkleinert. Urheber, Lizenz und Seite stehen in jedem Rezept und gesammelt in [`public/fotos-lizenz.txt`](public/fotos-lizenz.txt).
+
+Logo, Zeichnungen und alle anderen Texte sind selbst erstellt. Die Schrift Inter steht unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).

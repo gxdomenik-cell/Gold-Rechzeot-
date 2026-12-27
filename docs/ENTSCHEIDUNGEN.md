@@ -51,3 +51,11 @@
 | 26.12.2026 | Der Preis pro Portion zählt nur die verbrauchte Menge, ohne Grundvorrat. Fehlt ein Preis, steht keiner da. | So lassen sich Gerichte vergleichen. Die Wochensumme zählt weiter ganze Packungen. |
 | 26.12.2026 | „Günstig“ heißt höchstens 1,50 € pro Portion, „Schnell“ höchstens 30 Minuten. | Von 728 planbaren Gerichten liegen 120 unter diesem Preis. |
 | 26.12.2026 | Schrift Inter statt Bricolage Grotesque und Atkinson. | Passt zum gewünschten Stil, ist frei nutzbar und liegt in der App. |
+| 27.12.2026 | Jedes Rezept hat ein Foto. Es kommt aus dem Koch-Wiki oder dem Wikibooks-Kochbuch und nennt Urheber, Lizenz und Seite. | Dein Wunsch. Er ersetzt „Keine fremden Fotos“ im Bauplan. Übernommen sind nur Fotos mit klarer freier Lizenz, keine von Whipp. |
+| 27.12.2026 | Hat ein Rezept kein eigenes Foto, zeigt die App das eines ähnlichen Gerichts und schreibt „Beispielfoto“ dazu. | Für rund drei Viertel der Rezepte gibt es kein freies Foto. Ohne Hinweis wäre das Bild irreführend. |
+| 27.12.2026 | Gerichte ohne Fleisch bekommen nie ein Foto, auf dem Fleisch zu sehen ist. | Alle Fotos wurden dafür einzeln angesehen, die Ergebnisse stehen in `data/quelle/fotos-pruefung.txt`. |
+| 27.12.2026 | Keine Fotos aus Wikimedia Commons. | Der Server lehnte schon die erste Anfrage ab (429). Sperren werden nicht umgangen, und ohne Angaben zur Lizenz ist ein Foto nicht nutzbar. |
+| 27.12.2026 | Die App fragt nach 34 Küchengeräten statt nach zwei. Vorausgewählt ist eine übliche Küche. | Dein Wunsch. Mit der Vorauswahl passen fast alle Abendessen, niemand muss alles antippen. |
+| 27.12.2026 | Airfryer, Slow Cooker und Thermomix fehlen in der Auswahl. | In der Sammlung gibt es dafür fast keine Rezepte. Ein Knopf ohne Wirkung wäre irreführend. |
+| 27.12.2026 | Manche Geräte ersetzen andere, zum Beispiel Wok und Pfanne oder Stabmixer und Standmixer. | Sonst fielen Gerichte weg, die problemlos gelingen. |
+| 27.12.2026 | Bisherige Profile bekommen die übliche Küche dazu. | Sonst wäre der Wochenplan nach der Aktualisierung fast leer. |

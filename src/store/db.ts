@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { APP } from '../config/app';
 import type { Mahlzeit, Profil, Tag } from '../domain/typen';
+import { ergaenze } from '../domain/kueche';
 import type { Loesung } from '../domain/planer';
 
 export interface Wochenstand {
@@ -32,6 +33,8 @@ export const db = new Dexie(APP.datenbank) as Dexie & {
 };
 db.version(1).stores({ profil: 'id', mahlzeiten: 'tag', wochen: 'start', artikel: '++id, start' });
 db.version(2).stores({ favoriten: 'rezeptId' });
+// Früher fragte die App nur nach Herd und Ofen. Der Rest gilt als vorhanden, bis jemand etwas anderes sagt.
+db.version(3).stores({}).upgrade((tx) => tx.table<Profil>('profil').toCollection().modify((p) => { p.geraete = ergaenze(p.geraete); }));
 
 export const leererStand = (start: Tag): Wochenstand => ({
   start, versuch: -1, erledigt: {}, fehlt: [], loesungen: [], leereTage: [], entfernt: [],

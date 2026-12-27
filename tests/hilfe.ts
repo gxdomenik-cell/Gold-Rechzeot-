@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fuelle, KATALOG } from '../src/data/katalog';
 import type { Sammlungsdatei } from '../src/data/sammlung';
 import { ZUTATEN } from '../src/data/zutaten';
+import { AUSSTATTUNGEN } from '../src/domain/kueche';
 import { ALLERGENE, ERNAEHRUNGEN, GERAETE, PRIORITAETEN, type Katalog, type Profil, type Rezept, type Wochentag, type Zutat } from '../src/domain/typen';
 
 export const lies = <T>(datei: string) => JSON.parse(readFileSync(new URL(`../public/rezepte/${datei}`, import.meta.url), 'utf8')) as T;
@@ -16,7 +17,7 @@ export const TESTKATALOG: Katalog = { ...KATALOG, rezepte: new Map(gerichte.map(
 
 export const PROFIL: Profil = {
   personen: 2, budgetCent: 6000, markt: 'lidl', kochtage: [1, 2, 3, 4, 5], ersterTag: 1, ernaehrung: 'alles',
-  allergien: [], abgelehnt: [], geraete: ['herd', 'ofen'], prioritaeten: ['guenstig'],
+  allergien: [], abgelehnt: [], geraete: AUSSTATTUNGEN.ueblich.geraete, prioritaeten: ['guenstig'],
 };
 
 const teil = <T>(l: readonly T[], p: number, rnd: () => number) => l.filter(() => rnd() < p);

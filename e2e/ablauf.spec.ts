@@ -230,15 +230,20 @@ test('Einkaufen und Kochen ohne Internet', async ({ page, context }) => {
   await page.reload();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await expect.poll(() => titel(page)).toHaveLength(4);
-  // Die Rezepttexte der geplanten Gerichte werden im Hintergrund geladen.
+  // Die Rezepttexte und Fotos der geplanten Gerichte werden im Hintergrund geladen.
   await page.waitForFunction(async () => {
     const namen = await caches.keys();
-    const anzahl = await Promise.all(namen.map(async (n) => (await (await caches.open(n)).keys()).filter((r) => /rezepte\/\d+\.json/.test(r.url)).length));
-    return anzahl.reduce((a, b) => a + b, 0) >= 3;
+    const adressen = (await Promise.all(namen.map(async (n) => (await (await caches.open(n)).keys()).map((r) => r.url)))).flat();
+    return adressen.filter((a) => /rezepte\/\d+\.json/.test(a)).length >= 3 && adressen.filter((a) => /fotos\/\w+\.webp/.test(a)).length >= 4;
   });
 
   await context.setOffline(true);
   await page.reload();
+  for (const nr of [0, 1, 2, 3]) {
+    const foto = page.locator('ol > li:has([data-titel]) img').nth(nr);
+    await foto.scrollIntoViewIfNeeded();
+    await expect.poll(() => foto.evaluate((b: HTMLImageElement) => b.naturalWidth)).toBeGreaterThan(100);
+  }
   for (const nr of [0, 1, 2, 3]) {
     await page.locator('ol > li:has([data-titel])').nth(nr).getByRole('link').first().click();
     await zurZubereitung(page);

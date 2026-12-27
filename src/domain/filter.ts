@@ -1,3 +1,4 @@
+import { fehlendeGeraete } from './kueche';
 import type { Allergen, Ernaehrung, Geraet, Herkunft, Katalog, Profil, Rezept, Zutat } from './typen';
 
 export type Ausschluss =
@@ -35,10 +36,7 @@ export function ausschluesse(rezept: Rezept, regeln: Regeln, katalog: Katalog): 
     if (!ERLAUBT[regeln.ernaehrung].includes(zutat.herkunft)) gefunden.push({ art: 'ernaehrung', zutat });
     if (abgelehnt.has(id) || zutat.gruppen?.some((g) => abgelehnt.has(`gruppe:${g}`))) gefunden.push({ art: 'abgelehnt', zutat });
   }
-  for (const eintrag of rezept.geraete) {
-    const moeglich = Array.isArray(eintrag) ? eintrag : [eintrag];
-    if (!moeglich.some((g) => regeln.geraete.includes(g))) gefunden.push({ art: 'geraet', geraet: moeglich[0]! });
-  }
+  for (const geraet of fehlendeGeraete(rezept, regeln.geraete)) gefunden.push({ art: 'geraet', geraet });
   return gefunden;
 }
 

@@ -1,0 +1,188 @@
+# Von Hand durchgesehene Fotos. Alles, was hier nicht steht, ist in Ordnung.
+# weg      zeigt kein Gericht oder ist unbrauchbar
+# eigen    nur beim eigenen Rezept, nie als Beispielfoto (rohe Zutaten, Zwischenschritte, unscharf)
+# fleisch  Fleisch ist zu sehen, nie als Beispiel für ein Gericht ohne Fleisch
+# fisch    Fisch oder Meeresfrüchte sind zu sehen
+eigen	kw:3TeilePanade.jpg
+eigen	kw:43 Don Juan (01).JPG
+eigen	kw:Agent Jack (01).JPG
+eigen	kw:Amaretto Flirt.jpg
+eigen	kw:Amerikaner.jpg
+eigen	kw:Angelic (01).JPG
+eigen	kw:Apfel-Brinengelee-gr-pfeffer.jpg
+eigen	kw:ApikosePfirsich.jpg
+eigen	kw:Appletini.jpg
+eigen	kw:AprikosenSorbet03.jpg
+eigen	kw:Ausbackteig.jpg
+eigen	kw:Baeckerofen.jpg
+eigen	kw:Baguette-Semmelteig.jpg
+eigen	kw:Baguette.jpg
+eigen	kw:Balsamico mit Honig.jpg
+eigen	kw:Bananenbrot im Backautomat.jpg
+eigen	kw:Batida Heavy (01).JPG
+eigen	kw:Batida-Orange (02).JPG
+eigen	kw:BirnenAnanasSorbet04.jpg
+eigen	kw:Bitterschokoladensauce.jpg
+eigen	kw:Béarnaise.jpg
+eigen	kw:Calzone-Teig.jpg
+eigen	kw:Cannoli IMG 4637.JPG
+eigen	kw:Churrasco.JPG
+eigen	kw:Chutney.png
+eigen	kw:Cognac Cola (01).JPG
+eigen	kw:Cordless Screwdriver.jpg
+eigen	kw:Cumberland.png
+eigen	kw:Dauphine01.jpg
+eigen	kw:Eischnee.jpg
+eigen	kw:Endives01.jpg
+eigen	kw:Erdbeer-Rhabarber-Marmelade.jpg
+eigen	kw:Erdbeervinaigrette04.jpg
+eigen	kw:Fischpaella.png
+eigen	kw:Gaensekeule-gruene-Kloesse.jpg
+eigen	kw:Garam Masala.jpg
+eigen	kw:Gewürzplätzchen-Oma-Bergmann.jpg
+eigen	kw:Gin Tonic (01).JPG
+eigen	kw:Gnocchi1.jpg
+eigen	kw:HamburgerRoh.jpg
+eigen	kw:Hefeteig.jpg
+eigen	kw:Hueftsteak-1.jpg
+eigen	kw:Huhn-süss-sauer-01.jpg
+eigen	kw:Innviertler Bredljausen einfach5.JPG
+eigen	kw:Jerky.jpg
+eigen	kw:Johannisbeer-Aufgesetzter-CTH.JPG
+eigen	kw:Kaese Kartoffeln mit Schinken.jpg
+eigen	kw:Karamellbonbons.jpg
+eigen	kw:Knurrhahn im Salz.jpg
+eigen	kw:Knusprige ente.jpg
+eigen	kw:Kürbisgemüse.jpg
+eigen	kw:Manhattan.jpg
+eigen	kw:Mayonnaise.jpg
+eigen	kw:Mehlnockerl.JPG
+eigen	kw:Mermelada de uchuva 016.jpg
+eigen	kw:Milch Kokosmilch Zucker Eigelb durchschlagen1.JPG
+eigen	kw:Moselfische-CTH.JPG
+eigen	kw:Mürbeteig01.jpg
+eigen	kw:Mürbeteig03.jpg
+eigen	kw:Nudelteig.jpg
+eigen	kw:Ostersolei.jpg
+eigen	kw:PaprikagemüseZutaten.jpg
+eigen	kw:Pcsep.jpg
+eigen	kw:Pfannkuchenteig1.jpg
+eigen	kw:PfefferMischungEgo.jpg
+eigen	kw:Pflaumenessig.jpg
+eigen	kw:Pizzaoel.jpg
+eigen	kw:Pizzateig kneten.jpg
+eigen	kw:Planters Punch.JPG
+eigen	kw:Plätzchen zum Ausstechen.JPG
+eigen	kw:Pomelokonfitüre.jpg
+eigen	kw:Quarkspeise mal anders.JPG
+eigen	kw:Ramazotti Zitrone.JPG
+eigen	kw:Ras-el-Hanout-CTH.JPG
+eigen	kw:Reissalat.jpg
+eigen	kw:Rindfleischfondue.jpg
+eigen	kw:Rindsrouladen.jpg
+eigen	kw:Rouladen1 1.jpg
+eigen	kw:Rum Daisy (01).JPG
+eigen	kw:S3.jpg
+eigen	kw:Safran-CTH.JPG
+eigen	kw:Sambal ulek.jpg
+eigen	kw:San Francisco.jpg
+eigen	kw:Spargel aus dem ofen.jpg
+eigen	kw:Spinat abschrecken.jpg
+eigen	kw:SpritzGebaeck03.jpg
+eigen	kw:Spätzle03.jpg
+eigen	kw:Swimming Pool.jpg
+eigen	kw:Tagliatelle Weissweinsauce getrocknete Tomaten.jpg
+eigen	kw:Tandoori Masalla-CTH.JPG
+eigen	kw:The modern Martini.jpg
+eigen	kw:ThüringerBratwurst.jpg
+eigen	kw:Ti-Punch.jpg
+eigen	kw:Tiefseetaucher.jpg
+eigen	kw:Toastpaeckchen4.jpg
+eigen	kw:Tomme-de-Savoie-CTH.JPG
+eigen	kw:USDA summer squash.jpg
+eigen	kw:VanilleKorianderVinaigrette.jpg
+eigen	kw:Vanilleeis mit Sahne.JPG
+eigen	kw:Vanillesauce.jpg
+eigen	kw:Vanillezucker.jpg
+eigen	kw:Verkehrt gebackener Birnenkuchen.jpg
+eigen	kw:Wirsing.JPG
+eigen	kw:Wodka-Tonic (01).JPG
+eigen	kw:Wuerzige Marinade.png
+eigen	kw:Zuckersirup (01).JPG
+eigen	kw:Zuckersirup.JPG
+eigen	kw:Zutaten Santo Libre.jpg
+eigen	kw:ZwiebelSauce.jpg
+fisch	kw:Asiatischer süß saurer Nudelsalat.jpg
+fisch	kw:Avocado-Apfel-Carpaccio.jpg
+fisch	kw:Chinesisches Wokgemüse-CTH.JPG
+fisch	kw:Dorade-1-CTH.JPG
+fisch	kw:Fideua - xurde.jpg
+fisch	kw:Fisch Bierteig Ksalat.jpg
+fisch	kw:Fischnudeln.jpg
+fisch	kw:GravedLachs10.jpg
+fisch	kw:Gurke forelle.jpg
+fisch	kw:HonigDillSauce2.jpg
+fisch	kw:Kabeljaufilet-1-CTH.JPG
+fisch	kw:KartoffelLauchGratin06.jpg
+fisch	kw:LachsAvocadosalat-CTH.JPG
+fisch	kw:Lachsfilet Wirsing Reis.jpeg
+fisch	kw:Lachstatar.jpg
+fisch	kw:Mango-Avocado-Verrine.jpg
+fisch	kw:Matjesheringe dithmarscher Art 01.jpg
+fisch	kw:Pesce a l'acqua pazza-CTH.JPG
+fisch	kw:QuinoaSpargel.JPG
+fisch	kw:Rape a la gallega - juantiagues.jpg
+fisch	kw:Schnelle-Dorade-3-CTH.JPG
+fisch	kw:Sildesalat.jpg
+fisch	kw:Spaghetti mit Zitronensahne und Garnelen-01.jpg
+fisch	kw:TomatesCrevettes.jpg
+fisch	kw:Weisse Bohnen mit Thunfisch.jpg
+fisch	kw:ZanderGemüsesauce.jpg
+fleisch	kw:Belinda.jpg
+fleisch	kw:Birnenroellchen-1.JPG
+fleisch	kw:BlumenkohlWeisseSauce.jpg
+fleisch	kw:Bunter Kartoffelsalat.jpg
+fleisch	kw:Caesar salat-Cromium.jpg
+fleisch	kw:EnteOrangePfuhl03.jpg
+fleisch	kw:EntenbrustHonigKruste.jpg
+fleisch	kw:Geschmorter weisskohl 005.png
+fleisch	kw:Hühnersuppe mit Grießklößchen.jpg
+fleisch	kw:JakobsMuschelnSafranPaprikaSauce.jpg
+fleisch	kw:KalbsfiletImKräuterbeetGebratenTeller.jpg
+fleisch	kw:KalorienarmeTomatenSauceTeller.jpg
+fleisch	kw:Kartoffelsuppe-CTH.JPG
+fleisch	kw:Koettsand01.jpg
+fleisch	kw:KritharakiBeefsteakTeller.jpg
+fleisch	kw:Lammkeule-4-CTH.JPG
+fleisch	kw:Lammkoteletts-1-CTH.JPG
+fleisch	kw:LammlachsBohnenBratkartoffel.jpg
+fleisch	kw:Lauchgemüse-CTH.JPG
+fleisch	kw:Lauchsalat mit Frikadellen.jpg
+fleisch	kw:Paniertes-Kotelett-Blumenkohl-Pellkartoffeln.jpg
+fleisch	kw:Rahmsauerkraut.jpg
+fleisch	kw:RoteBohnenKäseSalat.jpg
+fleisch	kw:Schnitzel Rotkraut Kartoffelbrei.jpg
+fleisch	kw:Schwarz 2.png
+fleisch	kw:SchweinefiletMorchelsauceTeller.jpg
+fleisch	kw:Sizilianische-pizza.jpg
+fleisch	kw:Spargel Schnitzel.jpg
+fleisch	kw:Spinat mit Blubb.jpg
+fleisch	kw:SpringIn Den MundTeller.jpg
+fleisch	kw:ThunfischPfefferSauce03.jpg
+fleisch	kw:Tomaten-Mozzarella-Salat.jpg
+fleisch	kw:Zander mit Rote-Bete-Mango-Salat-1-CTH.JPG
+weg	kw:Aguitas1.jpg
+weg	kw:Bouillabaisse.jpg
+weg	kw:Bunny Hug cocktail.jpg
+weg	kw:Burger.jpg
+weg	kw:Churro-Stand.jpg
+weg	kw:Flaming dr pepper (101492893).jpg
+weg	kw:Grillfunktion.png
+weg	kw:Henry IV et la poule au pot.jpg
+weg	kw:Kir (01).JPG
+weg	kw:Miesmuscheln.jpg
+weg	kw:Muscheln Gemüse1 1.jpg
+weg	kw:Muschelstand-Moncarapacho-CTH.JPG
+weg	kw:Oberunterhitze.png
+weg	kw:Strawberry Kiss-CTH.JPG
+weg	kw:Warnung-CTH.jpg
