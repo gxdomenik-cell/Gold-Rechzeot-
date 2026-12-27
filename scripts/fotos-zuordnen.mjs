@@ -1,11 +1,14 @@
 /**
  * Sucht für jedes Rezept das passende Foto: zuerst das eigene aus der Quelle,
  * sonst das Foto des ähnlichsten Rezepts. Alles außer dem eigenen gilt in der App als Beispielfoto.
- *   node scripts/fotos-zuordnen.mjs <Datenordner>   →   <Datenordner>/fotos/zuordnung.json
+ *   node scripts/fotos-zuordnen.mjs <Datenordner> [--nur-geladene]   →   <Datenordner>/fotos/zuordnung.json
+ * `--nur-geladene` nach dem Laden: Was sich nicht laden ließ, wird durch ein anderes Foto ersetzt.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { KAT } from './sammlung/zutaten.mjs';
-const [, , DATEN] = process.argv;
+const [, , DATEN, NUR] = process.argv;
+const fehlt = (s) => NUR === '--nur-geladene' && !existsSync(`${DATEN}/fotos/roh/${createHash('sha1').update(s).digest('hex').slice(0, 16)}`);
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const zeilenweise = (p) => (existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean).map((z) => JSON.parse(z)) : []);
 const index = json('public/rezepte/index.json');
@@ -23,7 +26,7 @@ const lizenz = (d) => {
 };
 export const ohneMarken = (t) => t.replace(/<[^>]*>/g, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[\S+\s+([^\]]*)\]/g, '$1').replace(/\{\{[^}]*\}\}|'''?|https?:\S+/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 const urheber = (d) => {
-  const t = ohneMarken(d.meta?.Artist || (/\|\s*Author\s*=\s*([^\n]*)/i.exec(d.text)?.[1] ?? '').replace(/\|\s*Permission.*/i, '')).replace(/^(Benutzer|User|Foto|Photo|Autor|Wikimedia-User)\s*:?\s+/i, '').replace(/\s*\((talk|Diskussion)\)/i, '').slice(0, 80);
+  const t = ohneMarken(d.meta?.Artist || (/\|\s*Author\s*=\s*([^\n]*)/i.exec(d.text)?.[1] ?? '').replace(/\|\s*Permission.*/i, '')).replace(/^(Benutzer|User|Foto|Photo|Autor|Wikimedia-User)\s*:?\s+/i, '').replace(/\s*\((talk|Diskussion)\)/i, '').replace(/^\[\[(.*\|)?|[[\]{}]+/g, '').trim().slice(0, 80);
   return t.length > 1 ? t : (d.user && !/script|bot$/i.test(d.user) ? d.user : 'unbekannt');
 };
 
@@ -39,7 +42,7 @@ const GRUPPEN = [
   ['curry', 'curry|korma|masala|vindaloo|dal'], ['schmor', 'gulasch|ragout|stew|frikassee|goulash|stroganoff|pfeffer|geschnetzeltes'], ['braten', 'braten|haxe|keule|rücken|schulter|rostbraten|sauerbraten|roulade|rouladen'], ['schnitzel', 'schnitzel|kotelett|koteletts|cordon bleu|cotoletta'], ['steak', 'steak|steaks|filet|filets|medaillons?|tournedos|entrecote|rumpsteak'], ['hack', 'frikadellen|bouletten|buletten|bällchen|hackbraten|köttbullar|cevapcici|köfte|klopse|hacksteak|bratlinge?|laibchen|pflanzerl'], ['burger', 'burger|hamburger|cheeseburger|hot dog'], ['spiess', 'spieß|spieße|spiesse|sate|satay|schaschlik|kebab'],
   ['risotto', 'risotto|paella|pilaw|reispfanne|nasi goreng|reis|pilaf|biryani'], ['nudel', 'nudeln|spaghetti|pasta|penne|tagliatelle|linguine|fettuccine|bandnudeln|makkaroni|farfalle|rigatoni|fusilli|spätzle|bami goreng|vermicelli|orecchiette|bucatini|pappardelle|maccheroni'], ['gnocchi', 'gnocchi|schupfnudeln'], ['ravioli', 'ravioli|tortellini|maultaschen|pelmeni|piroggen|wan tan|dim sum|gyoza'], ['sandwich', 'sandwich|sandwiches|toast|toasts|bruschetta|crostini|canapes|schnittchen|stulle'], ['wrap', 'wraps?|tortillas?|burritos?|tacos?|enchiladas?|fajitas?|quesadillas?|frühlingsrollen?|sommerrollen'],
   ['smoothie', 'smoothie|shake|milchshake|lassi|flip'], ['kaffee', 'kaffee|coffee|espresso|cappuccino'], ['tee', 'tee|tea'], ['punsch', 'punsch|glühwein|grog|punch|bowle|sangria|toddy'], ['limo', 'limonade|lemonade|saft|schorle|sirup'], ['schokodrink', 'schokolade|kakao|trinkschokolade'], ['martini', 'martini|manhattan|cocktail'], ['lang', 'fizz|collins|cooler|highball|mule|mojito|caipirinha|sour|rickey|swizzle|julep'], ['colada', 'colada|alexander|cream'],
-  ['kartoffel', 'kartoffeln|bratkartoffeln|pommes|rösti|puffer|kartoffelpuffer|kroketten|wedges|reibekuchen|chips'], ['fisch', 'lachs|forelle|zander|kabeljau|dorsch|thunfisch|hering|heringe|matjes|karpfen|scholle|seezunge|dorade|makrele|aal|rotbarsch|seelachs|seeteufel|steinbutt|wels|hecht|barsch|fisch|sardinen|heilbutt|wolfsbarsch|saibling|lachsfilet'], ['meer', 'garnelen|scampi|gambas|muscheln|miesmuscheln|jakobsmuscheln|hummer|calamari|tintenfisch|krabben|oktopus|austern|krebse|languste|shrimps'],
+  ['kartoffel', 'kartoffeln|bratkartoffeln|pommes|rösti|puffer|kartoffelpuffer|kroketten|wedges|reibekuchen|chips'], ['fisch', 'welsfilet|wels|fischfilet|lachs|forelle|zander|kabeljau|dorsch|thunfisch|hering|heringe|matjes|karpfen|scholle|seezunge|dorade|makrele|aal|rotbarsch|seelachs|seeteufel|steinbutt|wels|hecht|barsch|fisch|sardinen|heilbutt|wolfsbarsch|saibling|lachsfilet'], ['meer', 'garnelen|scampi|gambas|muscheln|miesmuscheln|jakobsmuscheln|hummer|calamari|tintenfisch|krabben|oktopus|austern|krebse|languste|shrimps'],
   ['gefluegel', 'huhn|hähnchen|hühnchen|hähnchenbrust|poularde|pute|putenbrust|ente|entenbrust|gans|gänsekeule|chicken|coq|perlhuhn|wachteln?|fasan|hähnchenkeulen|hühnerbrust'], ['gemuese', 'gemüse|spargel|blumenkohl|brokkoli|rotkohl|rotkraut|sauerkraut|wirsing|rosenkohl|bohnen|linsen|erbsen|möhren|karotten|zucchini|auberginen?|paprika|tomaten|champignons|pilze|spinat|mangold|fenchel|kohlrabi|chicoree|lauch|artischocken|kürbis|ratatouille|kohl|kraut'], ['pastete', 'terrine|pastete|sülze|pate|galantine|aspik'], ['roh', 'carpaccio|tatar|tartar|sushi|ceviche|sashimi'], ['gewuerz', 'gewürz|gewürzmischung|garam masala|salz|mischung'],
 ].map(([name, w]) => [name, new RegExp(`(?:${w})$`), new RegExp(`(?:^|[a-zäöüß ])(?:${w})(?= |$)`)]);
 export const form = (titel) => {
@@ -71,9 +74,11 @@ const rezepte = index.rezepte.map(([id, titel, art, , , haupt, , , planbar, , me
   const text = `${norm(titel)} ${zut.filter(([i, m]) => i[0] === '?' || m > 0).map(([i]) => i).join(' ').toLowerCase()}`;
   if (ART[art] === 'getraenk') { plus(k, `farbe:${FARBE.find(([, m]) => m.test(text))[0]}`, 2.5); for (const g of glas.get(id) ?? []) plus(k, `glas:${g}`, 1); }
   const h = zut.filter(([i, m]) => KAT.has(i) && m > 0 && !KAT.get(i).grundvorrat).map(([i]) => KAT.get(i).herkunft);
-  const tier = h.includes('fleisch') || FLEISCHWORT.test(text) ? 2 : h.includes('fisch') || FISCHWORT.test(text) ? 1 : 0;
+  // So entscheidet auch die App. Nur wenn sie nicht sicher ist, zählen Wörter: „gebraten“ und „Wildspargel“ sind kein Fleisch.
+  const fleischlos = zut.every(([i]) => (i[0] === '!' ? !['!fleisch', '!schwein', '!fisch', '!krebstiere', '!weichtiere'].includes(i) : ['pflanzlich', 'vegetarisch'].includes(KAT.get(i)?.herkunft)));
+  const tier = fleischlos ? 0 : h.includes('fleisch') || FLEISCHWORT.test(text) ? 2 : h.includes('fisch') || FISCHWORT.test(text) ? 1 : 0;
   const gruppen = new Set(zut.filter(([, m]) => m > 0).flatMap(([i]) => (KAT.get(i)?.gruppen ?? []).filter((g) => ['schwein', 'rind', 'gefluegel', 'hack', 'fisch'].includes(g))));
-  return { id, titel, art: ART[art], planbar, t, z, k, form: form(titel), tier, gruppen, haupt: hz };
+  return { id, titel, art: ART[art], planbar, t, z, k, form: form(titel), tier, fleischlos, gruppen, haupt: hz };
 });
 for (const teil of ['t', 'z', 'k']) {
   const df = new Map();
@@ -97,13 +102,13 @@ for (const r of rezepte) { const s = eigene[r.id]; if (s) stufe.set(s, Math.max(
 for (const r of rezepte) {
   const s = eigene[r.id]; const d = s && dateien.get(s);
   const l = d && lizenz(d);
-  const grund = !s ? null : !d ? 'Angaben fehlen' : !l ? 'Lizenz unklar' : urteil.get(s) === 'weg' ? 'aussortiert' : Math.min(d.b, d.h) < 200 ? 'zu klein' : d.b / d.h > 2.6 || d.h / d.b > 2.2 ? 'Format' : null;
+  const grund = !s ? null : !d ? 'Angaben fehlen' : !l ? 'Lizenz unklar' : urteil.get(s) === 'weg' ? 'aussortiert' : fehlt(s) ? 'nicht geladen' : Math.min(d.b, d.h) < 200 ? 'zu klein' : d.b / d.h > 2.6 || d.h / d.b > 2.2 ? 'Format' : null;
   if (grund) { plus2(abgelehnt, grund); continue; }
   if (!s) continue;
   if (!fotos.has(s)) fotos.set(s, { zeigt: r.titel, lizenz: l, urheber: urheber(d), seite: d.seite, url: d.url });
-  // Ein vegetarisches Gericht mit Fleisch auf dem Foto bekommt ein anderes, damit niemand sich erschrickt oder irrt.
+  // Ein vegetarisches Gericht mit Fleisch auf dem Foto bekommt ein anderes, damit niemand erschrickt oder sich irrt.
   const tier = stufe.get(s);
-  if (tier === r.tier) erg[r.id] = [s, 1];
+  if (tier === r.tier || !r.fleischlos) erg[r.id] = [s, 1];
   if (urteil.get(s) !== 'eigen') bestand.push([s, tier === r.tier ? r : { ...r, tier }]);
 }
 function plus2(o, k) { o[k] = (o[k] ?? 0) + 1; }
@@ -119,8 +124,9 @@ for (const r of rezepte) {
     let x = 0.36 * cos(r.t, f.t) + 0.3 * cos(r.k, f.k) + 0.34 * cos(r.z, f.z);
     x += f.art === r.art ? 0.05 : 0;
     x += r.form && f.form === r.form ? 0.22 : r.form && f.form ? -0.1 : 0;
-    if (r.art === 'haupt' || r.art === 'vorspeise') x += r.gruppen.size && [...r.gruppen].some((g) => f.gruppen.has(g)) ? 0.06 : r.tier !== f.tier ? -0.08 : 0;
-    x -= 0.012 * (benutzt.get(s) ?? 0);
+    if (!['getraenk', 'suess', 'backen'].includes(r.art)) x += r.gruppen.size && [...r.gruppen].some((g) => f.gruppen.has(g)) ? 0.06 : r.tier !== f.tier ? -0.08 : 0;
+    if (r.haupt && r.haupt === f.haupt) x += 0.08;
+    x -= Math.min(0.12, 0.008 * (benutzt.get(s) ?? 0));
     if (x > wert) { wert = x; best = [s, f]; }
   }
   if (best) { erg[r.id] = [best[0], 0, +wert.toFixed(2)]; plus(benutzt, best[0]); werte.push([r, wert, 'kw', best[1].titel]); }

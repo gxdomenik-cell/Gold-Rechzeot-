@@ -53,7 +53,8 @@ Mehr planbare Gerichte gibt es, sobald die App mehr Zutaten kennt. Bei etwa 1.70
 - „Löffelplan“ ist ein Arbeitstitel. Ob der Name schon vergeben ist, wurde nicht geprüft.
 - Der Repo-Name steckt in der Adresse der App. Nach dem Installieren sollte er sich nicht mehr ändern, sonst muss die App neu installiert werden.
 - Kalorien und Nährwerte fehlen noch. Sie sind der nächste sinnvolle Schritt.
-@@FOTOPUNKT@@
+- Alle 11.775 Rezepte haben ein Foto. 2.669 davon zeigen das Gericht selbst, 9.106 ein ähnliches Gericht mit dem Hinweis „Beispielfoto“. Bei den 728 automatisch geplanten Gerichten sind es 244 eigene.
+- Nicht jedes Beispielfoto passt gleich gut, vor allem bei Gewürzmischungen, Soßen und Getränken.
 - Airfryer, Slow Cooker und Thermomix stehen nicht zur Wahl, weil fast kein Rezept sie nennt.
 - Die Geräte liest ein Programm aus der Geräteliste jedes Rezepts. Fehlt sie, zählen die Schritte.
 - Alle Preise sind geschätzt. Echte Preise kommen in Phase 3.

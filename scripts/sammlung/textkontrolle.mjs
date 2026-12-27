@@ -34,16 +34,20 @@ const VERNEINT = /(?<![a-zäöüß])(kein(e|en|er|es|em)?|ohne|statt|anstatt|ans
 /** Entscheidet über die Ernährung. Hier reicht „je nach Hersteller“ in einer anderen Zutat nicht als Abdeckung. */
 const ERNAEHRUNG = new Set(['milch', 'eier', 'fisch', 'krebstiere', 'weichtiere']);
 const GRUPPE = new Set(['alkohol', 'schwein']);
+/** Bei Fischgerichten ist damit das Fleisch vom Fisch gemeint. Bewusst eng gefasst: Im Zweifel bleibt es Fleisch. */
+const VOM_FISCH = /(fisch|krebs|hummer|krabben|muschel|garnelen|lachs|zander|hecht|karpfen|forellen)-?fleisch|(gräten|haut) (im|vom) fleisch|fleischseite|fleischtaschen|das fleisch in der unteren gehäusehälfte/g;
 
 /** Kennungen wie `!milch` für alles, was der Text nennt, die erkannten Zutaten aber nicht abdecken. */
 export function nurImText(text, ids) {
   const klein = text.toLowerCase().replace(VERNEINT, ' ');
   const zutaten = ids.map((id) => KAT.get(id)).filter(Boolean);
   const offen = ids.some((id) => id[0] === '?');
+  const fisch = zutaten.some((z) => z.herkunft === 'fisch');
   const sicher = new Set(zutaten.flatMap((z) => z.allergene));
   const alle = new Set([...sicher, ...zutaten.flatMap((z) => z.allergeneUnklar ?? [])]);
   return REGELN.filter(([k, muster, ausnahmen]) => {
-    if (!muster.test(ausnahmen ? klein.replace(ausnahmen, ' ') : klein)) return false;
+    const t = k === 'fleisch' && fisch ? klein.replace(VOM_FISCH, ' ') : klein;
+    if (!muster.test(ausnahmen ? t.replace(ausnahmen, ' ') : t)) return false;
     // Eine Abneigung gilt nur für erkannte Gruppen, deshalb zählt sie auch bei ungeprüften Zutaten.
     if (GRUPPE.has(k)) return !zutaten.some((z) => z.gruppen?.includes(k));
     // Sonst schließt eine ungeprüfte Zutat schon alles aus.

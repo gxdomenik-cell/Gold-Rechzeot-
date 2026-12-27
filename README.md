@@ -65,7 +65,8 @@ node scripts/sammlung.mjs daten
 # Fotos, nur bei Bedarf (braucht Python mit Pillow)
 python3 scripts/fotos-liste.py daten                       # Titelbilder, Urheber und Lizenzen suchen
 node scripts/fotos-zuordnen.mjs daten                      # eigenes oder ähnlichstes Foto wählen
-python3 scripts/fotos-laden.py liste.json daten/fotos/roh 0.5
+python3 scripts/fotos-laden.py liste.json daten/fotos/roh 0.5   # liste.json: [[Schlüssel, Adresse], …]
+node scripts/fotos-zuordnen.mjs daten --nur-geladene       # was fehlt, durch andere ersetzen
 python3 scripts/fotos-bauen.py daten                       # zuschneiden, schreibt data/fotos.json
 node scripts/sammlung.mjs daten
 
@@ -82,6 +83,6 @@ Die Wikibooks-Datei gibt es unter `dumps.wikimedia.org/dewikibooks/latest/`. Der
 
 **Rezepte:** aus dem [Koch-Wiki](https://www.kochwiki.org) (CC BY-SA 3.0) und dem [Wikibooks-Kochbuch](https://de.wikibooks.org/wiki/Kochbuch) (CC BY-SA 4.0), gekürzt und umformatiert. Für die Dateien in `public/rezepte/` gelten diese Lizenzen weiter, siehe [Lizenzhinweis](public/rezepte-lizenz.txt). 
 
-**Fotos:** ebenfalls von dort, zugeschnitten und verkleinert. Urheber, Lizenz und Seite stehen in jedem Rezept und gesammelt in [`public/fotos-lizenz.txt`](public/fotos-lizenz.txt).
+**Fotos:** aus dem Koch-Wiki, zugeschnitten und verkleinert. Urheber, Lizenz und Seite stehen in jedem Rezept und gesammelt in [`public/fotos-lizenz.txt`](public/fotos-lizenz.txt).
 
 Logo, Zeichnungen und alle anderen Texte sind selbst erstellt. Die Schrift Inter steht unter der SIL Open Font License ([Lizenztext](public/schriften-lizenz.txt)).
